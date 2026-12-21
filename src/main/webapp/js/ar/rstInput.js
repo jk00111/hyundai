@@ -239,6 +239,7 @@ function getSmpGridcolumnLayout(codeList) {
         {dataField: "aPrcplantNm", headerText: "가공공장명", visible: false},
         {dataField: "aSlthuNm", headerText: "도축장명", visible: false},
         {dataField: "mnfct", headerText: "제조원", width: 100},
+        {dataField: "smpEntpNm", headerText: "업체명", width: 100},
         {dataField: "shlifeDt", headerText: "유통기한", visible: false, width: 100}, //유통기한은 date 아닌 텍스트로
         {
             dataField: "packDt", headerText: "제조일/포장일", visible: false, width: 100,

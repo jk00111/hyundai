@@ -49,7 +49,20 @@ public class ArSmpVO extends CommonVO {
     private String rdmsId;
     private String smpUnit; // 시료단위 L37
     private String mnfct;   // 제조원
+    private String smpEntpNm; // 시료 업체명 VARCHAR2(200)
 
+	/**
+	 * @return the smpEntpNm
+	 */
+	public String getSmpEntpNm() {
+		return smpEntpNm;
+	}
+	/**
+	 * @param smpEntpNm the smpEntpNm to set
+	 */
+	public void setSmpEntpNm(String smpEntpNm) {
+		this.smpEntpNm = smpEntpNm;
+	}
 	/**
 	 * @return the mnfct
 	 */

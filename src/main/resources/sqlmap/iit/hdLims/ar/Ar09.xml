@@ -214,6 +214,7 @@
 		       REQ_NO,
 		       SMP_NM,
 		       MNFCT,
+		       SMP_ENTP_NM,
 		       P_BRAND_MST_CD,
 		       BRAND.BRAND_NM AS P_BRAND_MST_NM,
 		       P_ITEM_MNFT_NO,
