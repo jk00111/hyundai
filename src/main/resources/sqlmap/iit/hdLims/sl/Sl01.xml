@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sl01">
+
+	<!-- 자사유형 조회 -->
+	<select id="sl01.selectListKdPrdlstCl" parameterType="egovMap" resultType="egovMap">
+        SELECT PRDLST_CD AS ROW_ID,
+        	   PRDLST_CD,
+		       HRNK_PRDLST_CD,
+		       KOR_NM,
+		       USE_YN
+		  FROM KD_PRDLST_CL
+		 <where>
+		 	<if test="useYn != null and useYn != '' ">
+		 		AND USE_YN = #{useYn}
+		 	</if>
+		 </where>
+		 START WITH HRNK_PRDLST_CD IS NULL
+		CONNECT BY PRIOR PRDLST_CD = HRNK_PRDLST_CD
+	</select>
+
+	<!-- 자사유형 등록 -->
+	<insert id="sl01.insertPrdlsts" parameterType="egovMap">
+		INSERT INTO KD_PRDLST_CL
+		(
+		  PRDLST_CD,
+		  HRNK_PRDLST_CD,
+		  KOR_NM,
+		  USE_YN,
+		  CHNG_ID,
+		  CHNG_DATE
+		)
+		SELECT PRDLST_CD,
+			   HRNK_PRDLST_CD,
+			   KOR_NM,
+			   USE_YN,
+			   #{userId},
+			   SYSDATE
+		  FROM (
+				<foreach collection="addList" item="item" index="idx" separator="UNION ALL">
+					SELECT #{item.prdlstCd}     AS PRDLST_CD,
+						   #{item.hrnkPrdlstCd} AS HRNK_PRDLST_CD,
+						   #{item.korNm}        AS KOR_NM,
+						   #{item.useYn}        AS USE_YN
+				      FROM DUAL
+				</foreach>
+		  )
+	</insert>
+
+	<!-- 자사유형 수정 -->
+	<update id="sl01.updatePrdlsts" parameterType="egovMap">
+		MERGE INTO KD_PRDLST_CL A
+		USING (
+				SELECT PRDLST_CD,
+					   KOR_NM,
+					   USE_YN
+				  FROM (
+						<foreach collection="editList" item="item" index="idx" separator="UNION ALL">
+							SELECT #{item.prdlstCd}     AS PRDLST_CD,
+								   #{item.korNm}        AS KOR_NM,
+								   #{item.useYn}        AS USE_YN
+						      FROM DUAL
+						</foreach>
+				  )
+		) B
+		ON (
+			A.PRDLST_CD = B.PRDLST_CD
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.KOR_NM   = B.KOR_NM,
+			A.USE_YN   = B.USE_YN,
+			A.CHNG_ID  = #{userId},
+			A.CHNG_DATE = SYSDATE
+	</update>
+
+</mapper>

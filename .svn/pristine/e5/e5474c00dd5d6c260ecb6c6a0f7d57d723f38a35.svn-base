@@ -1,0 +1,557 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ad01">
+	<select id="selectListInputSmp" parameterType="egovMap" resultType="egovMap">
+		SELECT I.SMP_NO,
+		       I.ITM_SEQ,
+		       I.REQ_NO,
+		       I.ITM_CD,
+		       S.SMP_NM,
+		       S.PRDLST_CD,
+		       S.PRDLST_NM,
+		       D.MCRN_DIAR_IDX,
+		       D.VERI_DT,
+		       D.DSPS1_SE,
+		       D.DSPS2_SE,
+		       D.CUMD1_SE,
+		       D.CUMD2_SE,
+		       D.CLBH1_SE,
+		       D.CLBH2_SE,
+		       D.CULT_TPRT,
+		       I.SPEC_VAL AS SPEC,
+		       I.RST_VAL,
+		       I.JDG_FOM_CD,
+		       I.ITM_NM,
+		       I.REPS_ITM_NM,
+		       I.MCRN_2N,
+		       I.CHOIC_FIT,
+		       I.CHOIC_IMPROPT,
+		       I.MCRN_CMPL_DT AS CMPL_DT,
+		       D.FILE_ID,
+		       DD.PASG_CD,
+		       SP.STRIN_NNG_NO,
+		       DD.MDUM_MAKE_IDX,
+		       DD.DIAR_SEQ,
+		       NVL(DD.FILE_ID, 0) AS FILE_ID_DTL,
+		       DD.POS_STRIN,
+		       DD.NEG_STRIN,
+		       MC.MDUM_CD,
+		       MC.MDUM_NM,
+		       ' ' AS PASG_IMG,
+		       MM.MAKE_DT,
+		       DD.ETC,
+		       CASE
+		           WHEN I.MCRN_DIAR_IDX IS NULL
+		               THEN 'II'
+		           ELSE
+		               CASE WHEN DD.DIAR_SEQ IS NULL
+		                   THEN 'UI' ELSE 'UU'
+		                   END
+		           END AS SAVE_TYPE,
+		    BRAND.BRAND_NM AS BRAND_NM,
+		    I.RST_ID,
+		    UU.USER_NM
+		FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO
+                                  AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO
+                                        AND SD.SMP_NO = S.SMP_NO
+        LEFT JOIN AD_MCRN_DIAR D ON D.MCRN_DIAR_IDX = I.MCRN_DIAR_IDX
+        LEFT JOIN AD_MCRN_DIAR_DTL DD ON DD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+                                             AND DD.ANALS_DT = D.VERI_DT
+        LEFT JOIN RS_MDUM_MAKE MM ON MM.MDUM_MAKE_IDX = DD.MDUM_MAKE_IDX
+        LEFT JOIN RS_MDUM MC ON MC.MDUM_CD = MM.MDUM_CD
+        LEFT JOIN RS_STRIN_PASG SP ON SP.PASG_CD = DD.PASG_CD
+        LEFT JOIN SM_USER UU ON UU.USER_ID = I.RST_ID
+        LEFT JOIN (SELECT A.BRAND_MST_CD,
+                          A.BROFC,
+                          A.BRAND_CD,
+                          C.CODE_NAME,
+                          B.BRAND_NM
+                   FROM SM_BRAND_MST A, SM_BRAND_INFO B , COM_CODE_DTL C
+            WHERE A.BRAND_CD = B.BRAND_CD
+              AND A.BROFC = C.CODE
+              AND C.PRE_CODE = 'P05') BRAND ON S.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+		WHERE I.REQ_NO = #{reqNo}
+		  AND I.ITM_CD =  #{itmCd}
+		  AND UU.USE_YN ='Y'
+		<if test='searchType != null and searchType == "AD"'>
+       		AND I.LAB_CD = #{labDeptCd}
+	   		AND I.RST_ID = #{userId}
+      	</if>
+		ORDER BY I.SMP_NO,
+		         I.ITM_SEQ
+	</select>
+
+	<!-- 결과입력 항목목록(항목별결과입력) -->
+	<select id="selectListInputItmGrpAd" parameterType="egovMap" resultType="egovMap">
+		SELECT MAX(A.REQ_NO) AS REQ_NO,
+		       A.ITM_CD,
+		       MAX(NVL(A.ITM_NM, A.REPS_ITM_NM)) AS ITM_NM
+		  FROM AR_ITM A
+		 WHERE A.REQ_NO = #{reqNo}
+		   <if test='searchType != null and searchType == "AD"'>
+		   	AND A.LAB_CD = #{labDeptCd}
+		   	AND A.RST_ID = #{userId}
+       	  </if>
+		   AND A.REPS_ITM_CD = A.ITM_CD
+		 GROUP BY A.ITM_CD
+	</select>
+
+	<select id="selectMcrnDiarDtlLst" parameterType="egovMap" resultType="egovMap">
+		SELECT I.SMP_NO,
+		       I.ITM_SEQ,
+		       I.REQ_NO,
+		       I.ITM_CD,
+		       S.SMP_NM,
+		       S.PRDLST_CD,
+		       S.PRDLST_NM,
+		       DD.PASG_CD,
+		       SP.STRIN_NNG_NO,
+		       DD.MDUM_MAKE_IDX,
+		       NVL(DD.FILE_ID, 0) AS FILE_ID_DTL,
+		       DD.POS_STRIN,
+		       DD.NEG_STRIN,
+		       DD.DIAR_SEQ,
+		       I.RST_VAL,
+		       I.JDG_FOM_CD,
+		       I.ITM_NM,
+		       I.REPS_ITM_NM,
+		       I.MCRN_2N,
+		       I.CHOIC_FIT,
+		       I.CHOIC_IMPROPT,
+		       I.MCRN_CMPL_DT AS CMPL_DT,
+		       I.SPEC_VAL AS SPEC,
+		       MC.MDUM_CD,
+		       MC.MDUM_NM,
+		       ' ' AS PASG_IMG,
+		       MM.MAKE_DT,
+		       I.MCRN_DIAR_IDX,
+		       DD.ETC,
+		       CASE WHEN I.MCRN_DIAR_IDX IS NULL
+		           THEN 'II'
+		           ELSE
+            CASE WHEN DD.DIAR_SEQ IS NULL
+                THEN 'UI'
+                ELSE 'UU'
+                END
+		           END AS SAVE_TYPE,
+		    BRAND.BRAND_NM AS BRAND_NM,
+		    I.RST_ID,
+		    UU.USER_NM
+        FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO
+                                  AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO
+                                        AND SD.SMP_NO = S.SMP_NO
+        LEFT JOIN AD_MCRN_DIAR_DTL DD ON DD.MCRN_DIAR_IDX = I.MCRN_DIAR_IDX
+                                             AND DD.ANALS_DT = #{analsDt}
+        LEFT JOIN RS_MDUM_MAKE MM ON MM.MDUM_MAKE_IDX = DD.MDUM_MAKE_IDX
+        LEFT JOIN RS_MDUM MC ON MC.MDUM_CD = MM.MDUM_CD
+        LEFT JOIN RS_STRIN_PASG SP ON SP.PASG_CD = DD.PASG_CD
+        LEFT JOIN SM_USER UU ON UU.USER_ID = I.RST_ID
+        LEFT JOIN (SELECT A.BRAND_MST_CD,
+                          A.BROFC,
+                          A.BRAND_CD,
+                          C.CODE_NAME,
+                          B.BRAND_NM
+            FROM SM_BRAND_MST A,
+                 SM_BRAND_INFO B ,
+                 COM_CODE_DTL C
+            WHERE A.BRAND_CD = B.BRAND_CD
+              AND A.BROFC = C.CODE
+              AND C.PRE_CODE = 'P05') BRAND ON S.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+		WHERE I.REQ_NO = #{reqNo}
+		  AND I.ITM_CD =  #{itmCd}
+		<if test='searchType != null and searchType == "AD"'>
+       		AND I.LAB_CD = #{labDeptCd}
+	   		AND I.RST_ID = #{userId}
+      	</if>
+		ORDER BY I.SMP_NO,
+		         I.ITM_SEQ
+	</select>
+
+	<insert id="insertMctnDiar" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="mcrnDiarIdx" order="BEFORE">
+			SELECT NVL(MAX(MCRN_DIAR_IDX), 0) + 1
+			FROM AD_MCRN_DIAR
+		</selectKey>
+		<foreach collection="addDiarDtlList" index="index" item="item" open="BEGIN" close=";END;" separator=";">
+			INSERT INTO AD_MCRN_DIAR
+			(MCRN_DIAR_IDX,
+			 VERI_DT,
+			  DSPS1_SE,
+			   DSPS2_SE,
+			    CUMD1_SE,
+			CUMD2_SE, CLBH1_SE
+		      , CLBH2_SE
+		      , CULT_TPRT
+	          , CHNG_ID
+	          , CHNG_DATE
+	          , FILE_ID
+	        ) VALUES (
+        	  #{mcrnDiarIdx} + (${index})
+	        , #{veriDt}
+	        , #{dsps1Se}
+	        , #{dsps2Se}
+	        , #{cumd1Se}
+	        , #{cumd2Se}
+	        , #{clbh1Se}
+	        , #{clbh2Se}
+	        , #{cultTprt}
+	        , #{userId}
+	        , SYSDATE
+	        , #{fileId}
+	        )
+	        ;
+	        INSERT INTO AD_MCRN_DIAR_DTL (
+	           MCRN_DIAR_IDX
+	         , DIAR_SEQ
+	         , ANALS_DT
+	         , POS_STRIN
+	         , NEG_STRIN
+	         , PASG_CD
+	         , MDUM_MAKE_IDX
+	         , FILE_ID
+	         , ETC
+	        ) VALUES (
+	           #{mcrnDiarIdx} + (${index})
+	         , (SELECT NVL(MAX(DIAR_SEQ),0)+1
+	            FROM AD_MCRN_DIAR_DTL
+	            WHERE MCRN_DIAR_IDX = #{mcrnDiarIdx} + (${index}))
+	         , #{analsDt}
+	         , #{posStrin}
+	         , #{negStrin}
+	         , #{pasgCd}
+	         , #{item.mdumMakeIdx}
+	         , #{item.fileIdDtl}
+	         , #{item.etc}
+	        )
+	        ;
+	        UPDATE AR_ITM
+	        SET MCRN_DIAR_IDX = #{mcrnDiarIdx} + (${index}),
+	            RST_VAL = #{item.rstVal},
+	            MCRN_CMPL_DT = #{item.cmplDt},
+	            CHNG_ID = #{userId},
+	            CHNG_DATE = SYSDATE
+	        WHERE REQ_NO = #{item.reqNo}
+	          AND SMP_NO = #{item.smpNo}
+	          AND ITM_SEQ = #{item.itmSeq}
+		</foreach>
+	</insert>
+
+	<update id="updateMctnDiar1" parameterType="egovMap">
+		BEGIN
+
+		UPDATE AD_MCRN_DIAR
+		SET VERI_DT = #{veriDt},
+		    DSPS1_SE = #{dsps1Se},
+		    DSPS2_SE = #{dsps2Se},
+		    CUMD1_SE = #{cumd1Se},
+		    CUMD2_SE = #{cumd2Se},
+		    CLBH1_SE = #{clbh1Se},
+		    CLBH2_SE = #{clbh2Se},
+		    CULT_TPRT = #{cultTprt},
+		    CHNG_ID = #{userId},
+		    CHNG_DATE = SYSDATE,
+		    FILE_ID = #{fileId}
+        WHERE MCRN_DIAR_IDX IN (
+		<foreach collection="addDiarDtlList" index="index" item="item" separator=",">
+			#{item.mcrnDiarIdx}
+		</foreach>
+		);
+		<foreach collection="addDiarDtlList" index="index" item="item" separator=";">
+			INSERT INTO AD_MCRN_DIAR_DTL (
+	           MCRN_DIAR_IDX
+	         , DIAR_SEQ
+	         , ANALS_DT
+	         , POS_STRIN
+	         , NEG_STRIN
+	         , PASG_CD
+	         , MDUM_MAKE_IDX
+	         , FILE_ID
+	         , ETC
+	        ) VALUES (
+	           #{item.mcrnDiarIdx}
+	         , (SELECT NVL(MAX(DIAR_SEQ),0)+1
+	            FROM AD_MCRN_DIAR_DTL
+	            WHERE MCRN_DIAR_IDX = #{item.mcrnDiarIdx})
+	         , #{analsDt}
+	         , #{posStrin}
+	         , #{negStrin}
+	         , #{pasgCd}
+	         , #{item.mdumMakeIdx}
+	         , #{item.fileIdDtl}
+	         , #{item.etc}
+	        )
+	        <if test='(item.rstVal != null and item.rstVal != "") or (item.cmplDt != null and item.cmplDt != "")'>
+		        ;
+		        UPDATE AR_ITM
+		        SET RST_VAL = #{item.rstVal},
+		            MCRN_CMPL_DT = #{item.cmplDt},
+		            CHNG_ID = #{userId},
+		            CHNG_DATE = SYSDATE
+		        WHERE REQ_NO = #{item.reqNo}
+		          AND SMP_NO = #{item.smpNo}
+		          AND ITM_SEQ = #{item.itmSeq}
+		          AND MCRN_DIAR_IDX = #{item.mcrnDiarIdx}
+			</if>
+		</foreach>
+		;END;
+	</update>
+
+	<update id="updateMctnDiar2" parameterType="egovMap">
+		BEGIN
+		UPDATE AD_MCRN_DIAR
+		SET VERI_DT = #{veriDt},
+		    DSPS1_SE = #{dsps1Se},
+		    DSPS2_SE = #{dsps2Se},
+		    CUMD1_SE = #{cumd1Se},
+		    CUMD2_SE = #{cumd2Se},
+		    CLBH1_SE = #{clbh1Se},
+		    CLBH2_SE = #{clbh2Se},
+		    CULT_TPRT = #{cultTprt},
+		    CHNG_ID = #{userId},
+		    CHNG_DATE = SYSDATE,
+		    FILE_ID = #{fileId}
+        WHERE MCRN_DIAR_IDX IN (
+		<foreach collection="addDiarDtlList" item="item" separator=",">
+			#{item.mcrnDiarIdx}
+		</foreach>
+		)
+		;
+		UPDATE AD_MCRN_DIAR_DTL
+		SET ANALS_DT = #{analsDt},
+		    POS_STRIN = #{posStrin},
+		    NEG_STRIN = #{negStrin},
+		    PASG_CD = #{pasgCd}
+        WHERE ANALS_DT = #{analsDt}
+          AND MCRN_DIAR_IDX IN (
+        <foreach collection="addDiarDtlList" item="item" separator=",">
+			#{item.mcrnDiarIdx}
+		</foreach>
+        )
+        <if test="uptDiarDtlList != null">
+        	;
+			<foreach collection="uptDiarDtlList" item="item" separator=";">
+				UPDATE AD_MCRN_DIAR_DTL
+				SET MDUM_MAKE_IDX = #{item.mdumMakeIdx},
+				    FILE_ID = #{item.fileIdDtl},
+				    ETC = #{item.etc}
+		        WHERE MCRN_DIAR_IDX = #{item.mcrnDiarIdx}
+		          AND DIAR_SEQ = #{item.diarSeq}
+		        <if test='(item.rstVal != null and item.rstVal != "") or (item.cmplDt != null and item.cmplDt != "")'>
+			        ;
+			        UPDATE AR_ITM
+			        SET RST_VAL = #{item.rstVal},
+			            MCRN_CMPL_DT = #{item.cmplDt},
+			            CHNG_ID = #{userId},
+			            CHNG_DATE = SYSDATE
+			        WHERE REQ_NO = #{item.reqNo}
+			          AND SMP_NO = #{item.smpNo}
+			          AND ITM_SEQ = #{item.itmSeq}
+			          AND MCRN_DIAR_IDX = #{item.mcrnDiarIdx}
+				</if>
+			</foreach>
+		</if>
+		;END;
+	</update>
+
+	<select id="selectMctnDiarSaveType" parameterType="egovMap" resultType="String">
+		SELECT CASE WHEN I.MCRN_DIAR_IDX IS NULL
+		    THEN 'II' ELSE
+		        CASE WHEN DD.DIAR_SEQ IS NULL
+		            THEN 'UI' ELSE 'UU' END
+              END AS SAVE_TYPE
+        FROM AR_ITM I
+            LEFT JOIN AD_MCRN_DIAR D ON D.MCRN_DIAR_IDX = I.MCRN_DIAR_IDX
+            LEFT JOIN AD_MCRN_DIAR_DTL DD ON DD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+                                                 AND DD.ANALS_DT = #{analsDt}
+		WHERE I.REQ_NO = #{reqNo}
+		  AND I.SMP_NO = #{smpNo}
+		  AND I.ITM_CD =  #{itmCd}
+		  AND I.ITM_SEQ = #{itmSeq}
+	</select>
+
+	<select id="selectAd0101PLst" parameterType="egovMap" resultType="egovMap">
+		SELECT AR.SMP_NO,
+		       MD.MCRN_DIAR_IDX,
+		       MAX(ASP.SMP_NM) AS SMP_NM,
+		       MAX(D.PASG_CD) AS PASG_CD,
+		       MAX(AR.SPEC_VAL) AS SPEC,
+		       MAX(CASE WHEN REGEXP_LIKE(AR.RST_VAL, '^[L][0-9]{5}') THEN CCD.CODE_NAME
+		           ELSE AR.RST_VAL END) AS RST_VAL,
+		       MAX(AR.MCRN_CMPL_DT) AS CMPL_DT,
+		       MAX(NVL(MD.VERI_DT,'1000-01-01')) AS VERI_DT,
+		<foreach collection="list" item="item" separator=",">
+		       MAX(CASE WHEN TO_DATE(AR.MCRN_CMPL_DT, 'YYYY-MM-DD') = TO_DATE(NVL(MD.VERI_DT, '0000-01-01'), 'YYYY-MM-DD')+TO_NUMBER(#{item.num}) THEN '완료' ||'ㆄ'|| NVL(D.FILE_ID, 0) WHEN TO_DATE(ANALS_DT, 'YYYY-MM-DD') = TO_DATE(NVL(MD.VERI_DT, '0000-01-01'), 'YYYY-MM-DD')+TO_NUMBER(#{item.num}) THEN TO_CHAR(M.MDUM_NM) ||' / '|| TO_CHAR(RM.MAKE_LOT_NO) ||'ㆄ'|| NVL(D.FILE_ID, 0) END) AS ${item.numCode}
+		</foreach>
+		        FROM AD_MCRN_DIAR_DTL D
+		            LEFT JOIN AD_MCRN_DIAR MD ON MD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+		            LEFT JOIN AR_ITM AR ON AR.MCRN_DIAR_IDX = MD.MCRN_DIAR_IDX
+		            LEFT JOIN AR_SMP ASP ON ASP.REQ_NO = AR.REQ_NO AND ASP.SMP_NO = AR.SMP_NO
+		            LEFT JOIN RS_MDUM_MAKE RM ON D.MDUM_MAKE_IDX = RM.MDUM_MAKE_IDX
+		            LEFT JOIN RS_MDUM M ON M.MDUM_CD = RM.MDUM_CD
+		            LEFT JOIN COM_CODE_DTL CCD ON CCD.CODE = AR.RST_VAL AND CCD.PRE_CODE = SUBSTR(AR.RST_VAL, 0, 3)
+		WHERE AR.REQ_NO = #{reqNo} AND AR.ITM_CD =  #{itmCd}
+		  <if test='searchType != null and searchType == "AD"'>
+		          	AND AR.LAB_CD = #{labDeptCd}
+		  AND AR.RST_ID = #{userId}
+		</if>
+		        GROUP BY AR.SMP_NO, MD.MCRN_DIAR_IDX
+
+		        UNION ALL
+
+		        SELECT '' AS PASG_CD,         MD.MCRN_DIAR_IDX,
+		               '양성대조군' AS SMP_NM,
+		               '' AS SPEC,
+		               '' AS RST_VAL,
+		               '' AS CMPL_DT,
+		               '' AS SMP_NO,
+		               '' AS VERI_DT,
+		               <foreach collection="list" item="item" separator=",">
+		               		 MAX(CASE WHEN TO_DATE(ANALS_DT, 'YYYY-MM-DD') = TO_DATE(NVL(MD.VERI_DT, '0000-01-01'), 'YYYY-MM-DD')+TO_NUMBER(#{item.num}) THEN POS_STRIN ELSE '' END) AS ${item.numCode}
+		</foreach>
+		        FROM AD_MCRN_DIAR_DTL D
+		            LEFT JOIN AD_MCRN_DIAR MD ON MD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+		            LEFT JOIN (
+		                SELECT
+		                       MAX(MCRN_DIAR_IDX) AS MCRN_DIAR_IDX,
+		                       REQ_NO,
+		                       ITM_CD
+		                FROM AR_ITM
+		                GROUP BY REQ_NO, ITM_CD
+		                ) AR ON MD.MCRN_DIAR_IDX = AR.MCRN_DIAR_IDX
+		WHERE AR.REQ_NO = #{reqNo} AND AR.ITM_CD =  #{itmCd}
+		<if test='searchType != null and searchType == "AD"'>
+			AND AR.LAB_CD = #{labDeptCd}
+		  	AND AR.RST_ID = #{userId}
+		</if>
+		        GROUP BY MD.MCRN_DIAR_IDX
+
+		        UNION ALL
+
+		        SELECT '' AS PASG_CD,
+		               MD.MCRN_DIAR_IDX,
+		               '음성대조군' AS SMP_NM,
+		               '' AS SPEC,
+		               '' AS RST_VAL,
+		               '' AS CMPL_DT,
+		               '' AS SMP_NO,
+		               '' AS VERI_DT,
+		<foreach collection="list" item="item" separator=",">
+		        MAX(CASE WHEN TO_DATE(ANALS_DT,  'YYYY-MM-DD')= TO_DATE(NVL(MD.VERI_DT, '0000-01-01'), 'YYYY-MM-DD')+TO_NUMBER(#{item.num}) THEN NEG_STRIN ELSE '' END) AS ${item.numCode}
+		</foreach>
+		        FROM AD_MCRN_DIAR_DTL D
+		            LEFT JOIN AD_MCRN_DIAR MD ON MD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+		            LEFT JOIN (
+		                SELECT
+		                       MAX(MCRN_DIAR_IDX) AS MCRN_DIAR_IDX,
+		                       REQ_NO,
+		                       ITM_CD
+		                FROM AR_ITM
+		                GROUP BY REQ_NO, ITM_CD
+		                ) AR ON MD.MCRN_DIAR_IDX = AR.MCRN_DIAR_IDX
+		WHERE AR.REQ_NO = #{reqNo}
+		  AND AR.ITM_CD =  #{itmCd}
+		  <if test='searchType != null and searchType == "AD"'>
+		    AND AR.LAB_CD = #{labDeptCd}
+		    AND AR.RST_ID = #{userId}
+          </if>
+		GROUP BY MD.MCRN_DIAR_IDX
+
+		UNION ALL
+
+		SELECT ''                   AS PASG_CD,
+		       MD.MCRN_DIAR_IDX,
+		       '대조균주'              AS SMP_NM,
+		       ''                   AS SPEC,
+		       ''                   AS RST_VAL,
+		       ''                   AS CMPL_DT,
+		       ''                   AS SMP_NO,
+		       ''                   AS VERI_DT,
+		<foreach collection="list" item="item" separator=",">
+			MAX(CASE WHEN TO_DATE(ANALS_DT,  'YYYY-MM-DD')= TO_DATE(NVL(MD.VERI_DT, '0000-01-01'), 'YYYY-MM-DD')+TO_NUMBER(#{item.num}) THEN STRIN_NNG_NO ELSE '' END) AS ${item.numCode}
+		</foreach>
+				FROM AD_MCRN_DIAR_DTL D
+				    LEFT JOIN AD_MCRN_DIAR MD ON MD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX
+				    LEFT JOIN (SELECT MAX(MCRN_DIAR_IDX) AS MCRN_DIAR_IDX, REQ_NO, ITM_CD FROM AR_ITM GROUP BY REQ_NO, ITM_CD) AR
+				        ON MD.MCRN_DIAR_IDX = AR.MCRN_DIAR_IDX
+				    LEFT JOIN RS_STRIN_PASG RSP ON D.PASG_CD = RSP.PASG_CD
+		WHERE AR.REQ_NO = #{reqNo}
+		  AND AR.ITM_CD = #{itmCd}
+		<if test='searchType != null and searchType == "AD"'>
+			AND AR.LAB_CD = #{labDeptCd}
+			AND AR.RST_ID = #{userId}
+		</if>
+		GROUP BY MD.MCRN_DIAR_IDX
+</select>
+
+	<delete id="deleteAdMcrnDiarDtl" parameterType="egovMap">
+		DELETE AD_MCRN_DIAR_DTL
+		WHERE MCRN_DIAR_IDX IN
+		<foreach collection="delDiarDtlList" item="item" separator="," open="(" close=")">
+			#{item.mcrnDiarIdx}
+		</foreach>
+	</delete>
+	<update id="updateAdMcrnDiarVeriDt" parameterType="egovMap">
+		UPDATE AD_MCRN_DIAR SET
+		VERI_DT = #{veriDt}
+		WHERE MCRN_DIAR_IDX IN
+		<foreach collection="delDiarDtlList" item="item" separator="," open="(" close=")">
+			#{item.mcrnDiarIdx}
+		</foreach>
+	</update>
+	<select id="checkArReqState" parameterType="egovMap" resultType="String">
+		SELECT
+		R.REQ_STATE
+		<!-- , C.CODE_NAME AS REQ_STATE -->
+		FROM AR_REQ R
+		<!-- LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L09' AND C.CODE = R.REQ_STATE -->
+		WHERE REQ_NO = #{reqNo}
+	</select>
+	<select id="selectAd0101Pdefault" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          MD.MCRN_DIAR_IDX
+        , DSPS1_SE
+        , DSPS2_SE
+        , CUMD1_SE
+        , CUMD2_SE
+        , CLBH1_SE
+        , CLBH2_SE
+        , CULT_TPRT
+        , VERI_DT
+        , CHNG_ID
+        , CHNG_DATE
+        , FILE_ID
+        , REQ_NO
+        , ITM_CD
+        , FILE_ID
+        , RST_ID
+        , U.USER_NM
+        FROM AD_MCRN_DIAR MD
+        LEFT JOIN (
+            SELECT
+                MAX(MCRN_DIAR_IDX) AS MCRN_DIAR_IDX,
+                REQ_NO,
+                ITM_CD,
+                MAX(RST_ID) AS RST_ID,
+                MAX(LAB_CD) AS LAB_CD
+            FROM AR_ITM
+            GROUP BY REQ_NO, ITM_CD
+        ) AR ON MD.MCRN_DIAR_IDX = AR.MCRN_DIAR_IDX
+        LEFT JOIN SM_USER U ON U.USER_ID =  AR.RST_ID
+        WHERE AR.REQ_NO = #{reqNo} AND AR.ITM_CD =  #{itmCd}
+        <if test='searchType != null and searchType == "AD"'>
+        	AND AR.LAB_CD = #{labDeptCd}
+		   	AND AR.RST_ID = #{userId}
+        </if>
+	</select>
+	<select id="selectAd0101PEtc" parameterType="egovMap" resultType="String">
+		SELECT
+		nvl(SUBSTR(XMLAGG (XMLELEMENT(X,'##', ANALS_DT || ':' || ETC  ) ORDER BY mcrn_diar_idx).EXTRACT('//text()'),3),'xx') CONTENTS
+		FROM AD_MCRN_DIAR_DTL
+		WHERE MCRN_DIAR_IDX = #{mcrnDiarIdx}
+		AND ETC is not null
+	</select>
+</mapper>

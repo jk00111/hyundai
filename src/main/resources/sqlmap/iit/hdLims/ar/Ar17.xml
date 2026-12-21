@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar17">
+	<!-- 성적서발생조회 -->
+	<select id="ar17.selectListReqReport" parameterType="egovMap" resultType="egovMap">
+		SELECT ' ' AS RDMS_ID,
+			   ARP.PUB_ID,
+               (
+                SELECT USER_NM
+                  FROM SM_USER_VIEW X1
+                 WHERE X1.USER_ID = ARP.PUB_ID
+               ) AS PUB_NM,
+               ARP.PUB_DT,
+               ARP.PUB_REA,
+		       A.REQ_NO,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID
+		       ) AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       A.REF_USER2_ID,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+		       ) AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L04' AND X3.CODE = A.REQ_OBJ_SE
+               ) AS REQ_OBJ_SE_NM,
+		       A.SAMPLE_INFO_SE,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01'
+		           AND X3.CODE = A.REQ_SE1
+		       ) AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02'
+		           AND X3.CODE = A.REQ_SE2
+		       ) AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03'
+		           AND X3.CODE = A.REQ_SE3
+		       ) AS REQ_SE3_NM,
+		       A.COMPLAIN_IDX,
+		       A.TKAWY_IDX,
+		       A.RE_REQ_IDX,
+		       A.REPORT_SE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L06'
+		           AND X3.CODE = A.REPORT_SE
+		       ) AS REPORT_SE_NM,
+		       A.TPRT,
+		       A.TRSPT_STATE,
+		       A.SAMPLE_ARIV_DT,
+		       (SELECT TO_CHAR(MAX(APPR_DT),'YYYY-MM-DD') FROM CML_APPR_LINE_DTL WHERE APPR_ID = A.APPR_ID) DEADLINE_DT,
+		       A.REQ_FEE,
+		       A.REQ_FEE_SE,
+		       NVL(A.FILE_ID, 0 ) AS FILE_ID,
+		       <!-- A.REQ_STATE, -->
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L09'
+		           AND X3.CODE = A.REQ_STATE
+		       ) AS REQ_STATE,
+		       A.RCEPT_DATE,
+		       A.RCEPT_USER_ID,
+		       A.BROFC_ID,
+		       A.APPR_ID,
+		       TRIM(A.REQ_JDG) AS REQ_JDG,
+		       A.QULT_ID,
+		       A.QULT_DT,
+		       A.REQ_REAS,
+		       A.REQ_VRTL_YN,
+		       (SELECT COUNT(1)
+				   FROM AR_SMP X5
+				  WHERE X5.REQ_NO = A.REQ_NO
+				) AS SMP_TOT,
+				(SELECT COUNT(1)
+				   FROM AR_SMP X5
+				  WHERE X5.REQ_NO = A.REQ_NO
+				    AND X5.SMP_JDG = 'L11002'
+				) AS NOT_JDG_SMP_CNT,
+             (SELECT TO_CHAR(MAX(APPR_DATE),'YYYY-MM-DD') FROM CML_APPR_LINE WHERE APPR_ID = A.APPR_ID) AS APPR_REQ_DT
+		  FROM AR_REQ A
+		  JOIN AR_RPT_PUB ARP ON ARP.REQ_NO = A.REQ_NO
+	     <where>
+	     	AND A.REQ_STATE = 'L09090'
+	     	<if test="reqDtStr == null or reqDtStr == ''">
+				AND REQ_DT IS NULL
+	     	</if>
+	     	<if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	     		AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	     	</if>
+	     	<if test="reqNo != null and reqNo != ''">
+		    	AND A.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="entpNm != null and entpNm != ''">
+		    	AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		    </if>
+		    <if test="reqDeptCd != null and reqDeptCd != ''">
+		    	AND A.REQ_DEPT_CD = #{reqDeptCd}
+		    </if>
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
+	     </where>
+	     ORDER BY ARP.PUB_DT DESC, A.REQ_NO DESC
+	</select>
+
+
+
+</mapper>

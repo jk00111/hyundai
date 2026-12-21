@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dc01">
+	<insert id="dc01.insertDcDoc" parameterType="egovMap">
+		<foreach collection="addGridLst" index="index" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO DC_DOC
+			(
+			  DOC_IDX
+			, DOC_SE
+			, DOC_NM
+			, DOC_NO
+			, CHNG_ID
+			, CHNG_DATE
+			, TKAWY_STATE
+			, MANAGER_NM
+			) VALUES(
+			  (SELECT NVL(MAX(DOC_IDX),0)+(${index}+1) FROM DC_DOC)
+			, #{item.docSe}, #{item.docNm}, #{item.docNo}, #{item.chngId}, SYSDATE, 'P04005', #{item.managerNm}
+			)
+		</foreach>
+	</insert>
+	<update id="dc01.updateDcDoc" parameterType="egovMap">
+		<foreach collection="uptGridLst" item="item" separator=";" open="BEGIN" close=";END;">
+			UPDATE DC_DOC SET
+			  DOC_SE = #{item.docSe}
+			, DOC_NM = #{item.docNm}
+			, DOC_NO = #{item.docNo}
+			, CHNG_ID = #{item.chngId}
+			, CHNG_DATE = SYSDATE
+			, MANAGER_NM = #{item.managerNm}
+			WHERE DOC_IDX = #{item.docIdx}
+		</foreach>
+	</update>
+	<delete id="dc01.deleteDcDoc" parameterType="egovMap">
+		DELETE DC_DOC
+		WHERE DOC_IDX IN (
+       	<foreach collection="delGridLst" item="item" separator=",">
+        	#{item.docIdx}
+        </foreach>
+		)
+	</delete>
+	<select id="dc01.selectDcDocLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.DOC_IDX
+		, D.DOC_SE
+		, D.DOC_NM
+		, D.DOC_NO
+		, D.CHNG_ID
+		, V.USER_NM AS CHNG_NM
+		, TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+		, D.TKAWY_STATE
+		, D.APPR_ID
+		, D.MANAGER_NM
+		FROM DC_DOC D
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.CHNG_ID
+		<where>
+			<if test='docSe != null and docSe != ""'>
+				AND D.DOC_SE = #{docSe}
+			</if>
+			<if test='docNm != null and docNm != ""'>
+				AND UPPER(D.DOC_NM) LIKE '%' || UPPER(#{docNm}) || '%'
+			</if>
+			<if test='docNo != null and docNo != ""'>
+				AND UPPER(D.DOC_NO) LIKE '%' || UPPER(#{docNo}) || '%'
+			</if>
+			<if test='managerNm != null and managerNm != ""'>
+				AND UPPER(D.MANAGER_NM) LIKE '%' || UPPER(#{managerNm}) || '%'
+			</if>
+			<if test='(chngDt1 != null and chngDt1 != "") or (chngDt2 != null and chngDt2 != "") '>
+	     		AND TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{chngDt1},'0000-01-01') AND NVL(#{chngDt2},'9999-12-31')
+	     	</if>
+		</where>
+		ORDER BY D.DOC_NO DESC
+	</select>
+	<select id="dc01.selectDcDocHisLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  DOC_IDX
+		, DOC_HIS_SEQ
+		, HIS_SE
+		, ENFM_DT
+		, ENRE_DT
+		, REAS
+		, FILE_ID
+		, CHNG_ID
+		, CHNG_NM
+		, CHNG_DATE
+		, ROWNUM-1 AS NUM
+		FROM
+		(SELECT
+		  D.DOC_IDX
+		, D.DOC_HIS_SEQ
+		, D.HIS_SE
+		, D.ENFM_DT
+		, D.ENRE_DT
+		, D.REAS
+		, D.FILE_ID
+		, D.CHNG_ID
+		, V.USER_NM AS CHNG_NM
+		, TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+		FROM DC_DOC_HIS D
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.CHNG_ID
+		WHERE D.DOC_IDX = #{docIdx}
+		ORDER BY  ENRE_DT) AA
+			</select>
+	<insert id="dc01.insertDcDocHis" parameterType="egovMap">
+		INSERT INTO DC_DOC_HIS (
+		  DOC_IDX
+		, DOC_HIS_SEQ
+		, HIS_SE
+		, ENFM_DT
+		, ENRE_DT
+		, REAS
+		, FILE_ID
+		, CHNG_ID
+		, CHNG_DATE
+		) VALUES (
+		  #{docIdx}
+		, (SELECT NVL(MAX(DOC_HIS_SEQ),0)+1 FROM DC_DOC_HIS WHERE DOC_IDX = #{docIdx}) <!-- integer -->
+		, #{hisSe}
+		, #{enfmDt}
+		, #{enreDt}
+		, #{reas}
+		, #{fileId}
+		, #{chngId}
+		, SYSDATE
+		)
+	</insert>
+	<update id="dc01.updateDcDocHis" parameterType="egovMap">
+		UPDATE DC_DOC_HIS SET
+		  HIS_SE = #{hisSe}
+		, ENFM_DT = #{enfmDt}
+		, ENRE_DT = #{enreDt}
+		, REAS = #{reas}
+		, FILE_ID = #{fileId}
+		, CHNG_ID = #{chngId}
+		, CHNG_DATE = SYSDATE
+		WHERE DOC_IDX = #{docIdx} AND DOC_HIS_SEQ = #{docHisSeq}
+	</update>
+	<delete id="dc01.deleteDcDocHis" parameterType="egovMap">
+		DELETE DC_DOC_HIS
+		WHERE DOC_IDX = #{docIdx} AND DOC_HIS_SEQ = #{docHisSeq}
+	</delete>
+
+	<delete id="dc01.doc0101MDelHis" parameterType="egovMap">
+		DELETE DC_DOC_HIS
+		WHERE DOC_IDX = #{docIdx}
+	</delete>
+
+	<delete id="dc01.doc0101MDel" parameterType="egovMap">
+		DELETE DC_DOC
+		WHERE DOC_IDX = #{docIdx}
+	</delete>
+
+	<!-- 승인요청 -->
+		<insert id="dc01.dcApprSave" parameterType="egovMap">
+			<selectKey resultType="Integer" keyProperty="apprId" order="BEFORE">
+				(SELECT NVL(MAX(APPR_ID),0)+1 FROM CML_APPR_LINE)
+			</selectKey>
+			INSERT INTO CML_APPR_LINE
+				(
+					APPR_ID
+					, APPR_SE
+					, STATE
+					, APPR_DATE
+					, DEL_YN
+				)VALUES(
+					#{apprId}
+					, 'DC01'
+					, 'P04004'
+					, SYSDATE
+					, 'N'
+				)
+		</insert>
+
+		<!-- 결재위치 업데이트 -->
+		<update id="dc01.dcApprDtlPosSave" parameterType="egovMap">
+			UPDATE CML_APPR_LINE_DTL SET
+				NOWPOS = DECODE(APPR_NO,1,'Y','N')
+			WHERE APPR_ID = #{apprId}
+		</update>
+
+		<!-- 승인요청 진행상태 업데이트 -->
+		<update id="dc01.dcApprIdSave" parameterType="egovMap">
+			UPDATE DC_DOC SET
+				APPR_ID = #{apprId},
+				TKAWY_STATE = 'P04004'
+			WHERE DOC_IDX = #{docIdx}
+		</update>
+
+		<!-- 승인요청상세 -->
+		<insert id="dc01.gridData" parameterType="egovMap">
+		<foreach collection="gridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO CML_APPR_LINE_DTL(
+				APPR_USER_ID
+				, PROS_STATE
+				, APPR_SEQ
+				, APPR_ID
+				, APPR_NO
+				, USE_YN
+				, RSFC_NM
+			)VALUES(
+				#{item.apprUserId}
+				, 'P04004'
+				, ${index}+1
+				, #{apprId}
+				, ${index}+1
+				, 'Y'
+				, #{item.rsfcNm}
+			)
+		</foreach>
+		</insert>
+
+	<!--결제자명 조회 -->
+	<select id="dc01.apprNameList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          U.USER_CD
+        , U.USER_ID
+        , U.USER_NM
+        , I.RSFC_SE
+        , C.CODE_NAME AS RSFC_NM
+        , U.USER_ID AS CODE
+        , U.USER_NM AS CODE_NAME
+        FROM SM_USER U
+        LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L30' AND C.CODE =  I.RSFC_SE
+        WHERE U.LAB_SE_YN = 'Y' AND (I.RSFC_SE = 'L30002' OR I.RSFC_SE = 'L30003'OR I.RSFC_SE = 'L30004')
+	</select>
+
+	<!--부재여부 조회 -->
+	<select id="dc01.userOutYnSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT SUBST_ID, NVL(OUT_YN,'N')AS OUT_YN, USER_ID
+		FROM SM_USER
+		RIGHT OUTER JOIN DUAL ON USER_ID = #{createId} AND OUT_YN = 'Y'
+		 <![CDATA[ WHERE ROWNUM < 2]]>
+	</select>
+</mapper>

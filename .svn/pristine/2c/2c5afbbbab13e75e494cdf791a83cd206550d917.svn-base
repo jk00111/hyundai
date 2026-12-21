@@ -1,0 +1,328 @@
+/*body, body {padding-bottom: 35px;}
+*/
+#topHeader, #mainHeader {width:1200px; margin: 0 auto;}
+.topHeaderUpper, .topHeaderLower {padding: 0 20px 0 20px; box-sizing: border-box;}
+.topGnb {padding: 0 20px 0 0;}
+
+/*메인비주얼*/
+.mainVsl {width:928px !important; height:226px !important; /*background: url(../img/mainVsl01.png) no-repeat right !important;*/ margin-right:2px; overflow: hidden; position: relative;}
+
+.mainVslItem01 {position: absolute; right:34px; top:-20px; animation:mainVslItem01 4s; -webkit-animation:mainVslItem01 4s; animation-fill-mode:forwards; -webkit-animation-fill-mode: forwards;}
+@keyframes mainVslItem01 { 0%{opacity:0; margin-top:-25px;} 100% {opacity:1; margin-top:0;} }
+@-webkit-keyframes mainVslItem01 { 0%{opacity:0;} 100% {opacity:1;} }
+
+.mainVslItem02 {position: absolute; right:302px; bottom:-18px; animation:mainVslItem02 4s; -webkit-animation:mainVslItem02 4s; animation-fill-mode:forwards; -webkit-animation-fill-mode: forwards; z-index: 1;}
+@keyframes mainVslItem02 { 0%{opacity:0;} 50%{opacity:0; transform:scale(0.9,0.9);} 100% {opacity:1;transform:scale(1,1)} }
+@-webkit-keyframes mainVslItem02 { 0%{opacity:0;} 50%{opacity:0; transform:scale(0.9,0.9);} 100% {opacity:1;transform:scale(1,1)transform:scale(1,1)} }
+
+.mainVslItem03 {position: absolute; right:450px; top:14px; animation:mainVslItem03 4s; -webkit-animation:mainVslItem03 4s; animation-fill-mode:forwards; -webkit-animation-fill-mode: forwards; z-index: 1;}
+@keyframes mainVslItem03 { 0%{opacity:0;} 70%{opacity:0; transform:scale(0.9,0.9);} 100% {opacity:1;transform:scale(1,1)} }
+@-webkit-keyframes mainVslItem03 { 0%{opacity:0;} 70%{opacity:0; transform:scale(0.9,0.9);} 100% {opacity:1;transform:scale(1,1)} }
+
+.mainVslItem04 {position: absolute; top:-85px; animation:mainVslItem04 4s; -webkit-animation:mainVslItem04 4s; animation-fill-mode:forwards; -webkit-animation-fill-mode: forwards;}
+@keyframes mainVslItem04 { 0%{opacity:0; right:0px;} 100% {opacity:1; right:24px;} }
+@-webkit-keyframes mainVslItem04 { 0%{opacity:0;} 100% {opacity:1;} }
+
+.mainVslTitArea {animation:mainVslTitArea 4s; -webkit-animation:mainVslTitArea 4s; animation-fill-mode:forwards; -webkit-animation-fill-mode: forwards;}
+@keyframes mainVslTitArea { 0%{opacity:0; /*margin-left:-10px; *//*transform:scale(0.9,0.9)*/} 100% {opacity:1; /*margin-left:29px;*/ /*transform:scale(1,1)*/} }
+
+.mainVslTit01 {font-size: 22px; font-family:'NotoSansKR-Thin-Hestia'; font-weight: bold;}
+.mainVslTit02 {font-size: 26px; font-family:'NotoSansKR-Regular-Hestia';}
+.mainVslTit {color:#598de4; line-height: 32px;}
+.mainVslTitArea > p {font-size: 22px; color:#888; font-family:'NotoSansKR-DemiLight-Hestia'; letter-spacing:0.05px;}
+.mainVslRbtn {width:108px; height:27px; border-radius: 4px; border:0; color:#fff; font-family:'NotoSansKR-Thin-Hestia'; text-transform: uppercase; font-size: 13px; text-align: left; text-indent: 5px; outline: 0; cursor: pointer; background: #66a1f2 url(../img/mainVslRbtnArrow.png) no-repeat 87px; transition-duration: 0.4s;}
+.mainVslRbtn:hover {background: #598de4 url(../img/mainVslRbtnArrow.png) no-repeat 87px; transition-duration: 0.4s;}
+
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+.mainVslTit > p {font-family:'NotoSansKR-Regular-Hestia';}
+.mainLstNumArea .mainConUpper span {font-family:'NanumGothic';}
+}
+
+@-moz-document url-prefix() {
+.mainVslTit > p {font-family:'NotoSansKR-Regular-Hestia';}
+.mainLstNumArea .mainConUpper span {font-family:'NanumGothic';}
+ }
+
+/*메인 애니메*/
+/*.mainVsl {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainLstNumArea  {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainConTabIcoArea  {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainConBar {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainConBan {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainConBox03 {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+.mainConBox04 {animation:mainConFade 0.5s; -webkit-animation:mainConFade 0.5s;}
+
+@keyframes mainConFade { 0%{opacity:0;} 45%{opacity:0;} 100% {opacity:1;} }
+@-webkit-keyframes mainConFade { 0%{opacity:0;} 45%{opacity:0;} 100% {opacity:1;} }*/
+
+/*메인리스트넘버*/
+.mainLstNumArea {width:267px !important; height:226px !important; margin-left:2px; float:left !important;}
+.mainLstNumArea .mainConUpper span {font-size: 15px; font-family:'NotoSansKR-Regular-Hestia';}
+.mainLstNum {margin-top:1px;}
+.mainLstNum li {height:36px; border-bottom: 1px solid #cecece; margin: 0 14px 0 14px; font-size: 13px; position: relative; padding-left:8px; box-sizing: border-box; cursor: pointer;}
+.mainLstNum li > span {line-height:44px; color:#666;}
+.mainLstNum li:hover > span {line-height:44px; color:#598de4;}
+.mainLstNum li:before {}
+.mainLstNumBox {width:27px; height:20px; line-height: 20px; text-align: center; background: #73a9f3; border-radius: 3px; color:#fff; display: inline-block; position: absolute; right:0; top:0; margin-top: auto; bottom:0; margin-bottom: auto; margin-right: 8px; transition-duration: 0.4s;}
+.mainLstNum li:hover .mainLstNumBox {background: #598de4; transition-duration: 0.4s;}
+
+/*메인컨텐츠바*/
+input[type="search"] {font-size: 11px !important; outline: 0;}
+input[type="search"]::-ms-clear {display: none;}
+.mainConBar {width:1200px !important; height:29px !important; border:0 !important; background: #6892de !important; color:#fff; font-size: 11px; line-height: 29px; text-indent: 10px; position: relative;}
+.mainConBarSch {background: #5683d4 !important; border: 0 !important; width:180px !important; height:29px !important; position: absolute !important; right:0 !important; top:0 !important; color:#d9e3f4 !important; text-indent: 8px !important; text-transform: uppercase; font-family:'NotoSansKR-Regular-Hestia'; font-size: 11px;}
+.mainConBarSch:focus {background: #4172cb !important;  font-size: 11px;}
+.mainConBarSch::-webkit-input-placeholder { color: #d9e3f4 !important; font-size: 11px;}
+.mainConBarSch:-moz-placeholder { color: #d9e3f4 !important; font-size: 11px;}
+.mainConBarSch::-moz-placeholder { color: #d9e3f4 !important; font-size: 11px;}
+.mainConBarSch:-ms-input-placeholder { color: #d9e3f4 !important; font-size: 11px;}
+.mainConBarSchArea {}
+.mainConBarSchBtn { position: absolute !important; right:0 !important; border: 0 !important; outline: 0 !important; background: rgba(255,255,255,0) !important; float:right !important; top:0 !important; margin-top:auto; bottom:0; margin-bottom:auto; margin-top: 2px; cursor: pointer;}
+
+/*메인컨텐츠탭아이콘아레아*/
+.mainConTabIcoArea {height:268px !important; position: relative; margin-right: 4px; box-sizing: border-box;}
+.mainConTabIcoArea .port_back {background: #527cca !important; color:#fff !important; width:40px !important; height:134px !important; border:0 !important; box-sizing: border-box !important; position: relative;}
+.mainConTabIcoArea .tab_menu {display: block !important;}
+.mainConTabIcoArea #tab {width:40px !important;}
+.mainConTabIcoArea #tab ul {width:40px !important; height:134px !important; display:block !important; list-style:none; border:0 !important; outline: 0 !important; box-sizing: border-box !important;}
+.mainConTabIcoArea #tab li {width:40px !important; padding:0 !important; height:134px !important; box-sizing: border-box; background: #aaaaaa; color:#fff; border:0 !important; writing-mode:tb-rl; font-size: 14px;}
+.mainConTabIcoArea #tab .tab_list {width:40px !important;}
+.mainConTabIcoArea .tab_sub {position: absolute; top:0; left:40px; height:268px !important; overflow-y: auto;}
+.mainConTabIcoArea .port_back .arrow05 {position: absolute; left:40px; top:0; margin-top:auto; bottom:0; margin-bottom:auto; width: 0; height: 0; border-style: solid; border-width: 7px 0 7px 9px; border-color: transparent transparent transparent #527cca;}
+
+/*메인컨텐츠배경*/
+#mainConOuter {width:100%; display: block; position: relative; /*bottom: 47px; margin-top: 47px;*/}
+.mainConInner {width:1200px; display: block; margin: 0 auto;}
+
+/*메인컨텐츠-배너*/
+.mainConBan {width: 197px !important; height: 132px !important; display: block; float:left; position: relative; box-sizing: border-box; cursor: pointer;}
+.mainConBanLin {width:195px; height:25px; position: absolute; bottom:0; text-transform:uppercase; font-size:9px; text-align:center; line-height: 25px;}
+.mainConBanLin img {position: relative; top:2.5px; margin-left: 5px;}
+.mainConBan01, .mainConBan02, .mainConBan04, .mainConBan05 {margin-right: 3.5px;}
+.mainConBan01, .mainConBanLin01, .mainConBan06, .mainConBanLin06 {background: #6892de; transition-duration: 0.4s;}
+.mainConBan02, .mainConBanLin02, .mainConBan04, .mainConBanLin04 {background: #44b6ae;}
+.mainConBan03, .mainConBanLin03, .mainConBan05, .mainConBanLin05 {background: #7676dc;}
+.mainConBan01:hover, .mainConBan06:hover {background: #779ee5; transition-duration: 0.4s;}
+.mainConBan02:hover, .mainConBan04:hover {background: #5accc4; transition-duration: 0.4s;}
+.mainConBan03:hover, .mainConBan05:hover {background: #8b8be2; transition-duration: 0.4s;}
+.mainConBan:hover dt, .mainConBan:hover dd  {color:#fff; transition-duration: 0.4s;}
+
+.mainConBanIco {position: absolute; top:0; margin-top: auto; bottom:25px; margin-bottom: auto; left:-95px; margin-left: auto; right:0; margin-right:auto;}
+.mainConBanIco {transition-duration: 0.4s;}
+.mainConBanIco01 {width:46px; height:43px; background: url(../img/mainConBanIco01.png);}
+.mainConBan01:hover .mainConBanIco01 {background: url(../img/mainConBanIco01_on.png);}
+.mainConBanIco02 {width:48px; height:47px; background: url(../img/mainConBanIco02.png);}
+.mainConBan02:hover .mainConBanIco02 {background: url(../img/mainConBanIco02_on.png);}
+.mainConBanIco03 {width:41px; height:45px; background: url(../img/mainConBanIco03.png);}
+.mainConBan03:hover .mainConBanIco03 {background: url(../img/mainConBanIco03_on.png);}
+.mainConBanIco04 {width:51px; height:54px; background: url(../img/mainConBanIco04.png);}
+.mainConBan04:hover .mainConBanIco04 {background: url(../img/mainConBanIco04_on.png);}
+.mainConBanIco05 {width:46px; height:45px; background: url(../img/mainConBanIco05.png);}
+.mainConBan05:hover .mainConBanIco05 {background: url(../img/mainConBanIco05_on.png);}
+.mainConBanIco06 {width:36px; height:51px; background: url(../img/mainConBanIco06.png);}
+.mainConBan06:hover .mainConBanIco06 {background: url(../img/mainConBanIco06_on.png);}
+
+.mainConBanCon dl {margin-top:8px;}
+.mainConBanCon dt {font-size: 16px; font-family:'NotoSansKR-Regular-Hestia'; text-align: left;}
+.mainConBanCon dd {width:90px; color:#666666; font-size: 11px; font-family:'NanumGothic' !important; text-align: left;}
+.mainConBan01 dl dt, .mainConBan06 dl dt {color:#598de4;}
+.mainConBan02 dl dt, .mainConBan04 dl dt {color:#44b6ae;}
+.mainConBan03 dl dt, .mainConBan05 dl dt {color:#7676dc;}
+
+.mainConBanLow {width:100%; height:18px; display: block; position: absolute; bottom:0; font-size: 10px; font-family:'NotoSansKR-Thin-Hestia'; line-height: 18px;}
+.mainConBanLow01 {background: #618ad5;}
+.mainConBanLow02 {background: #db526c;}
+.mainConBanLow03 {background: #3faba4;}
+.mainConBanLow04 {background: #7f5ed4;}
+
+.mainConBanLow span {padding-left: 13px;}
+.mainConBanLow img {opacity: 0.8; position: absolute; bottom:5px; right:11px;}
+
+.mainConBan {color:#fff;}
+.mainConBan dl {position: absolute; top:15px; right:20px; text-align: right;}
+.mainConBan dl dt {font-size:14px;}
+.mainConBan dl dd {font-size:11px; font-family:'NotoSansKR-Thin-Hestia';}
+
+/*메인컨텐츠 기본틀*/
+.mainConBox {width:598px; height: 272px; display: block; background: #fff; margin-top:4px; float: left; border:1px solid #cecece; box-sizing: border-box;}
+.mainConBox01 {}
+.mainConUpper {width:100%; height:48px; line-height: 48px; display: block; border-bottom:1px solid #cecece; position: relative;}
+.mainConUpper02 {width:100%; height:36px; background: #73a9f3; color:#fff; font-size: 14px; line-height: 36px; text-indent: 14px;}
+
+.mainConLower {display: block; margin: auto; color:#888; padding: 20px; position: relative;}
+
+.mainConMore {width:65px; height:23px; line-height: 21px; display: block; background: #6892de; position: absolute; right: 19px; top:12px; border-radius: 18px; color:#fff; font-size: 12px; font-family:'NotoSansKR-Thin-Hestia'; transition-duration: 0.5s; cursor: pointer;}
+.mainConMore:hover {background: #4a79cd; transition-duration: 0.5s;}
+
+.mainConMore span {padding-left: 15px;}
+.mainConMore img {padding-left: 3px;}
+
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+.mainConMore {line-height: 23px;}
+}
+@-moz-document url-prefix() {
+.mainConMore {line-height: 23px;}
+ }
+
+/*메인컨텐츠 레이아웃*/
+.wd296 {width:296px !important;}
+.wd434 {width:434px !important;}
+.wd414 {width:414px !important;}
+
+.wd437 {width:437px !important;}
+.wd457 {width:457px !important;}
+
+.hei278 {width:278px !important;}
+.hei242 {width:242px !important;}
+
+/*메인컨텐츠-캘린터+프로필*/
+.mainConPr {margin-top: -15px}
+.mainConPr li {line-height: 2.6em; border-bottom: 1px solid #d2d2d2; width:262px; text-indent: 10px; color:#777;}
+.mainConPr li:last-of-type {border-bottom: 0;}
+.mainConPrTit {color:#444;}
+.mainConPrTit01 {letter-spacing: 0.75em;}
+.mainConPrTit02 {margin-right: 10px}
+.mainConPrEdt {display: inline-block; width:29px; height:29px; border:1px solid #1fa7c5; box-sizing: border-box; border-radius: 50%; background: #fff url(../img/prEdtIco.png) no-repeat center center; position:absolute; right:13px; top:8px; transition-duration: 0.5s; cursor: pointer;}
+.mainConPrEdt:hover {background: #1fa7c5 url(../img/prEdtIco_on.png) no-repeat center center; transition-duration: 0.5s;}
+.mainCon01Pr {width:237px; height:326px; display: block; background:#7c8fd8; float: right;}
+
+/*메인컨텐츠-메인아이콘*/
+.mainConIcoArea {margin-top:17px; margin-left: 20px;}
+.mainConIcoArea li {display: inline-block; margin: 0 22px 19px 22px; cursor: pointer;}
+.mainConIcoNum {width:22px; height:22px; background: #f3565d; color:#fff; border-radius: 50%; font-size: 11px; text-align: center; line-height: 22px; position: absolute; right:-1px; top:5px;}
+.mainConIcoNum2 {width:22px; height:22px; background: #f3565d; color:#fff; border-radius: 50%; font-size: 11px; text-align: center; line-height: 22px; position: absolute; right:-1px; top:139px;}
+.mainConIco {width:80px; height:80px; display: inline-block; border-radius: 50%; position: relative; border:1px solid #fff; box-sizing: border-box; transition-duration: 0.5s;}
+.mainConIcoArea li:hover .mainConIco1 {border:1px solid; transition-duration: 0.5s; }
+
+.mainConIco1 {background: #9797ef url(../img/mainConIco1.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(1):hover .mainConIco1 {background: #fff url(../img/mainConIco1_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIco2 {background: #34b6d3 url(../img/mainConIco2.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(2):hover .mainConIco2 {background: #fff url(../img/mainConIco2_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIco3 {background: #4a8ce6 url(../img/mainConIco3.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(3):hover .mainConIco3 {background: #fff url(../img/mainConIco3_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIco4 {background: #9797ef url(../img/mainConIco4.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(4):hover .mainConIco4 {background: #fff url(../img/mainConIco4_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIco5 {background: #34b6d3 url(../img/mainConIco5.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(5):hover .mainConIco5 {background: #fff url(../img/mainConIco5_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIco6 {background: #4a8ce6 url(../img/mainConIco6.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(6):hover .mainConIco6 {background: #fff url(../img/mainConIco6_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIco7 {background: #9797ef url(../img/mainConIco7.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(7):hover .mainConIco7 {background: #fff url(../img/mainConIco7_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIco8 {background: #34b6d3 url(../img/mainConIco8.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(8):hover .mainConIco8 {background: #fff url(../img/mainConIco8_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIco9 {background: #4a8ce6 url(../img/mainConIco6.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(9):hover .mainConIco9 {background: #fff url(../img/mainConIco6_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIco10 {background: #9797ef url(../img/mainConIco7.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(10):hover .mainConIco10 {background: #fff url(../img/mainConIco7_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIco11 {background: #34b6d3 url(../img/mainConIco8.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(11):hover .mainConIco11 {background: #fff url(../img/mainConIco8_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+
+.mainConIcoSc1 {background: #9797ef url(../img/mainConIcoSc1.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(1):hover .mainConIcoSc1 {background: #fff url(../img/mainConIcoSc1_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIcoSc2 {background: #34b6d3 url(../img/mainConIcoSc2.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(2):hover .mainConIcoSc2 {background: #fff url(../img/mainConIcoSc2_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIcoSc3 {background: #4a8ce6 url(../img/mainConIcoSc3.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(3):hover .mainConIcoSc3 {background: #fff url(../img/mainConIcoSc3_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIcoSc4 {background: #9797ef url(../img/mainConIcoSc4.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(4):hover .mainConIcoSc4 {background: #fff url(../img/mainConIcoSc4_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIcoSc5 {background: #34b6d3 url(../img/mainConIcoSc5.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(5):hover .mainConIcoSc5 {background: #fff url(../img/mainConIcoSc5_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIcoSc6 {background: #4a8ce6 url(../img/mainConIcoSc6.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(6):hover .mainConIcoSc6 {background: #fff url(../img/mainConIcoSc6_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIcoSc7 {background: #9797ef url(../img/mainConIcoSc7.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(7):hover .mainConIcoSc7 {background: #fff url(../img/mainConIcoSc7_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIcoSc8 {background: #34b6d3 url(../img/mainConIcoSc8.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(8):hover .mainConIcoSc8 {background: #fff url(../img/mainConIcoSc8_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+.mainConIcoSc9 {background: #4a8ce6 url(../img/mainConIcoSc6.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(9):hover .mainConIcoSc9 {background: #fff url(../img/mainConIcoSc6_on.png) no-repeat center center; border:1px solid #4a8ce6;}
+
+.mainConIcoSc10 {background: #9797ef url(../img/mainConIcoSc7.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(10):hover .mainConIcoSc10 {background: #fff url(../img/mainConIcoSc7_on.png) no-repeat center center; border:1px solid #9797ef;}
+
+.mainConIcoSc11 {background: #34b6d3 url(../img/mainConIcoSc8.png) no-repeat center center;}
+.mainConIcoArea li:nth-of-type(11):hover .mainConIcoSco11 {background: #fff url(../img/mainConIcoSc8_on.png) no-repeat center center; border:1px solid #34b6d3;}
+
+
+.mainConIcoTxt {text-align: center; color:#666; font-size: 13px; position: relative;}
+.mainConIcoTxt span {font-size: 10.5px; position: absolute; left:0; margin-left:auto; right:0; margin-right:auto; top:16px;}
+
+.mainConIcoTxtOvr {margin-right: -10px;}
+
+/*
+.mainConIco:nth-of-type(2),.mainConIco:nth-of-type(5) {margin-left: 55px; margin-right: 55px;}
+*/
+
+/*메인컨텐츠-최신알림*/
+.newestBox {width:65px; height:25px; display: inline-block; border-radius:4px; color:#fff; text-align: center; line-height: 25px; font-size: 13px; font-family:'NotoSansKR-Thin-Hestia'; }
+.newestBox01 {background: #8698db;}
+.newestBox02 {background: #8d7be7;}
+.newestBox03 {background: #efa234;}
+.newestBox04 {background: #68adf4;}
+.newestBox05 {background: #b375e3;}
+
+.date {float:right; margin-right: 19px;}
+
+/*메인컨텐츠-일반게시판*/
+.descBall {width:6px; height:6px; display: inline-block; background: #73a9f3; border-radius:50%; margin-right:8px;}
+.mainConBbsNtc {width:15px; height:13px; display: inline-block; background: url(../img/mainConBbsNtc.png); position: relative; right:5px; margin-right:3px;}
+.mainConBbs li {height:32px; cursor: pointer; color: #777; font-size:13.5px; }
+.mainConBbs li:hover {color:#333;}
+.selClBtn {width:65px; height:23px; border:1px solid #1fa7c5; border-radius: 10px; box-sizing: border-box; display: inline-block; color:#1fa7c5; position: absolute; right:103px; top:-32px; font-size: 11px; padding-left:6.5px; background:#fff; transition-duration: 0.5s;}
+.selClBtn:hover {border:1px solid #fff; color:#fff; background:#1fa7c5; transition-duration: 0.5s}
+.selClBtn:after {content:"X"; font-size: 10px; margin-left: 4px;}
+
+.mainPage {width:90px; height:36px; position: absolute; right:0; top:-32px;;}
+.mainPage span {position: relative; top:-7px; font-size: 12px;}
+.mainPageBtn {width:23px; height:23px; display: inline-block; border-radius: 50%;}
+.mainPrevBtn {margin-right: 5px; background: #1fa7c5 url(../img/mainPrevBtnIco.png) no-repeat center center; transition-duration: 0.5s; cursor: pointer;}
+.mainPrevBtn:hover {background: #1091ad url(../img/mainPrevBtnIco.png) no-repeat center center; transition-duration: 0.5s;}
+.mainNextBtn {margin-left: 5px; background: #1fa7c5 url(../img/mainNextBtnIco.png) no-repeat center center; transition-duration: 0.5s; cursor: pointer;}
+.mainNextBtn:hover {background: #1091ad url(../img/mainNextBtnIco.png) no-repeat center center; transition-duration: 0.5s;}
+
+.noticeIco {display: inline-block; color:#fff; border-radius:4px; margin-left:10px; padding: 2px 8px 2px 8px; font-size: 12px; font-family:'NotoSansKR-Thin-Hestia';}
+.noticeIco01 {background: #68abde;}
+.noticeIco02 {background: #45b6af;}
+.noticeIco03 {background: #f3565d;}
+.noticeIco04 {background: #b189f4;}
+.noticeIco05 {background: #efa234;}
+.noticeIco06 {background: #0ec6c8;}
+
+.newIco {height:14px; line-height:14px; background: #e25959; display: inline-block; color:#fff; border-radius:4px; margin-left:10px; padding: 2px 8px 2px 8px; font-size: 8px; font-family:'NotoSansKR-Thin-Hestia';}
+
+/*식중독 알림바*/
+.infoBar {width:1200px; height:29px; background: #1fa7c5; text-indent: 10px; position: relative; border:1px #fff; box-sizing: border-box; margin-top: 12px; margin-bottom: -3px; cursor: pointer;}
+.infoBar span {color:#fff; line-height: 29px; text-indent: 10px; font-family:'NanumGothic'; font-size: 12px;}
+.infoBar span:nth-of-type(1) {font-size: 14px; font-weight: bold;}
+.infoBar span:nth-of-type(2) {font-size: 12px;}
+.infoBar img {position: absolute; right:8px; top:10px;}
+
+/*탭*/
+#tab {position:relative; height:100%; overflow: }
+#tab ul {height:40px; display:inline-block; list-style:none; margin-bottom: 10px;}
+#tab li {display:inline-block; float:left; /*min-width:80px;*/ padding:0 24px 0 24px; height:40px; line-height:40px; border-right: 1px solid #cecece;}
+#tab .port_back {background-color: #1fa7c5; color:#fff !important; transition-duration:0.5s;}
+#tab .port_back:hover {transition-duration:0.5s;}
+.tab_menu {background-color: #fff; color:#999; text-align:center; transition-duration:0.5s; cursor:pointer;}
+.tab_menu:hover {background-color: #f3f3f3; color:#333; transition-duration:0.5s;}
+.tab_sub {/*border: 1px solid #51bbff; padding: 15px; box-sizing: border-box;*/ transition-duration:0.5s; display:none;}
+
+

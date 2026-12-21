@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm12">
+	<select id="cm12.selectListKaPrdlstSe" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_SE
+			  , PRDLST_NM
+			  , PRDLST_CD
+	      FROM (
+			    SELECT SUBSTR(SYS_CONNECT_BY_PATH(D.KOR_NM, ' > '), 3) AS PRDLST_SE
+					  , D.KOR_NM AS PRDLST_NM
+				      , D.PRDLST_CD
+				  FROM KA_PRDLST_CL D
+				 WHERE CONNECT_BY_ISLEAF = 1
+			       AND TO_CHAR(SYSDATE,'YYYYMMDD') BETWEEN D.VALD_BEGN_DT AND D.VALD_END_DT
+				 START WITH HRNK_PRDLST_CD = #{hrnkPrdlstCd}
+			   CONNECT BY PRIOR D.PRDLST_CD = D.HRNK_PRDLST_CD
+			   ) PCB
+		 <where>
+		 	<if test='prdlstSe != null and prdlstSe != ""'>
+				AND PRDLST_SE  LIKE '%'||#{prdlstSe}||'%'
+		    </if>
+		 </where>
+	</select>
+
+	<select id="cm12.selectListKdPrdlstSe" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_SE
+			  , PRDLST_NM
+			  , PRDLST_CD
+		  FROM (
+				SELECT  SUBSTR(SYS_CONNECT_BY_PATH(D.KOR_NM, ' > '), 3) AS PRDLST_SE
+					  , D.KOR_NM AS PRDLST_NM
+					  , D.PRDLST_CD
+				  FROM KD_PRDLST_CL D
+			     WHERE CONNECT_BY_ISLEAF = 1
+			       AND USE_YN = 'Y'
+			     START WITH HRNK_PRDLST_CD = #{hrnkPrdlstCd}
+			    CONNECT BY PRIOR D.PRDLST_CD = D.HRNK_PRDLST_CD
+			   ) PCB
+		 <where>
+		 	<if test='prdlstSe != null and prdlstSe != ""'>
+				AND PRDLST_SE  LIKE '%'||#{prdlstSe}||'%'
+		    </if>
+		 </where>
+	</select>
+
+  <!-- 식약처 선택 유형별 시험항목 -->
+  <select id="cm12.selectListKaPrdlstItm" parameterType="egovMap" resultType="egovMap">
+  	SELECT A.INDV_SPEC_SEQ||A.CMMN_SPEC_SEQ||REPS_ITM_CD AS ITM_GRP_SEQ, A.*
+  	  FROM (
+  	        SELECT S.INDV_SPEC_SEQ,
+                   '' AS CMMN_SPEC_SEQ,
+  	               S.PRDLST_CD,
+		           S.PRDLST_CD_NM,
+		           S.ITM_CD,
+		           S.ITM_NM,
+		           S.REPS_ITM_CD,
+		           S.REPS_ITM_NM,
+		           S.DTL_ITM_YN,
+		           S.PIAM_KOR_NM,
+		           S.SORC,
+		           S.SPEC_VAL,
+		           S.SPEC_VAL_SUMUP,
+		           S.JDG_FOM_CD,
+		           S.CHOIC_FIT,
+		           S.CHOIC_IMPROPT,
+		           S.MCRN_2M,
+		           S.MCRN_2N,
+		           S.MCRN_2C,
+		           S.MCRN_3M,
+		           S.MXMM_VAL,
+		           S.MXMM_SE,
+		           S.MIMM_VAL,
+		           S.MIMM_SE,
+		           S.VALD_MANLI,
+		           S.UNIT_CD,
+		           S.EMPHS_PRSEC_TESTITM_YN,
+		           S.INJRY_YN,
+		           S.NTR_PRSEC_ITM_YN,
+		           S.MONTRNG_TESTITM_YN,
+		           'N' AS CM_SPEC_YN,
+		           A.ENG_NM AS REPS_ENG_NM,
+		           AA.ENG_NM AS ENG_NM
+		      FROM VKA_IN_SPEC S
+		      LEFT JOIN KA_ANALYSIS A ON S.REPS_ITM_CD = A.TESTITM_CD
+		      LEFT JOIN KA_ANALYSIS AA ON S.ITM_CD = AA.TESTITM_CD AND S.ITM_NM IS NOT NULL
+		     WHERE S.PRDLST_CD IN (
+		                   SELECT PRDLST_CD
+		                     FROM KA_PRDLST_CL D
+		                    WHERE HRNK_PRDLST_CD IS NOT NULL
+		                    START WITH PRDLST_CD  = #{prdlstCd}
+		                   CONNECT BY D.PRDLST_CD = PRIOR D.HRNK_PRDLST_CD
+		              )
+		    <if test=" emphsPrsecTestitmYn != null and emphsPrsecTestitmYn != '' "> <!-- 중점검사시험항목여부 -->
+		      AND S.EMPHS_PRSEC_TESTITM_YN = #{emphsPrsecTestitmYn}
+		    </if>
+		    <if test=" injryYn != null and injryYn != '' "> <!-- 위해여부 -->
+		      AND S.INJRY_YN = #{injryYn}
+		    </if>
+		    <if test=" ntrPrsecItmYn != null and ntrPrsecItmYn != '' "> <!-- 자품검사시험항목여부 -->
+		      AND S.NTR_PRSEC_ITM_YN = #{ntrPrsecItmYn}
+		    </if>
+		    <if test=" emphsPrsecTestitmYn != null and emphsPrsecTestitmYn != '' "> <!-- 감시시험항목여부 -->
+		      AND S.MONTRNG_TESTITM_YN = #{montrngTestitmYn}
+		    </if>
+
+		    <if test="cmSpecYn != 'Y'.toString()">
+		    ) A
+		    </if>
+		    <if test="cmSpecYn == 'Y'.toString()">
+		    UNION ALL
+		    SELECT '' AS INDV_SPEC_SEQ,
+                   S.CMMN_SPEC_SEQ,
+		           S.PRDLST_CD,
+		           S.PRDLST_CD_NM,
+		           S.ITM_CD,
+		           S.ITM_NM,
+		           S.REPS_ITM_CD,
+		           S.REPS_ITM_NM,
+		           S.DTL_ITM_YN,
+		           S.PIAM_KOR_NM,
+		           S.SORC,
+		           S.SPEC_VAL,
+		           S.SPEC_VAL_SUMUP,
+		           S.JDG_FOM_CD,
+		           S.CHOIC_FIT,
+		           S.CHOIC_IMPROPT,
+		           S.MCRN_2M,
+		           S.MCRN_2N,
+		           S.MCRN_2C,
+		           S.MCRN_3M,
+		           S.MXMM_VAL,
+		           S.MXMM_SE,
+		           S.MIMM_VAL,
+		           S.MIMM_SE,
+		           S.VALD_MANLI,
+		           S.UNIT_CD,
+		           S.EMPHS_PRSEC_TESTITM_YN,
+		           S.INJRY_YN,
+		           S.NTR_PRSEC_ITM_YN,
+		           S.MONTRNG_TESTITM_YN,
+		           'Y' AS CM_SPEC_YN,
+		           A.ENG_NM AS REPS_ENG_NM,
+		           AA.ENG_NM AS ENG_NM
+		        FROM VKA_CM_SPEC S
+		        LEFT JOIN KA_ANALYSIS A ON S.REPS_ITM_CD = A.TESTITM_CD
+		      	LEFT JOIN KA_ANALYSIS AA ON S.ITM_CD = AA.TESTITM_CD AND S.ITM_NM IS NOT NULL
+		       WHERE S.PRDLST_CD IN (
+		                   SELECT PRDLST_CD
+		                     FROM KA_PRDLST_CL D
+		                    WHERE HRNK_PRDLST_CD IS NOT NULL
+		                    START WITH PRDLST_CD  = #{prdlstCd}
+		                   CONNECT BY D.PRDLST_CD = PRIOR D.HRNK_PRDLST_CD
+		              )
+		      <if test=" emphsPrsecTestitmYn != null and emphsPrsecTestitmYn != '' "> <!-- 중점검사시험항목여부 -->
+		        AND S.EMPHS_PRSEC_TESTITM_YN = #{emphsPrsecTestitmYn}
+		      </if>
+		      <if test=" injryYn != null and injryYn != '' "> <!-- 위해여부 -->
+		        AND S.INJRY_YN = #{injryYn}
+		      </if>
+		      <if test=" ntrPrsecItmYn != null and ntrPrsecItmYn != '' "> <!-- 자품검사시험항목여부 -->
+		        AND S.NTR_PRSEC_ITM_YN = #{ntrPrsecItmYn}
+		      </if>
+		      <if test=" emphsPrsecTestitmYn != null and emphsPrsecTestitmYn != '' "> <!-- 감시시험항목여부 -->
+		        AND S.MONTRNG_TESTITM_YN = #{montrngTestitmYn}
+		      </if>
+  		   ) A
+  	 ORDER BY CM_SPEC_YN , A.INDV_SPEC_SEQ||A.CMMN_SPEC_SEQ||REPS_ITM_CD ASC , DTL_ITM_YN  DESC, ITM_CD ASC
+    </if>
+
+  </select>
+
+  <!-- 자사 선택 유형별 시험항목 -->
+  <select id="cm12.selectListKdPrdlstItm" parameterType="egovMap" resultType="egovMap">
+    SELECT S.PRDLST_CD,
+           S.TESTITM_CD AS ITM_CD,
+           S.ITM_NM,
+           S.REPS_ITM_CD,
+           S.REPS_ITM_NM,
+           (SELECT KOR_NM FROM KD_PRDLST_CL WHERE PRDLST_CD = S.PRDLST_CD)  AS PRDLST_CD_NM,
+           S.DTL_ITM_YN,
+           S.PIAM_KOR_NM,
+           '' AS SORC,
+           S.SPEC_VAL,
+           S.SPEC_VAL_SUMUP,
+           S.JDG_FOM_CD,
+           S.CHOIC_FIT,
+           S.CHOIC_IMPROPT,
+           S.MCRN_2M,
+           S.MCRN_2N,
+           S.MCRN_2C,
+           S.MCRN_3M,
+           S.MXMM_VAL,
+           S.MXMM_SE,
+           S.MIMM_VAL,
+           S.MIMM_SE,
+           S.VALD_MANLI,
+           S.UNIT_CD,
+           A.ENG_NM AS REPS_ENG_NM,
+		   AA.ENG_NM AS ENG_NM
+      FROM KD_SPEC S
+      LEFT JOIN KA_ANALYSIS A ON S.REPS_ITM_CD = A.TESTITM_CD
+	  LEFT JOIN KA_ANALYSIS AA ON S.TESTITM_CD = AA.TESTITM_CD AND S.ITM_NM IS NOT NULL
+     WHERE S.PRDLST_CD IN (
+		                   SELECT PRDLST_CD
+		                     FROM KD_PRDLST_CL D
+		                    WHERE HRNK_PRDLST_CD IS NOT NULL
+		                    START WITH PRDLST_CD  = #{prdlstCd}
+		                   CONNECT BY D.PRDLST_CD = PRIOR D.HRNK_PRDLST_CD
+		              )
+       AND S.USE_YN    = 'Y'
+       <!-- KD_PRDLST_CL -->
+  </select>
+
+</mapper>

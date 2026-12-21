@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar12">
+	<!-- 분석의견 조회 -->
+	<select id="ar12.selectReqCmt" parameterType="egovMap" resultType="egovMap">
+		SELECT REQ_NO,
+		       CHRG_CMT,
+		       QULT_CMT,
+		       CHIF_CMT,
+		       MANAGT_CMT,
+		       CHRG_DATE,
+		       QULT_DATE,
+		       CHIF_CMT_DATE,
+		       MANAGT_DATE,
+		       CHRG_ID,
+		       QULT_ID,
+		       MANAGT_ID,
+		       CHIF_ID
+		  FROM AR_REQ_CMT
+		 WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 분석의견 저장 -->
+	<update id="ar12.saveReqCmt" parameterType="egovMap" >
+		MERGE INTO AR_REQ_CMT A
+		USING DUAL
+		   ON ( REQ_NO = #{reqNo} )
+		WHEN NOT MATCHED THEN
+		INSERT(
+			REQ_NO, CHRG_CMT, CHRG_ID, QULT_CMT, QULT_ID, CHRG_DATE, QULT_DATE, MANAGT_CMT
+		)VALUES(
+			#{reqNo}, #{chrgCmt}, #{userId}, #{qultCmt}, #{userId}, SYSDATE, SYSDATE, #{managtCmt}
+		)
+		WHEN MATCHED THEN
+		UPDATE
+		<set>
+			<if test='cmtSe != "4" and rsfcSe != "L30003" and rsfcSe != "L30004" '> <!--기책 -->
+				  CHRG_CMT  = #{chrgCmt}
+				, CHRG_DATE = SYSDATE
+				, CHRG_ID   = #{userId}
+			</if>
+			<if test='rsfcSe == "L30003"'> <!-- 품책 -->
+				 QULT_CMT  = #{qultCmt}
+			   , QULT_ID   = #{userId}
+			   , QULT_DATE = SYSDATE
+			</if>
+			<if test='rsfcSe == "L30004"'> <!-- 소장 -->
+				 CHIF_CMT  = #{chifCmt}
+			   , CHIF_ID   = #{userId}
+			   , CHIF_CMT_DATE = SYSDATE
+			</if>
+			<if test='cmtSe == "4"'> <!-- 분석의견 -->
+				 MANAGT_CMT  = #{managtCmt}
+			   , MANAGT_ID   = #{userId}
+			   , MANAGT_DATE = SYSDATE
+			</if>
+		</set>
+	</update>
+
+	<!-- 결과취합 반려(항목) -->
+	<update id="ar12.rejectInputReqItmSum" parameterType="egovMap">
+		UPDATE AR_ITM
+		   SET  RST_CNFM_YN = NULL
+		      , RST_DATE = NULL
+		      , CHNG_ID  = #{chngId}
+		      , CHNG_DATE = SYSDATE
+		      <!-- 결재상신일자 추가 -->
+		      , APPR_RGT_DATE = NULL
+		 WHERE REQ_NO  = #{reqNo}
+	</update>
+
+
+	<!-- 결과취합반려(시료) -->
+	<update id="ar12.rejectInputReqSmpSum" parameterType="egovMap">
+		UPDATE AR_SMP A
+			   SET SMP_JDG = NULL
+			 WHERE A.REQ_NO = #{reqNo}
+	</update>
+
+	<!-- 결재반려상세 -->
+	<update id="ar12.rejectInputReqApprDtl" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL
+		   SET  PROS_STATE = 'P04002'
+		      , USE_YN = 'N'
+		 WHERE APPR_ID = #{apprId}
+	</update>
+
+	<!-- 결재반려 -->
+	<update id="ar12.rejectInputReqAppr" parameterType="egovMap">
+		UPDATE CML_APPR_LINE
+		   SET STATE = 'P03003'
+		      ,DEL_YN = 'Y'
+		 WHERE APPR_ID = #{apprId}
+	</update>
+
+	<!-- 결재승인 -->
+	<update id="ar12.updateRstApprDtl" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL A
+		   SET  A.PROS_STATE = 'P04001'
+		      , A.SUBST_ID   = CASE WHEN A.APPR_USER_ID = #{userId} THEN NULL
+		                       ELSE #{userId}
+		                        END
+		      , A.NOWPOS     = 'N'
+		      , A.APPR_DT    = SYSDATE
+		       , a.rsfc_nm =
+		      (select c.code_name from SM_RSCR_INFO s
+ 				join com_code_dtl c on s.rsfc_se = c.code where user_cd = #{userCd})
+		 WHERE A.APPR_ID  = #{apprId}
+		   AND A.APPR_SEQ = #{apprSeq}
+	</update>
+
+	<!-- 결재Next -->
+	<update id="ar12.updateRstApprDtlNext" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL A
+		   SET A.NOWPOS  = 'Y'
+		 WHERE A.APPR_ID = #{apprId}
+		   AND A.APPR_NO = #{apprNo}
+	</update>
+
+	<!-- 결재END -->
+	<update id="ar12.updateRstAppr" parameterType="egovMap">
+		UPDATE CML_APPR_LINE A
+		   SET STATE = 'P03002'
+		 WHERE A.APPR_ID = #{apprId}
+	</update>
+	<!-- 현재 결재 차수 -->
+	<select id="ar12.selectApprDtlNo" parameterType="egovMap" resultType="int">
+		SELECT MAX(APPR_NO) AS APPR_NO
+		FROM CML_APPR_LINE_DTL
+		WHERE APPR_ID = #{apprId}
+		AND NOWPOS  = 'Y'
+	</select>
+	<!-- 부적합 문자 발송 -->
+	<select id="ar12.insertTbSysim500i" parameterType="egovMap">
+		INSERT INTO TB_SYSIM500I (
+		  CMID
+		, MSG_TYPE
+		, REQUEST_TIME
+		, SEND_TIME
+		, DEST_PHONE
+		, DEST_NAME
+		, SEND_PHONE
+		, SEND_NAME
+		, SUBJECT
+		, MSG_BODY
+		, CINFO
+		, DEST_ID
+        , DEST_ORG_NM
+		)
+		SELECT
+		  (SELECT NVL(MAX(TO_NUMBER(CMID)), 0)+1 FROM TB_SYSIM500I)
+		, 5  <!-- 0:단문 5:장문 MMS -->
+		, SYSDATE
+		, SYSDATE
+		, REPLACE(V.MOBILE_TEL, '-', '')
+		, V.USER_NM
+		, '0315252130'
+		, '현대그린푸드'	<!-- sendName -->
+		, '[H-LIMS]'   	<!-- subject -->
+		, '''' || V.USER_NM || '''님이 의뢰하신 ''' || R.REQ_NO || ' ' || R.REQ_TITLE || '''에서 부적합이 발생했습니다.\n자세한 내용은 통합위생관리시스템(http://webpt.hyundaigreenfood.com)에서 확인하실 수 있습니다.'
+		, 'AD'
+		, #{userId}
+		, #{reqNo}
+		FROM AR_REQ R
+		LEFT JOIN SM_USER_VIEW V ON R.REQ_USER_ID = V.USER_ID
+		WHERE R.REQ_NO = #{reqNo} AND V.MOBILE_TEL IS NOT NULL
+	</select>
+
+	<!--  -->
+	<select id="ar12.selectRsfcSe" parameterType="egovMap" resultType="String">
+		SELECT
+		U.RSFC_SE
+		<!-- DTL.*, U.RSFC_SE, U.OUT_YN, U.SUBST_ID, U.USER_ID -->
+		FROM CML_APPR_LINE_DTL DTL
+		LEFT JOIN (
+		                SELECT
+		                 MAX(I.RSFC_SE) AS RSFC_SE,
+		                 MAX(A.USER_ID)KEEP(DENSE_RANK LAST ORDER BY I.RSFC_SE) AS USER_ID,
+		                 MAX(A.OUT_YN)KEEP(DENSE_RANK LAST ORDER BY I.RSFC_SE) AS OUT_YN,
+		                 MAX(A.SUBST_ID)KEEP(DENSE_RANK LAST ORDER BY I.RSFC_SE) AS SUBST_ID
+		                 FROM SM_USER A
+		                 LEFT JOIN SM_RSCR_INFO I ON A.USER_CD = I.USER_CD
+		                 LEFT JOIN COM_CODE_DTL D ON D.CODE = I.RSFC_SE
+		                 WHERE A.USE_YN = 'Y'
+		                 GROUP BY A.USER_ID
+		            ) U ON U.USER_ID = DTL.APPR_USER_ID
+
+		WHERE APPR_ID = #{apprId} AND APPR_NO = #{apprNo} AND APPR_SEQ = #{apprSeq}
+		<!-- 대결자가 들어올경우 권한확인.. -->
+		AND DECODE(U.OUT_YN, 'Y', U.SUBST_ID, DTL.APPR_USER_ID) = #{userId}
+		<!-- SELECT
+         MAX(I.RSFC_SE) AS RSFC_SE
+         FROM SM_USER A
+         LEFT JOIN SM_RSCR_INFO I ON A.USER_CD = I.USER_CD
+         LEFT JOIN COM_CODE_DTL D ON D.CODE = I.RSFC_SE
+         WHERE A.USER_ID = #{userId}
+         GROUP BY A.USER_ID -->
+	</select>
+</mapper>

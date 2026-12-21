@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs04">
+	<select id="selectRs0401MleftLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  R.STRIN_MST_CD
+		, R.PCOU_CD
+		, R.STRIN_NO
+		, M.STRIN_NM
+		, M.STRIN_ABRV
+		FROM RS_STRIN_PCOU R
+		LEFT JOIN RS_STRIN_MST M ON R.STRIN_MST_CD = M.STRIN_MST_CD
+		WHERE 1=1
+		<if test='strinNm != null and strinNm != ""'>
+			<if test='searchObj != null and searchObj == "strinNo"'>
+				AND R.STRIN_NO LIKE '%' || #{searchObjNm} || '%'
+			</if>
+			<if test='searchObj != null and searchObj == "strinNm"'>
+				AND M.STRIN_NM LIKE '%' || #{searchObjNm} || '%'
+			</if>
+		</if>
+	</select>
+	<select id="selectCalendarLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		     U_WEEK
+		    ,1 AS ORDR
+		    ,LPAD(MIN(DECODE(U_DATE, '1', U_DAY)),2,'0') AS SUN
+		    ,LPAD(MIN(DECODE(U_DATE, '2', U_DAY)),2,'0') AS MON
+		    ,LPAD(MIN(DECODE(U_DATE, '3', U_DAY)),2,'0') AS TUE
+		    ,LPAD(MIN(DECODE(U_DATE, '4', U_DAY)),2,'0') AS WED
+		    ,LPAD(MIN(DECODE(U_DATE, '5', U_DAY)),2,'0') AS THU
+		    ,LPAD(MIN(DECODE(U_DATE, '6', U_DAY)),2,'0') AS FRI
+		    ,LPAD(MIN(DECODE(U_DATE, '7', U_DAY)),2,'0') AS SAT
+		FROM (
+		    SELECT ROWNUM U_DAY
+		    ,TO_CHAR(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM') + ROWNUM-1, 'D') U_DATE
+		    , TRUNC((TO_CHAR(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM'), 'D')+ROWNUM-2)/7) U_WEEK
+		    FROM USER_OBJECTS
+		    WHERE ROWNUM &lt;= TO_CHAR(LAST_DAY(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM')), 'DD')
+		   )
+		   GROUP BY U_WEEK
+		   UNION ALL
+		   SELECT
+		     U_WEEK
+		    ,2 AS ORDR
+		    ,LPAD(MIN(DECODE(U_DATE, '1', U_DAY)),2,'0') AS SUN
+		    ,LPAD(MIN(DECODE(U_DATE, '2', U_DAY)),2,'0') AS MON
+		    ,LPAD(MIN(DECODE(U_DATE, '3', U_DAY)),2,'0') AS TUE
+		    ,LPAD(MIN(DECODE(U_DATE, '4', U_DAY)),2,'0') AS WED
+		    ,LPAD(MIN(DECODE(U_DATE, '5', U_DAY)),2,'0') AS THU
+		    ,LPAD(MIN(DECODE(U_DATE, '6', U_DAY)),2,'0') AS FRI
+		    ,LPAD(MIN(DECODE(U_DATE, '7', U_DAY)),2,'0') AS SAT
+		FROM (
+		    SELECT ROWNUM U_DAY
+		    ,TO_CHAR(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM') + ROWNUM-1, 'D') U_DATE
+		    , TRUNC((TO_CHAR(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM'), 'D')+ROWNUM-2)/7) U_WEEK
+		    FROM USER_OBJECTS
+		    WHERE ROWNUM &lt;= TO_CHAR(LAST_DAY(TO_DATE(#{year}||LPAD(#{month},2,'0'), 'YYYYMM')), 'DD')
+		)
+	   GROUP BY U_WEEK
+	   ORDER BY U_WEEK, ORDR
+	</select>
+	<select id="selectStrinPasgMonthLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  STRIN_MST_CD
+		, PCOU_CD
+		, STD_CD
+		, WORK_CD
+		, PASG_CD
+		, STD_CD || '-' || WORK_CD || '-' || SUBSTR(PASG_CD, LENGTH(PASG_CD)-1) AS PASG_NO
+		, STRIN_USE_DT
+		, PASG_USE_DTLS
+		, STRIN_NNG_NO
+		, SUBSTR(STRIN_USE_DT, LENGTH(STRIN_USE_DT)-1) AS DAY
+		FROM RS_STRIN_PASG
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+		AND STRIN_USE_DT IS NOT NULL
+		AND STRIN_USE_DT LIKE #{year} || '-' || LPAD(#{month},2,'0') || '%'
+	</select>
+</mapper>

@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="im01">
+	<!-- 장비 저장 -->
+	<insert id="im01.intmSave"  parameterType="egovMap">
+
+		MERGE INTO IM_INTM
+		USING DUAL
+			ON(INTM_IDX = NVL(#{intmIdx},''))
+		WHEN NOT MATCHED THEN
+		INSERT
+		(
+			INTM_IDX
+			, INTM_MNG_NO
+			, INTM_NM
+			, INTM_BUY_DT
+			, SE_INST_YN
+			, SE_KOLAS_YN
+			, SE_ETC_YN
+			, POFR_YN
+			, USE_YN
+			, PRVD_ENTP_NM
+			, PRVD_ENTP_TEL
+			, BUY_PRICE
+			, REALM
+			, MNG_CHRG_ID
+			, TEST_USE_YN
+			, ETC
+			, CHNG_ID
+			, CHNG_DATE
+			, INTM_FILE_ID
+		)VALUES (
+			  (SELECT NVL(MAX(INTM_IDX),0)+1 FROM IM_INTM)
+			  , #{intmMngNo}
+			  , #{intmNm}
+			  , #{intmBuyDt}
+			  , #{seInstYn}
+			  , #{seKolasYn}
+			  , #{seEtcYn}
+			  , #{pofrYn}
+			  , #{useYn}
+			  , #{prvdEntpNm}
+			  , #{prvdEntpTel}
+			  , #{buyPrice}
+			  , #{realm}
+			  , #{mngChrgId}
+			  , #{testUseYn}
+			  , #{etc}
+			  , #{createId}
+			  ,	SYSDATE
+			  , #{fileId}
+		)
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	INTM_MNG_NO = #{intmMngNo}
+			, INTM_NM = #{intmNm}
+			, INTM_BUY_DT = #{intmBuyDt}
+			, SE_INST_YN = #{seInstYn}
+			, SE_KOLAS_YN = #{seKolasYn}
+			, SE_ETC_YN = #{seEtcYn}
+			, POFR_YN = #{pofrYn}
+			, USE_YN = #{useYn}
+			, PRVD_ENTP_NM = #{prvdEntpNm}
+			, PRVD_ENTP_TEL = #{prvdEntpTel}
+			, BUY_PRICE = #{buyPrice}
+			, REALM = #{realm}
+			, MNG_CHRG_ID = #{mngChrgId}
+			, TEST_USE_YN = #{testUseYn}
+			, ETC = #{etc}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+			, INTM_FILE_ID = #{fileId}
+		WHERE INTM_IDX = #{intmIdx}
+	</insert>
+
+	<!-- 장비목록 조회 -->
+	<select id="im01.intmSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			I.INTM_MNG_NO
+			, I.INTM_NM
+			, I.INTM_BUY_DT
+			, I.PRVD_ENTP_NM
+			, I.PRVD_ENTP_TEL
+			, I.BUY_PRICE
+			, I.REALM
+			, I.MNG_CHRG_ID
+			, I.POFR_YN
+			, TO_CHAR(I.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, S.USER_NM AS CHNG_ID
+			, I.USE_YN
+			, I.TEST_USE_YN
+			, I.SE_INST_YN
+			, I.SE_KOLAS_YN
+			, I.SE_ETC_YN
+			, I.ETC
+			, I.INTM_IDX
+			, I.INTM_FILE_ID AS FILE_ID
+			, (SELECT CASE WHEN MAX(POFR_NEXT_DT) = NULL
+			            THEN 'N'
+						WHEN  TO_CHAR(ADD_MONTHS(TO_DATE(MAX(POFR_NEXT_DT), 'YYYY-MM-DD'), -1),'YYYY-MM-DD') &lt; TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+			            THEN 'Y'
+			            ELSE 'N'
+			        END   POFR_DAY
+				  FROM IM_INTN_POFR
+				 WHERE INTM_IDX = I.INTM_IDX) LIMIT_DT
+			, MAX(P.POFR_DT) AS DATEPICKER3
+			, MAX(P.POFR_NEXT_DT) AS DATEPICKER4
+		FROM
+			IM_INTM I
+		JOIN SM_USER_VIEW S ON I.CHNG_ID = S.USER_ID
+		LEFT JOIN IM_INTN_POFR P ON I.INTM_IDX = P.INTM_IDX
+		<where>
+			1=1
+			<if test="seInstYnChk != null and seInstYnChk != '' ">
+		    	AND I.SE_INST_YN = 'Y'
+		    </if>
+		    <if test="seKolasYnChk != null and seKolasYnChk != '' ">
+		    	AND I.SE_KOLAS_YN = 'Y'
+		    </if>
+		    <if test="seEtcYnChk != null and seEtcYnChk != '' ">
+		    	AND I.SE_ETC_YN = 'Y'
+		    </if>
+			<if test="intmMngNo != null and intmMngNo != '' ">
+		    	AND I.INTM_MNG_NO LIKE '%' || #{intmMngNo} || '%'
+		    </if>
+		    <if test="intmNm != null and intmNm != '' ">
+		    	AND I.INTM_NM LIKE '%' || #{intmNm} || '%'
+		    </if>
+		    <if test="useYn != null and useYn != '' ">
+		    	<if test="useYn == 'Y'.toString() ">
+            		AND I.USE_YN = 'Y'
+            	</if>
+            	<if test="useYn == 'N'.toString() ">
+            		AND (I.USE_YN IS NULL OR I.USE_YN = 'N')
+            	</if>
+            	<if test="useYn == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+		    <if test="prvdEntpNm != null and prvdEntpNm != '' ">
+		    	AND I.PRVD_ENTP_NM LIKE '%' || #{prvdEntpNm}|| '%'
+		    </if>
+		    <if test="pofrYn != null and pofrYn != '' ">
+		    	<if test="pofrYn == 'Y'.toString() ">
+            		AND I.POFR_YN = 'Y'
+            	</if>
+            	<if test="pofrYn == 'N'.toString() ">
+            		AND (I.POFR_YN IS NULL OR I.POFR_YN = 'N')
+            	</if>
+            	<if test="pofrYn == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+		    <if test="realm != null and realm != '' ">
+		    	AND I.REALM LIKE '%' || #{realm}|| '%'
+		    </if>
+		    <if test="mngChrgId != null and mngChrgId != '' ">
+		    	AND I.MNG_CHRG_ID = #{mngChrgId}
+		    </if>
+		    <if test="intmBuyDtCk != null and intmBuyDtCk != '' ">
+		    	AND I.INTM_BUY_DT BETWEEN #{datepicker1} AND #{datepicker2}
+		    </if>
+		    <if test="prvdEntpTel != null and prvdEntpTel != '' ">
+		    	AND I.PRVD_ENTP_TEL LIKE '%' || #{prvdEntpTel}|| '%'
+		    </if>
+		</where>
+		GROUP BY I.INTM_MNG_NO , I.INTM_NM , I.INTM_BUY_DT , I.PRVD_ENTP_NM , I.PRVD_ENTP_TEL , I.BUY_PRICE , I.REALM ,
+       I.MNG_CHRG_ID , I.POFR_YN , I.CHNG_DATE, S.USER_NM , I.USE_YN , I.TEST_USE_YN , I.SE_INST_YN , I.SE_KOLAS_YN ,
+       I.SE_ETC_YN , I.ETC , I.INTM_IDX , I.INTM_FILE_ID
+		ORDER BY I.INTM_MNG_NO, I.INTM_NM
+	</select>
+	<!-- 이미지fileSeq조회 -->
+	<select id="im01.fileSeqSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT NVL(MAX(FILE_SEQ),0) AS FILE_SEQ
+		FROM CML_FILE_INFO
+		WHERE FILE_ID = #{fileId}
+		GROUP BY FILE_ID
+	</select>
+</mapper>

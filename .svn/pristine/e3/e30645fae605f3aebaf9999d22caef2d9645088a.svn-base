@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om09">
+	<select id="selectOmMtlrMstMonthLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+              M.MTLR_CD
+            , M.PRDT_CODE
+            , H.PRDT_NAME
+            , M.MTLR_CL_CD
+            , C.MTLR_CL_NM
+            , M.MTLR_CHRG_ID
+            , V.USER_NM AS MTLR_CHRG_NM
+            , I.IN_MONTH
+            , I.OUT_MONTH
+            , I.ORDR_MONTH
+            , NVL(I.IN_COUNT, 0) AS IN_COUNT
+            , NVL(I.NOT_IN_COUNT, 0) AS NOT_IN_COUNT
+            , NVL(I.B_IN_COUNT, 0) AS B_IN_COUNT
+            , NVL(I.B_NOT_IN_COUNT, 0) AS B_NOT_IN_COUNT
+            , NVL(I.COST, H.PRDT_UNITCOST) AS COST
+            , NVL(I.UNIT, H.PRDT_UNITNAME) AS UNIT
+            FROM (
+                SELECT
+                  MTLR_CD
+                FROM OM_ORDR_REQ
+                GROUP BY MTLR_CD
+            ) OOR
+            LEFT JOIN  OM_MTLR_MST M ON OOR.MTLR_CD = M.MTLR_CD
+            LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+            LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+            LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.MTLR_CHRG_ID
+            LEFT JOIN (
+                SELECT
+                I.MTLR_CD
+               , MAX(R.COST) AS COST
+               , MAX(R.UNIT) AS UNIT
+               ,COUNT(CASE WHEN SUBSTR(I.IN_DT,0,7) = #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') THEN MTLRSEQ_CD END) AS IN_MONTH
+               ,COUNT(CASE WHEN SUBSTR(I.OUT_DT,0,7) = #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') THEN MTLRSEQ_CD END) AS OUT_MONTH
+               ,COUNT(CASE WHEN SUBSTR(R.ORDR_DT,0,7) = #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') THEN MTLRSEQ_CD END) AS ORDR_MONTH
+               ,COUNT(CASE WHEN NVL(SUBSTR(IN_DT,0,7), '9999-99') &lt;= #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') AND  NVL(SUBSTR(OUT_DT,0,7), '9999-99') &gt; #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') THEN MTLRSEQ_CD END) AS IN_COUNT
+               ,COUNT(CASE WHEN NVL(SUBSTR(IN_DT,0,7), '9999-99') &gt; #{ordrYr}||'-'||LPAD(#{ordrMt},2,'0') THEN MTLRSEQ_CD END) AS NOT_IN_COUNT
+               ,COUNT(CASE WHEN NVL(SUBSTR(IN_DT,0,7), '9999-99') &lt;= #{ordrYr}||'-'||LPAD(TO_NuMBER(#{ordrMt})-1,2,'0') AND  NVL(SUBSTR(OUT_DT,0,7), '9999-99') &gt; #{ordrYr}||'-'||LPAD(TO_NuMBER(#{ordrMt})-1,2,'0') THEN MTLRSEQ_CD END) AS B_IN_COUNT
+               ,COUNT(CASE WHEN NVL(SUBSTR(IN_DT,0,7), '9999-99') &gt; #{ordrYr}||'-'||LPAD(TO_NuMBER(#{ordrMt})-1,2,'0') THEN MTLRSEQ_CD END) AS B_NOT_IN_COUNT
+               ,COUNT(I.MTLRSEQ_CD) AS TOTAL_IN_YEAR
+                FROM OM_MTLR_IVTR I
+                LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO AND R.ORDR_IDX = I.ORDR_IDX AND R.MTLR_CD = I.MTLR_CD
+                GROUP BY I.MTLR_CD
+            ) I ON I.MTLR_CD = M.MTLR_CD
+            WHERE OOR.MTLR_CD IS NOT NULL
+        <if test="mtlrClCd != null and mtlrClCd != ''">
+            AND C.MTLR_CL_CD = #{mtlrClCd}
+        </if>
+            <if test="mtlrChrgNm != null and mtlrChrgNm != ''">
+                AND V.USER_NM LIKE '%' || #{mtlrChrgNm} || '%'
+            </if>
+            <if test="prdtName != null and prdtName != ''">
+                AND UPPER(H.PRDT_NAME) LIKE '%' || UPPER(#{prdtName}) || '%'
+            </if>
+            ORDER BY M.MTLR_CD
+	</select>
+</mapper>

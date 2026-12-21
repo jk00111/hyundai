@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs09">
+	<update id="confirmCmplRsRfsdChck" parameterType="egovMap">
+		UPDATE RS_RFSD_CHCK SET
+		  STATE = #{state}
+		, SKIL_ID = #{skilId}
+		, SUBST_ID = #{substId}
+		, SKIL_CNFM_DATE = SYSDATE
+		WHERE RFSD_CHCK_IDX = #{rfsdChckIdx}
+	</update>
+</mapper>

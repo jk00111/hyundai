@@ -1,0 +1,1544 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mg06">
+	<!-- 직무내역 저장 -->
+	<insert id="mg06.rscrRsfcSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="rsfcSeq" order="BEFORE">
+			(SELECT NVL(MAX(RSFC_SEQ),0)+1 FROM MG_RSCR_RSFC)
+		</selectKey>
+		INSERT INTO MG_RSCR_RSFC
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC
+			, TEST_REALM
+			, TERM_TX
+			, NEED_LRN
+			, SUMRY
+			, TKAWY_STATE
+			, CHNG_ID
+			, CHNG_DATE
+			, CF_DT
+			, CF_NO
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, #{rsfc}
+			, #{testRealm}
+			, #{termTx}
+			, #{needLrn}
+			, #{sumry}
+			, 'P04005'
+			, #{createId}
+			, SYSDATE
+			, #{cfDt}
+			, #{cfNo}
+		)
+	</insert>
+
+	<!-- 직무내역 수정 -->
+	<update id="mg06.rscrRsfcSaveModify" parameterType="egovMap">
+		UPDATE MG_RSCR_RSFC SET
+			RSFC = #{rsfc}
+			, TEST_REALM = #{testRealm}
+			, TERM_TX = #{termTx}
+			, NEED_LRN = #{needLrn}
+			, SUMRY = #{sumry}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+			, CF_DT = #{cfDt}
+			, CF_NO = #{cfNo}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq}
+	</update>
+
+	<!-- 연구원직무상세 저장 -->
+	<insert id="mg06.labUserRsfcDtlSave" parameterType="egovMap">
+	BEGIN
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '1'
+			, #{rsfc1}
+			, '품질책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '2'
+			, #{rsfc2}
+			, '품질책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '3'
+			, #{rsfc3}
+			, '품질책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '4'
+			, #{rsfc4}
+			, '품질책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '5'
+			, #{rsfc5}
+			, '기술책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '6'
+			, #{rsfc6}
+			, '기술책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '7'
+			, #{rsfc7}
+			, '기술책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '8'
+			, #{rsfc8}
+			, '기술책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '9'
+			, #{rsfc9}
+			, '실무자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '10'
+			, #{rsfc10}
+			, '실무자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '11'
+			, #{rsfc11}
+			, '실무자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '12'
+			, #{rsfc12}
+			, '실무자'
+			, 'N'
+		);
+
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '13'
+			, #{rsfc13}
+			, '품질책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '14'
+			, #{rsfc14}
+			, '품질책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '15'
+			, #{rsfc15}
+			, '기술책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '16'
+			, #{rsfc16}
+			, '기술책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '17'
+			, #{rsfc17}
+			, '실무자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '18'
+			, #{rsfc18}
+			, '실무자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '19'
+			, #{rsfc19}
+			, '품질보증책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '20'
+			, #{rsfc20}
+			, '품질보증책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '21'
+			, #{rsfc21}
+			, '품질보증책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '22'
+			, #{rsfc22}
+			, '품질보증책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '23'
+			, #{rsfc23}
+			, '시험·검사책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '24'
+			, #{rsfc24}
+			, '시험·검사책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '25'
+			, #{rsfc25}
+			, '시험·검사책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '26'
+			, #{rsfc26}
+			, '시험·검사책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '27'
+			, #{rsfc27}
+			, '시험·검사원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '28'
+			, #{rsfc28}
+			, '시험·검사원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '29'
+			, #{rsfc29}
+			, '시험·검사원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '30'
+			, #{rsfc30}
+			, '시험·검사원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '31'
+			, #{rsfc31}
+			, '품질보증책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '32'
+			, #{rsfc32}
+			, '품질보증책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '33'
+			, #{rsfc33}
+			, '품질보증책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '34'
+			, #{rsfc34}
+			, '품질보증책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '35'
+			, #{rsfc35}
+			, '시험·검사책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '36'
+			, #{rsfc36}
+			, '시험·검사책임자'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '37'
+			, #{rsfc37}
+			, '시험·검사책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '38'
+			, #{rsfc38}
+			, '시험·검사책임자'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '39'
+			, #{rsfc39}
+			, '시험·검사원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '40'
+			, #{rsfc40}
+			, '시험·검사원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '41'
+			, #{rsfc41}
+			, '시험·검사원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '42'
+			, #{rsfc42}
+			, '시험·검사원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '43'
+			, #{rsfc43}
+			, '직원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '44'
+			, #{rsfc44}
+			, '직원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '45'
+			, #{rsfc45}
+			, '직원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '46'
+			, #{rsfc46}
+			, '직원'
+			, 'N'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '47'
+			, #{rsfc47}
+			, '시험원'
+			, 'Y'
+		);
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+			, RSFC_YN
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '48'
+			, #{rsfc48}
+			, '시험원'
+			, 'N'
+		)
+		;END;
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave2" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, CHRG_DEP_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '2'
+			, #{rsfc2}
+			, #{rsfc2a}
+			, '기술책임자'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave3" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '3'
+			, #{rsfc3}
+			, '실무자(시험)'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave4" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '4'
+			, #{rsfc4}
+			, '실무자(검사)'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave5" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '5'
+			, #{rsfc5}
+			, '품질보증책임자'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave6" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '6'
+			, #{rsfc6}
+			, '품질보증책임자'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave7" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '7'
+			, #{rsfc7}
+			, '시험검사책임자'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave8" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_DEP_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '8'
+			, #{rsfc8}
+			, '시험검사책임자'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave9" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '9'
+			, #{rsfc9}
+			, '검사원(시험.검사)'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave10" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '10'
+			, #{rsfc10}
+			, '시험원'
+		)
+	</insert>
+	<insert id="mg06.labUserRsfcDtlSave11" parameterType="egovMap">
+		INSERT INTO MG_LAB_USER_RSFC_DTL
+		(
+			USER_CD
+			, RSFC_SEQ
+			, RSFC_CD
+			, CHRG_PRI_YN
+			, VRSC_NM
+		)VALUES (
+			#{userCd}
+			, #{rsfcSeq}
+			, '11'
+			, #{rsfc11}
+			, '직원'
+		)
+	</insert>
+
+		<!-- 연구원직무상세 수정 -->
+	<update id="mg06.labUserRsfcDtlSaveModify" parameterType="egovMap">
+	BEGIN
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc1}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '1';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc2}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '2';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc3}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '3';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc4}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '4';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc5}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '5';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc6}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '6';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc7}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '7';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc8}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '8';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc9}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '9';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc10}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '10';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc11}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '11';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc12}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '12';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc13}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '13';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc14}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '14';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc15}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '15';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc16}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '16';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc17}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '17';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc18}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '18';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc19}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '19';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc20}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '20';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc21}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '21';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc22}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '22';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc23}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '23';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc24}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '24';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc25}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '25';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc26}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '26';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc27}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '27';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc28}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '28';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc29}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '29';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc30}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '30';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc31}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '31';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc32}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '32';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc33}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '33';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc34}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '34';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc35}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '35';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc36}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '36';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc37}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '37';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc38}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '38';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc39}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '39';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc40}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '40';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc41}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '41';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc42}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '42';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc43}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '43';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc44}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '44';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc45}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '45';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc46}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '46';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc47}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '47';
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc48}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND RSFC_CD = '48';
+	END;
+	</update>
+	<update id="mg06.labUserRsfcDtlSave2Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc2},
+			CHRG_DEP_YN = #{rsfc2a}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '기술책임자'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave3Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc3}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '실무자(시험)'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave4Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc4}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '실무자(검사)'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave5Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc5}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '품질보증책임자'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave6Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc6}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '품질보증책임자'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave7Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc7}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '시험검사책임자'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave8Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_DEP_YN = #{rsfc8}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '시험검사책임자'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave9Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc9}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '검사원(시험.검사)'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave10Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc10}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '시험원'
+	</update>
+	<update id="mg06.labUserRsfcDtlSave11Modify" parameterType="egovMap">
+		UPDATE MG_LAB_USER_RSFC_DTL SET
+			CHRG_PRI_YN = #{rsfc11}
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq} AND VRSC_NM = '직원'
+	</update>
+
+
+	<!--직무이력 조회 -->
+	<select id="mg06.rscrRsfcSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			M.USER_CD
+			, M.RSFC_SEQ
+			, M.RSFC
+			, M.TEST_REALM
+			, M.TERM_TX
+			, M.NEED_LRN
+			, M.SUMRY
+			, M.TKAWY_STATE
+			, S.USER_NM AS CHNG_ID
+			, TO_CHAR(CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, M.APPR_ID AS APPR_ID
+			, M.CF_DT
+			, M.CF_NO
+		FROM
+			MG_RSCR_RSFC M
+		JOIN SM_USER S ON M.USER_CD = S.USER_CD
+		WHERE
+			M.USER_CD = #{userCd}
+		ORDER BY TKAWY_STATE,RSFC_SEQ DESC
+	</select>
+
+	<!-- 직무이력 삭제 : 연구원 첨부파일 삭제후 연구원 직무상세 삭제 후 연구원 직무 삭제-->
+	<delete id="mg06.rscrRsfcDelete" parameterType="egovMap">
+		BEGIN
+			DELETE
+				FROM MG_RSCR_DOC M
+         	WHERE EXISTS(
+                  SELECT USER_CD
+                  FROM SM_USER S
+                    WHERE M.USER_CD = S.USER_CD AND M.RSFC_SEQ = #{rsfcSeq}
+            );
+			DELETE
+			    FROM MG_LAB_USER_RSFC_DTL M
+			WHERE EXISTS(
+			    SELECT USER_CD FROM SM_USER S
+			    WHERE M.USER_CD = S.USER_CD
+			        AND M.RSFC_SEQ = #{rsfcSeq}
+			);
+			DELETE
+			    FROM MG_RSCR_RSFC M
+			WHERE EXISTS(
+			    SELECT USER_CD FROM SM_USER S
+			    WHERE M.USER_CD = S.USER_CD AND M.RSFC_SEQ = #{rsfcSeq}
+			);
+		END;
+	</delete>
+
+
+		<!--직무내역 조회 -->
+	<select id="mg06.userRsfcDtlSelectList" parameterType="egovMap" resultType="egovMap">
+		SELECT * FROM MG_RSFC_DTL M
+		JOIN MG_LAB_USER_RSFC_DTL M2 ON M.RSFC_CD = M2.RSFC_CD
+		WHERE M2.USER_CD = #{userCd} AND M2.RSFC_SEQ  = #{rsfcSeq}
+		AND (M2.CHRG_PRI_YN IS NOT NULL OR M2.CHRG_DEP_YN IS NOT NULL)
+	</select>
+
+	<!--연구원직무상세 조회 -->
+	<select id="mg06.mgLabUserRsfcDtlSelect" parameterType="egovMap" resultType="egovMap">
+		 SELECT
+            MAX(USER_CD)AS USER_CD,
+            MAX(RSFC_SEQ)AS RSFC_SEQ,
+            MAX(RSFC1)AS RSFC1,
+            MAX(RSFC2)AS RSFC2,
+            MAX(RSFC3)AS RSFC3,
+            MAX(RSFC4)AS RSFC4,
+            MAX(RSFC5)AS RSFC5,
+            MAX(RSFC6)AS RSFC6,
+            MAX(RSFC7)AS RSFC7,
+            MAX(RSFC8)AS RSFC8,
+            MAX(RSFC9)AS RSFC9,
+            MAX(RSFC10)AS RSFC10,
+            MAX(RSFC11)AS RSFC11,
+            MAX(RSFC12)AS RSFC12,
+            MAX(RSFC13)AS RSFC13,
+            MAX(RSFC14)AS RSFC14,
+            MAX(RSFC15)AS RSFC15,
+            MAX(RSFC16)AS RSFC16,
+            MAX(RSFC17)AS RSFC17,
+            MAX(RSFC18)AS RSFC18,
+            MAX(RSFC19)AS RSFC19,
+            MAX(RSFC20)AS RSFC20,
+            MAX(RSFC21)AS RSFC21,
+            MAX(RSFC22)AS RSFC22,
+            MAX(RSFC23)AS RSFC23,
+            MAX(RSFC24)AS RSFC24,
+            MAX(RSFC25)AS RSFC25,
+            MAX(RSFC26)AS RSFC26,
+            MAX(RSFC27)AS RSFC27,
+            MAX(RSFC28)AS RSFC28,
+            MAX(RSFC29)AS RSFC29,
+            MAX(RSFC30)AS RSFC30,
+            MAX(RSFC31)AS RSFC31,
+            MAX(RSFC32)AS RSFC32,
+            MAX(RSFC33)AS RSFC33,
+            MAX(RSFC34)AS RSFC34,
+            MAX(RSFC35)AS RSFC35,
+            MAX(RSFC36)AS RSFC36,
+            MAX(RSFC37)AS RSFC37,
+            MAX(RSFC38)AS RSFC38,
+            MAX(RSFC39)AS RSFC39,
+            MAX(RSFC40)AS RSFC40,
+            MAX(RSFC41)AS RSFC41,
+            MAX(RSFC42)AS RSFC42,
+            MAX(RSFC43)AS RSFC43,
+            MAX(RSFC44)AS RSFC44,
+            MAX(RSFC45)AS RSFC45,
+            MAX(RSFC46)AS RSFC46,
+            MAX(RSFC47)AS RSFC47,
+            MAX(RSFC48)AS RSFC48,
+            MAX(RSFC01_CD)AS RSFC01_CD,
+            MAX(RSFC01_CDZ)AS RSFC01_CDZ,
+            MAX(RSFC02_CD)AS RSFC02_CD,
+            MAX(RSFC03_CD)AS RSFC03_CD,
+            MAX(RSFC04_CD)AS RSFC04_CD,
+            MAX(RSFC04_CDZ)AS RSFC04_CDZ,
+            MAX(RSFC05_CD)AS RSFC05_CD,
+            MAX(RSFC06_CD)AS RSFC06_CD,
+            MAX(RSFC07_CD)AS RSFC07_CD,
+            MAX(RSFC08_CD)AS RSFC08_CD,
+            MAX(RSFC09_CD)AS RSFC09_CD,
+            MAX(RSFC10_CD)AS RSFC10_CD,
+            MAX(RSFC11_CD)AS RSFC11_CD,
+            MAX(RSFC12_CD)AS RSFC12_CD,
+            MAX(RSFC13_CD)AS RSFC13_CD,
+            MAX(RSFC14_CD)AS RSFC14_CD,
+            MAX(RSFC01)AS RSFC01,
+            MAX(RSFC01Z)AS RSFC01Z,
+            MAX(RSFC02)AS RSFC02,
+            MAX(RSFC03)AS RSFC03,
+            MAX(RSFC04)AS RSFC04,
+            MAX(RSFC04Z)AS RSFC04Z,
+            MAX(RSFC05)AS RSFC05,
+            MAX(RSFC06)AS RSFC06,
+            MAX(RSFC07)AS RSFC07,
+            MAX(RSFC08)AS RSFC08,
+            MAX(RSFC09)AS RSFC09,
+            MAX(RSFC010)AS RSFC010,
+            MAX(RSFC011)AS RSFC011,
+            MAX(RSFC012)AS RSFC012,
+            MAX(RSFC013)AS RSFC013,
+            MAX(RSFC014)AS RSFC014
+        FROM(
+            SELECT
+                M.USER_CD AS USER_CD,
+                RSFC_SEQ AS RSFC_SEQ,
+                CASE WHEN RSFC_CD = '1' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC1,
+                CASE WHEN RSFC_CD = '2' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC2,
+                CASE WHEN RSFC_CD = '3' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC3,
+                CASE WHEN RSFC_CD = '4' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC4,
+                CASE WHEN RSFC_CD = '5' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC5,
+                CASE WHEN RSFC_CD = '6' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC6,
+                CASE WHEN RSFC_CD = '7' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC7,
+                CASE WHEN RSFC_CD = '8' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC8,
+                CASE WHEN RSFC_CD = '9' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC9,
+                CASE WHEN RSFC_CD = '10' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC10,
+                CASE WHEN RSFC_CD = '11' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC11,
+                CASE WHEN RSFC_CD = '12' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC12,
+                CASE WHEN RSFC_CD = '13' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC13,
+                CASE WHEN RSFC_CD = '14' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC14,
+                CASE WHEN RSFC_CD = '15' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC15,
+                CASE WHEN RSFC_CD = '16' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC16,
+                CASE WHEN RSFC_CD = '17' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC17,
+                CASE WHEN RSFC_CD = '18' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC18,
+                CASE WHEN RSFC_CD = '19' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC19,
+                CASE WHEN RSFC_CD = '20' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC20,
+                CASE WHEN RSFC_CD = '21' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC21,
+                CASE WHEN RSFC_CD = '22' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC22,
+                CASE WHEN RSFC_CD = '23' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC23,
+                CASE WHEN RSFC_CD = '24' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC24,
+                CASE WHEN RSFC_CD = '25' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC25,
+                CASE WHEN RSFC_CD = '26' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC26,
+                CASE WHEN RSFC_CD = '27' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC27,
+                CASE WHEN RSFC_CD = '28' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC28,
+                CASE WHEN RSFC_CD = '29' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC29,
+                CASE WHEN RSFC_CD = '30' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC30,
+                CASE WHEN RSFC_CD = '31' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC31,
+                CASE WHEN RSFC_CD = '32' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC32,
+                CASE WHEN RSFC_CD = '33' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC33,
+                CASE WHEN RSFC_CD = '34' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC34,
+                CASE WHEN RSFC_CD = '35' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC35,
+                CASE WHEN RSFC_CD = '36' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC36,
+                CASE WHEN RSFC_CD = '37' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC37,
+                CASE WHEN RSFC_CD = '38' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC38,
+                CASE WHEN RSFC_CD = '39' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC39,
+                CASE WHEN RSFC_CD = '40' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC40,
+                CASE WHEN RSFC_CD = '41' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC41,
+                CASE WHEN RSFC_CD = '42' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC42,
+                CASE WHEN RSFC_CD = '43' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC43,
+                CASE WHEN RSFC_CD = '44' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC44,
+                CASE WHEN RSFC_CD = '45' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC45,
+                CASE WHEN RSFC_CD = '46' AND CHRG_DEP_YN = 'Y' THEN CHRG_DEP_YN END AS RSFC46,
+                CASE WHEN RSFC_CD = '47' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC47,
+                CASE WHEN RSFC_CD = '48' AND CHRG_PRI_YN = 'Y' THEN CHRG_PRI_YN END AS RSFC48,
+                CASE WHEN RSFC_CD = '1' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC01_CD,
+                CASE WHEN RSFC_CD = '1' AND VRSC_USER_NM2 IS NOT NULL THEN M.VRSC_USER_NM2 END AS RSFC01_CDZ,
+                CASE WHEN RSFC_CD = '5' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC02_CD,
+                CASE WHEN RSFC_CD = '9' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC03_CD,
+                CASE WHEN RSFC_CD = '13' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC04_CD,
+                CASE WHEN RSFC_CD = '13' AND VRSC_USER_NM2 IS NOT NULL THEN M.VRSC_USER_NM2 END AS RSFC04_CDZ,
+                CASE WHEN RSFC_CD = '15' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC05_CD,
+                CASE WHEN RSFC_CD = '17' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC06_CD,
+                CASE WHEN RSFC_CD = '19' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC07_CD,
+                CASE WHEN RSFC_CD = '23' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC08_CD,
+                CASE WHEN RSFC_CD = '27' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC09_CD,
+                CASE WHEN RSFC_CD = '31' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC10_CD,
+                CASE WHEN RSFC_CD = '35' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC11_CD,
+                CASE WHEN RSFC_CD = '39' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC12_CD,
+                CASE WHEN RSFC_CD = '43' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC13_CD,
+                CASE WHEN RSFC_CD = '47' AND VRSC_USER_NM IS NOT NULL THEN M.VRSC_USER_NM END AS RSFC14_CD,
+                CASE WHEN RSFC_CD = '1' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC01,
+                CASE WHEN RSFC_CD = '1' AND VRSC_USER_NM2 IS NOT NULL THEN S2.USER_NM END AS RSFC01Z,
+                CASE WHEN RSFC_CD = '5' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC02,
+                CASE WHEN RSFC_CD = '9' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC03,
+                CASE WHEN RSFC_CD = '13' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC04,
+                CASE WHEN RSFC_CD = '13' AND VRSC_USER_NM2 IS NOT NULL THEN S2.USER_NM END AS RSFC04Z,
+                CASE WHEN RSFC_CD = '15' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC05,
+                CASE WHEN RSFC_CD = '17' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC06,
+                CASE WHEN RSFC_CD = '19' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC07,
+                CASE WHEN RSFC_CD = '23' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC08,
+                CASE WHEN RSFC_CD = '27' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC09,
+                CASE WHEN RSFC_CD = '31' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC010,
+                CASE WHEN RSFC_CD = '35' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC011,
+                CASE WHEN RSFC_CD = '39' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC012,
+                CASE WHEN RSFC_CD = '43' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC013,
+                CASE WHEN RSFC_CD = '47' AND VRSC_USER_NM IS NOT NULL THEN S.USER_NM END AS RSFC014
+            FROM MG_LAB_USER_RSFC_DTL M
+            LEFT OUTER JOIN SM_USER S ON S.USER_CD = M.VRSC_USER_NM
+            LEFT OUTER JOIN SM_USER S2 ON S2.USER_CD = M.VRSC_USER_NM2
+            WHERE M.USER_CD = #{userCd} AND M.RSFC_SEQ =#{rsfcSeq}
+            )
+	</select>
+
+	<!-- 승인요청 -->
+	<insert id="mg06.mgRsfcApprSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="apprId" order="BEFORE">
+			(SELECT NVL(MAX(APPR_ID),0)+1 FROM CML_APPR_LINE)
+		</selectKey>
+		INSERT INTO CML_APPR_LINE
+			(
+				APPR_ID
+				, APPR_SE
+				, STATE
+				, APPR_DATE
+				, DEL_YN
+			)VALUES(
+				#{apprId}
+				, 'MG06'
+				, 'P04004'
+				, SYSDATE
+				, 'N'
+			)
+	</insert>
+
+	<!-- 승인요청상세 -->
+	<insert id="mg06.gridData" parameterType="egovMap">
+	<foreach collection="gridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		 INTO CML_APPR_LINE_DTL(
+			APPR_USER_ID
+			, PROS_STATE
+			, APPR_SEQ
+			, APPR_ID
+			, APPR_NO
+			, USE_YN
+			, RSFC_NM
+		)VALUES(
+			#{item.apprUserId}
+			, 'P04004'
+			, ${index}+1
+			, #{apprId}
+			, ${index}+1
+			, 'Y'
+			, #{item.rsfcNm}
+		)
+	</foreach>
+	</insert>
+
+	<!-- 결재위치 업데이트 -->
+	<update id="mg06.mgRsfcApprDtlPosSave" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET
+			NOWPOS = DECODE(APPR_NO,1,'Y','N')
+		WHERE APPR_ID = #{apprId}
+	</update>
+
+	<!-- 승인요청 진행상태 업데이트 -->
+	<update id="mg06.mgRsfcApprIdSave" parameterType="egovMap">
+		UPDATE MG_RSCR_RSFC SET
+			APPR_ID = #{apprId},TKAWY_STATE = 'P04004'
+		WHERE RSFC_SEQ = #{rsfcSeq}
+	</update>
+
+		<!--연구원 첨부파일 저장 -->
+	<delete id="mg06.delGridData01" parameterType="egovMap">
+		DELETE MG_RSCR_DOC
+		WHERE DOC_SEQ IN (
+       	<foreach collection="delGridData01" item="item" separator=",">
+        	#{item.docSeq}
+        </foreach>
+		)
+	</delete>
+	<insert id="mg06.addGridData01" parameterType="egovMap">
+		<foreach collection="addGridData01" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO MG_RSCR_DOC(
+				USER_CD
+				, DOC_SEQ
+				, CONTENT
+				, FILE_ID
+				, CHNG_ID
+				, CHNG_DATE
+				, RSFC_SEQ
+			)VALUES(
+				#{userCd}
+				, (SELECT NVL(MAX(DOC_SEQ), 0)+(${index}+1) FROM MG_RSCR_DOC)
+				, #{item.content}
+				, #{fileId}
+				, #{createId}
+				, SYSDATE
+				, #{rsfcSeq}
+			)
+		</foreach>
+	</insert>
+	<update id="mg06.updateGridData01" parameterType="egovMap">
+
+		<foreach collection="updateGridData01" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE MG_RSCR_DOC
+			<set>
+				, CONTENT = #{item.content}
+				, FILE_ID = #{fileId}
+				, CHNG_ID = #{createId}
+				, CHNG_DATE = SYSDATE
+			</set>
+			<where>
+				DOC_SEQ = #{item.docSeq}
+			</where>
+		</foreach>
+	</update>
+
+	<!--첨부파일 조회 -->
+	<select id="mg06.userFileAddList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			USER_CD
+			, DOC_SEQ
+			, CONTENT
+			, FILE_ID
+		FROM MG_RSCR_DOC
+		WHERE USER_CD = #{userCd} AND RSFC_SEQ = #{rsfcSeq}
+		ORDER BY DOC_SEQ DESC
+	</select>
+
+</mapper>

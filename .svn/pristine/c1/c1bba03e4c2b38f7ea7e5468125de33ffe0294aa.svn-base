@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om07">
+	<select id="selectOmMtlrIvtrList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  I.MTLRSEQ_CD
+		, I.ORDR_IDX
+		, I.ORDR_NO
+		, I.MTLR_CD
+		, I.IVTR_DIO
+		, I.IN_USER_ID
+		, V.USER_NM AS IN_USER_NM
+		, I.IN_DT
+		, I.OUT_USER_ID
+		, V2.USER_NM AS OUT_USER_NM
+		, I.OUT_DT
+		, I.SHLIFE_DT
+		, I.ETC
+		, C.MTLR_CL_NM
+		, H.PRDT_NAME
+		, M.MTLR_CHRG_ID
+		, V3.USER_NM AS MTLR_CHRG_NM
+		FROM OM_MTLR_IVTR I
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = I.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = I.IN_USER_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = I.OUT_USER_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = M.MTLR_CHRG_ID
+		WHERE I.ORDR_IDX = #{ordrIdx}
+		AND I.ORDR_NO = #{ordrNo}
+		ORDER BY I.MTLRSEQ_CD ASC
+	</select>
+	<update id="updateOmMtlrIvtrInLst" parameterType="egovMap">
+		<foreach collection="saveMtlrIvtr" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE OM_MTLR_IVTR SET
+			  IN_DT = #{item.inDt}
+			, IN_USER_ID = #{inUserId}
+			, SHLIFE_DT = #{item.shlifeDt}
+			, ETC = #{item.etc}
+			WHERE MTLRSEQ_CD = #{item.mtlrseqCd}
+		</foreach>
+	</update>
+</mapper>

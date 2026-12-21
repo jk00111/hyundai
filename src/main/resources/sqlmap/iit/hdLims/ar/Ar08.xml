@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar08">
+	<!--시료목록 조회 -->
+	<select id="ar08.selectListSmpDsus" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		A.REQ_NO ,
+		 AR.REQ_TITLE,
+		 AR.REQ_SE1,
+		 AR.REQ_SE2,
+		 AR.REQ_SE3,
+		   (SELECT CODE_NAME
+		      FROM COM_CODE_DTL X
+		     WHERE X.PRE_CODE = 'L01'
+		       AND X.CODE = AR.REQ_SE1
+		   ) AS REQ_SE1_NM,
+		   (SELECT CODE_NAME
+		      FROM COM_CODE_DTL X
+		     WHERE X.PRE_CODE = 'L02'
+		       AND X.CODE = AR.REQ_SE2
+		   ) AS REQ_SE2_NM,
+		   (SELECT CODE_NAME
+		      FROM COM_CODE_DTL X
+		     WHERE X.PRE_CODE = 'L03'
+		       AND X.CODE = AR.REQ_SE3
+		   ) AS REQ_SE3_NM,
+		 AR.REQ_DT,
+		 AR.ENTP_NM,
+		 AR.REQ_DEPT_CD,
+		    (SELECT DEPTNAME
+		        FROM DRMONE_DEPT X4
+		     WHERE X4.DEPTCODE = AR.REQ_DEPT_CD
+		     ) AS REQ_DEPT_NM,
+		 AR.REQ_USER_ID,
+		    (SELECT USER_NM
+		        FROM SM_USER_VIEW X5
+		     WHERE X5.USER_ID = AR.REQ_USER_ID
+		     ) AS REQ_USER_NM,
+		 A.SMP_NO,
+		 A.SMP_NM,
+		 C1.CODE_NAME AS SMP_DSUS_SEN,
+		 A.SMP_JDG,
+		   (SELECT CODE_NAME
+		      FROM COM_CODE_DTL X1
+		     WHERE X1.PRE_CODE = 'L11'
+		       AND X1.CODE = A.SMP_JDG
+		   ) AS SMP_JDG_NM,
+		 ARS.DSUS_ID,
+		 ARS.DSUS_DT,
+		 ARS.RETURN_NM,
+		 CASE WHEN S.USER_NM IS NULL THEN ' ' ELSE S.USER_NM END AS DSUS_NM,
+		  (SELECT TO_CHAR(APPR_DATE,'YYYY-MM-DD')
+		    FROM CML_APPR_LINE X3
+		    WHERE X3.APPR_ID = AR.APPR_ID
+		   ) AS APPR_DATE,
+		   SUV.USER_NM AS DSPS_CHRG
+		FROM AR_SMP A
+		JOIN AR_REQ AR ON A.REQ_NO = AR.REQ_NO
+		LEFT OUTER JOIN AR_SMP_DSUS ARS ON A.SMP_NO = ARS.SMP_NO
+		LEFT OUTER JOIN CML_APPR_LINE AA ON AA.APPR_ID = AR.APPR_ID
+		LEFT OUTER JOIN SM_USER S ON S.USER_CD = ARS.DSUS_ID
+		LEFT JOIN COM_CODE_DTL C1 ON C1.PRE_CODE = 'L36' AND AR.SMP_DSUS_SE = C1.CODE
+        LEFT JOIN (
+            SELECT
+                 REQ_NO
+                 , SMP_NO
+                 , ITM_SEQ
+                 , APPR_RGT_DATE
+                 , RST_ID
+                 , ROW_NUMBER() OVER(PARTITION BY REQ_NO, SMP_NO ORDER BY APPR_RGT_DATE DESC) AS RN
+           FROM AR_ITM
+        )  AI ON AI.REQ_NO = A.REQ_NO AND AI.SMP_NO = A.SMP_NO AND RN = 1
+        LEFT OUTER JOIN SM_USER_VIEW SUV ON SUV.USER_ID = AI.RST_ID
+          <where>
+           AR.REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+           AND AA.APPR_DATE IS NOT NULL
+           	<if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND AR.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND AR.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND AR.REQ_SE3 = #{reqSe3}
+		    </if>
+		    <if test="reqNo != null and reqNo != ''">
+		    	AND AR.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND AR.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="smpNo != null and smpNo != ''">
+		    	AND A.SMP_NO = #{smpNo}
+		    </if>
+		    <if test="smpNm != null and smpNm != ''">
+		    	AND A.SMP_NM LIKE '%'||#{smpNm}||'%'
+		    </if>
+     	    <if test="dspsChrg != null and dspsChrg != ''">
+    			AND SUV.USER_NM LIKE '%'||#{dspsChrg}||'%'
+            </if>
+		    <if test="dsusYn != null and dsusYn != '' ">
+		    	<if test="dsusYn == 'Y'.toString() ">
+            		AND ARS.DSUS_DT IS NOT NULL
+            	</if>
+            	<if test="dsusYn == 'N'.toString() ">
+            		AND (ARS.DSUS_DT IS NULL OR ARS.DSUS_DT = '')
+            	</if>
+            	<if test="dsusYn == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+          </where>
+          ORDER BY REQ_NO DESC
+	</select>
+
+
+<!-- 폐기자 등록 -->
+	<insert id="ar08.arSmpDsusSave" parameterType="egovMap">
+	MERGE INTO AR_SMP_DSUS A
+          USING (
+            SELECT *
+            FROM (
+                    <foreach collection="gridData" item="item" index="idx" separator="UNION ALL">
+                    SELECT #{item.reqNo} AS REQ_NO
+                         , #{item.smpNo} AS SMP_NO
+                         , #{item.dsusId} AS DSUS_ID
+                         , #{item.returnNm} AS RETURN_NM
+                         , #{item.dsusDt} AS DSUS_DT
+                    FROM DUAL
+                    </foreach>
+                 )
+            )B
+          ON (A.REQ_NO = B.REQ_NO AND A.SMP_NO = B.SMP_NO)
+         WHEN MATCHED THEN
+         UPDATE SET
+          A.DSUS_ID = B.DSUS_ID,
+          A.RETURN_NM = B.RETURN_NM,
+          A.DSUS_DT = B.DSUS_DT
+         WHEN NOT MATCHED THEN
+         INSERT (
+         	REQ_NO
+         	, SMP_NO
+         	, DSUS_ID
+         	, RETURN_NM
+         	, DSUS_DT
+         )VALUES(
+         	B.REQ_NO
+         	, B.SMP_NO
+         	, B.DSUS_ID
+         	, B.RETURN_NM
+         	, B.DSUS_DT
+         )
+	</insert>
+
+	<!--바코드로 조회 -->
+	<select id="ar08.smpBarcode" parameterType="egovMap" resultType="egovMap">
+
+		SELECT
+            A.REQ_NO ,
+             AR.REQ_TITLE,
+             AR.REQ_SE1,
+             AR.REQ_SE2,
+             AR.REQ_SE3,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X
+                 WHERE X.PRE_CODE = 'L01'
+                   AND X.CODE = AR.REQ_SE1
+               ) AS REQ_SE1_NM,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X
+                 WHERE X.PRE_CODE = 'L02'
+                   AND X.CODE = AR.REQ_SE2
+               ) AS REQ_SE2_NM,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X
+                 WHERE X.PRE_CODE = 'L03'
+                   AND X.CODE = AR.REQ_SE3
+               ) AS REQ_SE3_NM,
+             AR.REQ_DT,
+             AR.ENTP_NM,
+             AR.REQ_DEPT_CD,
+                (SELECT DEPTNAME
+                    FROM DRMONE_DEPT X4
+                 WHERE X4.DEPTCODE = AR.REQ_DEPT_CD
+                 ) AS REQ_DEPT_NM,
+             AR.REQ_USER_ID,
+                (SELECT USER_NM
+                    FROM SM_USER_VIEW X5
+                 WHERE X5.USER_ID = AR.REQ_USER_ID
+                 ) AS REQ_USER_NM,
+             A.SMP_NO,
+             A.SMP_NM,
+             A.SMP_JDG,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X1
+                 WHERE X1.PRE_CODE = 'L11'
+                   AND X1.CODE = A.SMP_JDG
+               ) AS SMP_JDG_NM,
+             ARS.DSUS_ID,
+             ARS.DSUS_DT,
+             CASE WHEN S.USER_NM IS NULL THEN ' ' ELSE S.USER_NM END AS DSUS_NM,
+              (SELECT TO_CHAR(APPR_DATE,'YYYY-MM-DD')
+                FROM CML_APPR_LINE X3
+                WHERE X3.APPR_ID = AR.APPR_ID
+               ) AS APPR_DATE
+          FROM AR_SMP A
+          JOIN AR_REQ AR ON A.REQ_NO = AR.REQ_NO
+          LEFT OUTER JOIN AR_SMP_DSUS ARS ON A.SMP_NO = ARS.SMP_NO
+          LEFT OUTER JOIN CML_APPR_LINE AA ON AA.APPR_ID = AR.APPR_ID
+          LEFT OUTER JOIN SM_USER S ON S.USER_CD = ARS.DSUS_ID
+          WHERE A.SMP_NO = #{smpNo}
+	</select>
+</mapper>

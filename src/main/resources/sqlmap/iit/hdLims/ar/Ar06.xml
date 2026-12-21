@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar06">
+
+	<!--항목 수수료 저장 -->
+	<update id="ar06.itmFeeSave" parameterType="egovMap">
+		<foreach collection="updateGridData" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE KA_ANALYSIS
+			<set>
+				 ITM_FEE = #{item.itmFee}				
+			</set>
+			<where>
+				TESTITM_CD = #{item.testitmCd}
+			</where>			
+		</foreach>
+	</update>
+</mapper>

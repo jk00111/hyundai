@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mg02">
+	<!-- 비교숙련도 등록 -->
+	<insert id="mg02.cmskSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="cmskIdx" order="BEFORE">
+			(SELECT NVL(MAX(CMSK_IDX),0)+1 FROM GM_CMSK)
+		</selectKey>
+		INSERT INTO GM_CMSK
+		(
+			CMSK_IDX
+			, BEGIN_DT
+			, END_DT
+			, INEX_IE
+			, SUBJECT
+			, EXTR_INST_NM
+			, TEST_ITEM_NM
+			, TEST_RST
+			, TKAWY_STATE
+			, CHNG_ID
+			, CHNG_DATE
+			, FILE_ID
+		)VALUES (
+			  #{cmskIdx}
+			  , #{beginDt}
+			  , #{endDt}
+			  , #{inexIe}
+			  , #{subject}
+			  , #{extrInstNm}
+			  , #{testItemNm}
+			  , #{testRst}
+			  , 'P04004'
+			  , #{createId}
+			  , SYSDATE
+			  , #{fileId}
+		)
+	</insert>
+
+	<!-- 비교숙련도 수정 -->
+	<update id="mg02.cmskModify" parameterType="egovMap">
+		UPDATE GM_CMSK SET
+	 		BEGIN_DT = #{beginDt}
+			, END_DT = #{endDt}
+			, INEX_IE = #{inexIe}
+			, SUBJECT = #{subject}
+			, EXTR_INST_NM = #{extrInstNm}
+			, TEST_ITEM_NM = #{testItemNm}
+			, TEST_RST = #{testRst}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+			, FILE_ID = #{fileId}
+		WHERE CMSK_IDX = #{cmskIdx}
+	</update>
+
+		<!-- 승인요청 -->
+		<insert id="mg02.gmCmskApprSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="apprId" order="BEFORE">
+			(SELECT NVL(MAX(APPR_ID),0)+1 FROM CML_APPR_LINE)
+		</selectKey>
+		INSERT INTO CML_APPR_LINE
+			(
+				APPR_ID
+				, APPR_SE
+				, STATE
+				, APPR_DATE
+				, DEL_YN
+			)VALUES(
+				#{apprId}
+				, 'MG02'
+				, 'P04004'
+				, SYSDATE
+				, 'N'
+			)
+		</insert>
+
+		<!-- 승인요청상세 -->
+		<insert id="mg02.gridData" parameterType="egovMap">
+		<foreach collection="gridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO CML_APPR_LINE_DTL(
+				APPR_USER_ID
+				, PROS_STATE
+				, APPR_SEQ
+				, APPR_ID
+				, APPR_NO
+				, USE_YN
+				, RSFC_NM
+			)VALUES(
+				#{item.apprUserId}
+				, 'P04004'
+				, ${index}+1
+				, #{apprId}
+				, ${index}+1
+				, 'Y'
+				, #{item.rsfcNm}
+			)
+		</foreach>
+		</insert>
+
+		<!-- 결재위치 업데이트 -->
+		<update id="mg02.gmCmskApprDtlPosSave" parameterType="egovMap">
+			UPDATE CML_APPR_LINE_DTL SET
+				NOWPOS = DECODE(APPR_NO,1,'Y','N')
+			WHERE APPR_ID = #{apprId}
+		</update>
+
+		<!-- 승인요청 진행상태 업데이트 -->
+		<update id="mg02.gmCmskApprIdSave" parameterType="egovMap">
+			UPDATE GM_CMSK SET
+				APPR_ID = #{apprId}
+			WHERE CMSK_IDX = #{cmskIdx}
+		</update>
+
+
+			<!--비교숙련도 참여인원 저장 -->
+	<delete id="mg02.delGridData03" parameterType="egovMap">
+		DELETE GM_CMSK_USER
+		WHERE CMSK_IDX = #{cmskIdx} AND USER_CD IN (
+       	<foreach collection="delGridData03" item="item" separator=",">
+        	#{item.userCd}
+        </foreach>
+		)
+	</delete>
+	<insert id="mg02.addGridData03" parameterType="egovMap">
+		<foreach collection="addGridData03" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO GM_CMSK_USER(
+				USER_CD
+				,CMSK_IDX
+			)VALUES(
+				#{item.userCd}
+				, #{cmskIdx}
+			)
+		</foreach>
+	</insert>
+	<update id="mg02.updateGridData03" parameterType="egovMap">
+
+		<foreach collection="updateGridData03" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE GM_CMSK_USER
+			<set>
+				USER_CD = #{item.userCd}
+			</set>
+			<where>
+				CMSK_IDX = #{cmskIdx} AND USER_CD = #{item.userCd}
+			</where>
+		</foreach>
+	</update>
+
+		<!--비교숙련도 목록 조회 -->
+	<select id="mg02.gmCmskSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			G.CMSK_IDX
+			, G.BEGIN_DT
+			, G.END_DT
+			, G.INEX_IE
+			, G.SUBJECT
+			, G.EXTR_INST_NM
+			, G.TEST_ITEM_NM
+			, G.TEST_RST
+			, G.TKAWY_STATE
+			, S.USER_NM AS CHNG_ID
+			, TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, G.FILE_ID
+			, G.APPR_ID
+		FROM GM_CMSK G
+		JOIN SM_USER_VIEW S ON S.USER_ID = G.CHNG_ID
+		<where>
+			TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2}
+			<if test="subject != null and subject !='' ">
+				AND G.SUBJECT = #{subject}
+			</if>
+			<if test="testItemNm != null and testItemNm !='' ">
+				AND G.testItemNm = #{testItemNm}
+			</if>
+			<if test="tkawyState != null and tkawyState !='' ">
+				AND G.TKAWY_STATE = #{tkawyState}
+			</if>
+			 <if test="inexIe != null and inexIe != '' ">
+		    	<if test="inexIe == 'E'.toString() ">
+            		AND G.INEX_IE = 'E'
+            	</if>
+            	<if test="inexIe == 'I'.toString() ">
+            		AND G.INEX_IE = 'I'
+            	</if>
+            	<if test="inexIe == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+		</where>
+		ORDER BY G.CHNG_DATE DESC
+	</select>
+
+	<!--비교숙련도 참여인원 목록 조회 -->
+	<select id="mg02.gmCmskUserSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			G.CMSK_IDX
+			, G.USER_CD
+			, S.USER_NM AS USER_NM
+		FROM GM_CMSK_USER G
+		JOIN SM_USER S ON S.USER_CD = G.USER_CD
+		WHERE G.CMSK_IDX = #{cmskIdx}
+	</select>
+
+	<delete id="mg02.cmskDel" parameterType="egovMap">
+		DELETE GM_CMSK
+		WHERE CMSK_IDX = #{cmskIdx}
+	</delete>
+
+	<delete id="mg02.cmskUserDel" parameterType="egovMap">
+		DELETE GM_CMSK_USER
+		WHERE CMSK_IDX = #{cmskIdx}
+	</delete>
+
+
+</mapper>

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om05">
+    <select id="selectOmOrdrDetailLst" parameterType="egovMap" resultType="egovMap">
+        SELECT F.MTLR_CL_CD,
+               C1.MTLR_CL_NM,
+               F.FIX_AMUT,
+               C3.FIRST_SUM,
+               C3.SECOND_SUM,
+               (C3.FIRST_SUM + C3.SECOND_SUM) AS TOTAL_COST,
+               F.ORDR_IDX,
+               NVL(R.MDAT_AMUT, 0)            AS MDAT_AMUT,
+               NVL(R.SUM_AMUT, 0)             AS SUM_AMUT
+        FROM OM_ORDR_FIX F
+                 LEFT JOIN OM_MTLR_CL C1 ON C1.MTLR_CL_CD = F.MTLR_CL_CD
+                 LEFT JOIN OM_ORDR R ON R.ORDR_IDX = F.ORDR_IDX
+                 LEFT JOIN
+             (SELECT MTLR_CL_CD,
+                     MTLR_CL_NM,
+                     NVL(MAX(SUM_AMUT1), 0) AS FIRST_SUM,
+                     NVL(MAX(SUM_AMUT2), 0) AS SECOND_SUM,
+                     ORDR_IDX
+              FROM (SELECT M.MTLR_CL_CD,
+                           C2.MTLR_CL_NM,
+                           R.ORDR_IDX,
+                           SUM(DECODE(R.ORDR_NO,
+                                      1,
+                                      COST * NVL(ORDR_FIX_QY, ORDR_REQ_QY)))
+                               AS SUM_AMUT1,
+                           SUM(DECODE(R.ORDR_NO,
+                                      2,
+                                      COST * NVL(ORDR_FIX_QY, ORDR_REQ_QY)))
+                               AS SUM_AMUT2
+                    FROM OM_ORDR_REQ R
+                             LEFT JOIN OM_MTLR_MST M ON R.MTLR_CD = M.MTLR_CD
+                             LEFT JOIN OM_MTLR_CL C2 ON C2.MTLR_CL_CD = M.MTLR_CL_CD
+                    GROUP BY M.MTLR_CL_CD, C2.MTLR_CL_NM, R.ORDR_NO, R.ORDR_IDX)
+              GROUP BY MTLR_CL_CD, MTLR_CL_NM, ORDR_IDX) C3 ON F.MTLR_CL_CD = C3.MTLR_CL_CD
+                 AND F.ORDR_IDX = C3.ORDR_IDX
+        WHERE F.ORDR_IDX = #{ordrIdx}
+        ORDER BY F.MTLR_CL_CD
+    </select>
+
+    <!-- 구매 목록 조회 -->
+    <select id="selectOmOrdrReqDetailLst" parameterType="egovMap" resultType="egovMap">
+        SELECT R.ORDR_NO,
+               R.ORDR_IDX,
+               R.MTLR_CD,
+               C.MTLR_CL_NM,
+               H.PRDT_NAME,
+               H.PRDT_CODE,
+               R.ORDR_REQ_QY,
+               NVL(R.ORDR_FIX_QY, R.ORDR_REQ_QY)       AS ORDR_FIX_QY,
+               R.COST,
+               R.UNIT,
+               R.ORDR_REQ_ID,
+               R.ORDR_REQ_DT,
+               R.STATE,
+               M.MTLR_CHRG_ID,
+               V3.USER_NM                              AS MTLR_CHRG_NM,
+               R.SKIL_ID,
+               V2.USER_NM                              AS SKIL_NM,
+               R.SUBST_ID,
+               V.USER_NM                               AS SUBST_NM,
+               TO_CHAR(R.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE,
+               R.ORDR_DT,
+               (SELECT MTLR_CD
+                FROM OM_MSDS
+                WHERE MTLR_CD = R.MTLR_CD)             AS FILEYN,
+               M.PRPR_STOCK,
+               M.ETC,
+               NVL(I.IN_COUNT, 0)                      AS IN_COUNT,
+               M.DSTR,
+               H.PRDT_SPEC
+        FROM OM_ORDR_REQ R
+                 LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = R.MTLR_CD
+                 LEFT JOIN (SELECT I.MTLR_CD,
+                                   MAX(R.UNIT)                        AS UNIT,
+                                   MAX(R.COST)                        AS COST,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NOT NULL
+                                                 THEN MTLRSEQ_CD END) AS IN_COUNT
+                            FROM OM_MTLR_IVTR I
+                                     LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+                                AND R.ORDR_IDX = I.ORDR_IDX
+                                AND R.MTLR_CD = I.MTLR_CD
+                            GROUP BY I.MTLR_CD) I ON I.MTLR_CD = M.MTLR_CD
+                 LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+                 LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+                 LEFT JOIN SM_USER_VIEW V ON V.USER_ID = R.SUBST_ID
+                 LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = R.SKIL_ID
+                 LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = M.MTLR_CHRG_ID
+
+        <if test='searchType != null and searchType == "confirm"'>
+            LEFT JOIN (
+            SELECT
+            MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'    <!-- 기술책임자 -->
+            GROUP BY U.USER_ID, U.USER_NM
+            ) U ON U.USER_ID = R.SKIL_ID
+        </if>
+        WHERE R.ORDR_IDX = #{ordrIdx} AND R.ORDR_NO = #{ordrNo}
+        <if test='searchType != null and searchType == "confirm"'>
+            <!-- 승인 조건 조회 -->
+            AND DECODE(U.OUT_YN, 'Y', U.SUBST_ID, R.SKIL_ID) = #{userId}
+            AND R.STATE = 'L33001'  <!-- 요청상태인 것만.. 확인후는 L33002로 변경 -->
+        </if>
+
+        ORDER BY M.MTLR_CL_CD, H.PRDT_CODE
+    </select>
+
+    <update id="updateOmOrdrReqCnfm" parameterType="egovMap">
+        <foreach collection="uptReqGrid" item="item" open="BEGIN" close=";END;" separator=";">
+            UPDATE OM_ORDR_REQ SET
+            ORDR_FIX_QY = #{item.ordrFixQy}
+            , COST = #{item.cost}
+            , UNIT = #{item.unit}
+            , SKIL_ID = #{item.skilId}
+            , ORDR_DT = #{item.ordrDt}
+            <!--
+            , STATE = 'L33001'
+            , SKIL_CNFM_DATE = NULL
+            , SUBST_ID = NULL
+             -->
+            WHERE ORDR_NO = #{item.ordrNo}
+            AND ORDR_IDX = #{item.ordrIdx}
+            AND MTLR_CD = #{item.mtlrCd}
+        </foreach>
+    </update>
+
+    <update id="updateOmOrdrInfoCnfm" parameterType="egovMap">
+        UPDATE OM_ORDR_INFO SET
+        STATE = 'L35002' <!-- #{state} 파라미터 가지고 오지만 누락 경우 대비  -->
+        WHERE ORDR_IDX = #{ordrIdx}
+        AND ORDR_NO = #{ordrNo}
+    </update>
+
+    <update id="updateOmOrdrOmsLink" statementType="CALLABLE" parameterType="egovMap">
+        {CALL OMS_ORDER(#{ordrNo}, #{ordrIdx}, #{ordrDt}, #{userId})}
+    </update>
+
+    <!-- 구매요청취합 반려 -->
+    <!-- <update id="rejectOmOrdrReqCnfm" parameterType="egovMap">
+        DELETE FROM OM_ORDR_REQ
+        WHERE ORDR_IDX = #{ordrIdx}
+        AND ORDR_NO = #{ordrNo}
+    </update> -->
+</mapper>

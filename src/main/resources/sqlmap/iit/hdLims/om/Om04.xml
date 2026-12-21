@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om04">
+	<update id="updateOmOrdrReqCnfmDt" parameterType="egovMap">
+		UPDATE OM_ORDR_REQ SET
+		  SKIL_CNFM_DATE = SYSDATE
+		, SUBST_ID = #{substId}
+		, STATE = 'L33002'
+		WHERE ORDR_NO = #{ordrNo}
+		AND ORDR_IDX = #{ordrIdx}
+		AND SKIL_ID = #{skilId}
+	</update>
+
+	<select id="selectOmOrdrReqChekCnfmCnt" parameterType="egovMap" resultType="int">
+		SELECT COUNT(*)
+		FROM OM_ORDR_REQ
+		WHERE ORDR_NO = #{ordrNo}
+		AND ORDR_IDX = #{ordrIdx}
+		AND STATE = 'L33001' AND SKIL_CNFM_DATE IS NULL
+	</select>
+
+	<update id="updateOmOrdrInfoCnfmState" parameterType="egovMap">
+		UPDATE OM_ORDR_INFO SET
+		STATE = 'L35003'
+		WHERE ORDR_NO = #{ordrNo}
+		AND ORDR_IDX = #{ordrIdx}
+	</update>
+
+	<insert id="insertOmMtlrIvtr" parameterType="egovMap">
+		INSERT INTO OM_MTLR_IVTR (
+			  MTLRSEQ_CD
+			, ORDR_NO
+			, ORDR_IDX
+			, MTLR_CD
+			, IVTR_DIO
+			, IN_USER_ID
+		)
+		SELECT
+		   LPAD(TO_NUMBER(NVL(MAXMTLRSEQCD, MTLR_CD || LPAD('0', 8, '0'))) + B.NUM, 13, '0')
+		 , A.ORDR_NO
+		 , A.ORDR_IDX
+		 , A.MTLR_CD
+		 , 'D'
+		 , #{userId}  <!-- 담당자 → 마지막 기책 확인자 -->
+		FROM (
+	       SELECT * FROM (
+	           SELECT ORDR_NO,
+	                  ORDR_IDX,
+	                  MTLR_CD,
+	                  NVL(ORDR_FIX_QY, ORDR_REQ_QY) AS ORDR_FIX_QY
+	             FROM OM_ORDR_REQ A
+	            WHERE ORDR_IDX = #{ordrIdx} AND ORDR_NO = #{ordrNo}
+	        ) A
+	        LEFT JOIN (
+	            SELECT MTLR_CD AS MTLR_CD_S, MAX(MTLRSEQ_CD) AS MAXMTLRSEQCD
+	            FROM OM_MTLR_IVTR
+	            GROUP BY MTLR_CD
+	        ) B ON A.MTLR_CD = B.MTLR_CD_S
+	     ) A,
+	    (
+	        SELECT LEVEL NUM
+	        FROM DUAL
+	        CONNECT BY LEVEL <![CDATA[<]]> (
+	        	SELECT MAX(NVL(ORDR_FIX_QY,ORDR_REQ_QY))+1 AS NUM
+	        	FROM OM_ORDR_REQ WHERE ORDR_IDX = #{ordrIdx} AND ORDR_NO = #{ordrNo}
+	        )
+	    )B
+	    WHERE B.NUM BETWEEN 1 AND A.ORDR_FIX_QY
+	</insert>
+
+	<!-- 기책반려 -->
+	<update id="rejectOmOrdrReqCnfm" parameterType="egovMap">
+		UPDATE OM_ORDR_INFO SET
+		STATE = 'L35001'
+		WHERE ORDR_IDX = #{ordrIdx}
+		AND ORDR_NO = #{ordrNo}
+	</update>
+</mapper>

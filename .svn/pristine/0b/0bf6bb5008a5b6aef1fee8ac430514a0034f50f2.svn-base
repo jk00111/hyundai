@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm07">	
+
+	<!-- 업체 저장 -->
+	<insert id="sm07.entpSave" parameterType="egovMap">
+		INSERT INTO CM_ENTP_INFO
+		(
+			ENTP_IDX
+			, ENTP_NM
+			, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_REG_NO
+			, USE_YN
+			, ENTP_FAX
+			, CREATE_ID
+			, CREATE_DATE
+		)			
+		VALUES (
+			(SELECT NVL(MAX(ENTP_IDX),0)+1 FROM CM_ENTP_INFO)
+			, #{entpNm}
+			, #{entpChrgTel}
+			, #{entpChrg}
+			, #{entpAddr}
+			, #{entpCeo}
+			, #{entpTel}
+			, #{entpRegNo}
+			, #{useYn}
+			, #{entpFax}
+			, #{createId}
+			, SYSDATE
+		) 
+	</insert>
+	
+	<!-- 업체 수정 -->
+	<update id="sm07.entpUpdate" parameterType="egovMap">
+		UPDATE CM_ENTP_INFO
+			SET
+				ENTP_NM = #{entpNm}
+				, ENTP_CHRG_TEL = #{entpChrgTel}
+				, ENTP_CHRG = #{entpChrg}
+				, ENTP_ADDR = #{entpAddr}
+				, ENTP_CEO = #{entpCeo}
+				, ENTP_TEL = #{entpTel}
+				, ENTP_REG_NO = #{entpRegNo}
+				, USE_YN = #{useYn}
+				, ENTP_FAX = #{entpFax}
+				, UPDATE_ID = #{createId}
+				, UPDATE_DATE = SYSDATE
+			WHERE
+				ENTP_IDX = #{entpIdx}
+	</update>
+	
+	<!-- 업체 조회 -->
+	<select id="sm07.entpSelect" parameterType="egovMap" resultType="egovMap">
+        SELECT 
+        	'ENTP1' AS ENTP
+        	, ENTP_IDX
+        	, ENTP_NM
+        	, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_REG_NO 
+			, USE_YN
+			, ENTP_FAX 
+        FROM
+        	CM_ENTP_INFO
+	       	 <if test="entpNm != null and entpNm != '' ">
+			 	 WHERE ENTP_NM Like '%'||#{entpNm}||'%'
+			 </if>
+    	UNION ALL
+    	SELECT
+    		'ENTP2' AS ENTP
+    		, TO_NUMBER(BIZPLC_CD) AS ENTP_IDX
+    		, BIZPLC_NM AS ENTP_NM
+    		, '' AS ENTP_CHRG_TEL
+    		, '' AS ENTP_CHRG
+    		, ROAD_NM_DETL_ADDR1 AS ENTP_ADDR
+    		,'' AS ENTP_CEO
+    		, CALLP_TEL1 || '-' || CALLP_TEL2 || '-' || CALLP_TEL3 AS ENTP_TEL
+    		, '' AS ENTP_REG_NO
+    		, USE_YN
+    		, CALLP_FAX_TEL1 || '-' || CALLP_FAX_TEL2  || '-' || CALLP_FAX_TEL3 AS ENTP_FAX
+    	FROM 
+    		TB_SYMDM110M WHERE USE_YN = 'Y'
+    		 <if test="entpNm != null and entpNm != '' ">
+			 	 AND BIZPLC_NM Like '%'||#{entpNm}||'%'
+			 </if>
+		UNION ALL
+		SELECT 
+			'ENTP3' AS ENTP
+			, TO_NUMBER(SUPPL_CD) AS ENTP_IDX
+			, SUPPL_SANGHO_NM AS ENTP_NM
+			, '' AS ENTP_CHRG
+			, '' AS ENTP_CHRG_TEL
+			, ACTUAL_ADDR1 || ACTUAL_ADDR2 AS ENTP_ADDR
+			, CEO_NM AS ENTP_CEO
+			, SUPPL_TEL1 ||'-'|| SUPPL_TEL2 ||'-'|| SUPPL_TEL3 ||'-'|| SUPPL_TEL4 AS ENTP_TEL
+			, SUPPL_FAX_TEL1 ||'-'|| SUPPL_FAX_TEL2 ||'-'|| SUPPL_FAX_TEL3 AS ENTP_FAX 
+			, '' AS ENTP_REG_NO
+			, USE_YN
+		FROM 
+			TB_SYMDM141M WHERE USE_YN = 'Y'
+			 <if test="entpNm != null and entpNm != '' ">
+			 	 AND SUPPL_SANGHO_NM Like '%'||#{entpNm}||'%'
+			 </if>
+	</select>
+</mapper>

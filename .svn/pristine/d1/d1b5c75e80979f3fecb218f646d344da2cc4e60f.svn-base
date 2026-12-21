@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sa06">
+	<select id="sa06.jumHotissueCount" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		JUM.CODE,
+		JUM.CODE_NAME,
+		PCL.PRDLST_CD,
+		PCL.KOR_NM,
+		(
+		    SELECT
+		    COUNT(*)
+		    FROM AR_REQ AR
+		    LEFT JOIN AR_SMP ARS ON AR.REQ_NO = ARS.REQ_NO
+		    LEFT JOIN SM_BRAND_MST SBM ON ARS.P_BRAND_MST_CD = SBM.BRAND_MST_CD
+		    WHERE SUBSTR (AR.REQ_DT,1,4) = #{year}
+		    <if test="month != null and month !=''">
+		    	AND SUBSTR (AR.REQ_DT,6,2) = #{month}
+		    </if>
+		    AND AR.REQ_STATE = 'L09090'
+		    AND ARS.PRDLST_CD = PCL.PRDLST_CD
+		    AND SBM.BROFC = JUM.CODE
+		    AND ARS.SMP_JDG = 'L11002'
+		) AS SMP_JDG,
+		(
+		    SELECT
+		    COUNT(*)
+		    FROM AR_REQ AR
+		    LEFT JOIN AR_SMP ARS ON AR.REQ_NO = ARS.REQ_NO
+		    LEFT JOIN SM_BRAND_MST SBM ON ARS.P_BRAND_MST_CD = SBM.BRAND_MST_CD
+		    WHERE SUBSTR (AR.REQ_DT,1,4) = #{year}
+		    <if test="month != null and month !=''">
+		    	AND SUBSTR (AR.REQ_DT,6,2) = #{month}
+		    </if>
+		    AND AR.REQ_STATE = 'L09090'
+		    AND ARS.PRDLST_CD = PCL.PRDLST_CD
+		    AND SBM.BROFC = JUM.CODE
+		) AS TOTAL_COUNT
+		FROM(
+		    SELECT
+		    KPC.PRDLST_CD, KPC.KOR_NM
+		    FROM KD_PRDLST_CL KPC
+		    WHERE USE_YN = 'Y'
+		    AND KPC.HRNK_PRDLST_CD='H000000000'
+              AND KPC.PRDLST_CD =   'H010100000'
+              OR KPC.PRDLST_CD =  'H010900000'
+              OR KPC.PRDLST_CD =  'H011000000'
+              OR KPC.PRDLST_CD =  'H011100000'
+              OR KPC.PRDLST_CD =  'H012100000'
+              OR KPC.PRDLST_CD =  'H012200000'
+              OR KPC.PRDLST_CD =  'H012300000'
+              OR KPC.PRDLST_CD =  'H012400000'
+              OR KPC.PRDLST_CD =  'H012500000'
+              OR KPC.PRDLST_CD =  'H012600000'
+              OR KPC.PRDLST_CD =  'H012900000'
+              OR KPC.PRDLST_CD =  'H013000000'
+              OR KPC.PRDLST_CD =  'H013300000'
+              OR KPC.PRDLST_CD =  'H013600000'
+              OR KPC.PRDLST_CD =  'H013700000'
+              OR KPC.PRDLST_CD =  'H013800000'
+              OR KPC.PRDLST_CD =  'H013900000'
+              OR KPC.PRDLST_CD =  'H014000000'
+              OR KPC.PRDLST_CD =  'H020100000'
+              OR KPC.PRDLST_CD =  'H020200000'
+              OR KPC.PRDLST_CD =  'H020300000'
+              OR KPC.PRDLST_CD =  'H020400000'
+              OR KPC.PRDLST_CD =  'H020500000'
+              OR KPC.PRDLST_CD =  'H020600000'
+              OR KPC.PRDLST_CD =  'H020700000'
+              OR KPC.PRDLST_CD =  'H020800000'
+              OR KPC.PRDLST_CD =  'H020900000'
+              OR KPC.PRDLST_CD =  'H021000000'
+              OR KPC.PRDLST_CD =  'H021100000'
+              OR KPC.PRDLST_CD =  'H021200000'
+              OR KPC.PRDLST_CD =  'H021300000'
+              OR KPC.PRDLST_CD =  'H021400000'
+		) PCL
+		LEFT OUTER JOIN COM_CODE_DTL JUM ON JUM.PRE_CODE = 'P05'
+		ORDER BY JUM.DISP_ORDER, JUM.CODE_NAME, PCL.PRDLST_CD
+
+	</select>
+
+	<select id="sa06.jumHotissueCount2" parameterType="egovMap" resultType="egovMap">
+		SELECT * FROM
+		(SELECT KPC.KOR_NM, KPC.PRDLST_CD,
+              COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND </if>
+              SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090'
+              AND ARS.SMP_JDG = 'L11002' THEN ARS.SMP_NO END) AS SMP_JDG,
+             COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND </if>
+             SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090'
+             THEN ARS.SMP_NO END) AS TOTAL_COUNT,
+             ROUND((COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND </if>
+             SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090'
+             AND ARS.SMP_JDG = 'L11002' THEN ARS.SMP_NO END)
+             /  NULLIF(COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND </if>
+             SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090'
+             THEN ARS.SMP_NO END),0)*100),1) AS SMP_JDG_P
+        FROM AR_SMP ARS
+        LEFT JOIN SM_BRAND_MST SBM ON ARS.P_BRAND_MST_CD = SBM.BRAND_MST_CD
+        LEFT JOIN AR_REQ AR ON ARS.REQ_NO = AR.REQ_NO
+        RIGHT JOIN KD_PRDLST_CL KPC ON ARS.PRDLST_CD = KPC.PRDLST_CD
+        WHERE KPC.HRNK_PRDLST_CD='H000000000'
+              AND KPC.PRDLST_CD =   'H010100000'
+              OR KPC.PRDLST_CD =  'H010900000'
+              OR KPC.PRDLST_CD =  'H011000000'
+              OR KPC.PRDLST_CD =  'H011100000'
+              OR KPC.PRDLST_CD =  'H012100000'
+              OR KPC.PRDLST_CD =  'H012200000'
+              OR KPC.PRDLST_CD =  'H012300000'
+              OR KPC.PRDLST_CD =  'H012400000'
+              OR KPC.PRDLST_CD =  'H012500000'
+              OR KPC.PRDLST_CD =  'H012600000'
+              OR KPC.PRDLST_CD =  'H012900000'
+              OR KPC.PRDLST_CD =  'H013000000'
+              OR KPC.PRDLST_CD =  'H013300000'
+              OR KPC.PRDLST_CD =  'H013600000'
+              OR KPC.PRDLST_CD =  'H013700000'
+              OR KPC.PRDLST_CD =  'H013800000'
+              OR KPC.PRDLST_CD =  'H013900000'
+              OR KPC.PRDLST_CD =  'H014000000'
+              OR KPC.PRDLST_CD =  'H020100000'
+              OR KPC.PRDLST_CD =  'H020200000'
+              OR KPC.PRDLST_CD =  'H020300000'
+              OR KPC.PRDLST_CD =  'H020400000'
+              OR KPC.PRDLST_CD =  'H020500000'
+              OR KPC.PRDLST_CD =  'H020600000'
+              OR KPC.PRDLST_CD =  'H020700000'
+              OR KPC.PRDLST_CD =  'H020800000'
+              OR KPC.PRDLST_CD =  'H020900000'
+              OR KPC.PRDLST_CD =  'H021000000'
+              OR KPC.PRDLST_CD =  'H021100000'
+              OR KPC.PRDLST_CD =  'H021200000'
+              OR KPC.PRDLST_CD =  'H021300000'
+              OR KPC.PRDLST_CD =  'H021400000'
+        GROUP BY KPC.KOR_NM, KPC.PRDLST_CD)
+        ORDER BY PRDLST_CD
+	</select>
+
+	<select id="sa06.jumHotissueCount3" parameterType="egovMap" resultType="egovMap">
+		SELECT CCD.CODE_NAME, CCD.DISP_ORDER,
+            COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND ARS.SMP_JDG = 'L11002' THEN ARS.SMP_NO END) AS SMP_JDG,
+            COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            THEN ARS.SMP_NO END) AS TOTAL_COUNT,
+            ROUND((COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND ARS.SMP_JDG = 'L11002' THEN ARS.SMP_NO END)
+            /  NULLIF(COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            THEN ARS.SMP_NO END),0)*100),1) AS SMP_JDG_P
+        FROM AR_SMP ARS
+        LEFT JOIN SM_BRAND_MST SBM ON ARS.P_BRAND_MST_CD = SBM.BRAND_MST_CD
+        RIGHT JOIN COM_CODE_DTL CCD ON SBM.BROFC = CCD.CODE
+        LEFT JOIN AR_REQ AR ON ARS.REQ_NO = AR.REQ_NO
+        LEFT JOIN KD_PRDLST_CL KPC ON ARS.PRDLST_CD = KPC.PRDLST_CD
+        	 AND KPC.HRNK_PRDLST_CD='H000000000'
+        	 AND KPC.PRDLST_CD =   'H010100000'
+             OR KPC.PRDLST_CD =  'H010900000'
+             OR KPC.PRDLST_CD =  'H011000000'
+             OR KPC.PRDLST_CD =  'H011100000'
+             OR KPC.PRDLST_CD =  'H012100000'
+             OR KPC.PRDLST_CD =  'H012200000'
+             OR KPC.PRDLST_CD =  'H012300000'
+             OR KPC.PRDLST_CD =  'H012400000'
+             OR KPC.PRDLST_CD =  'H012500000'
+             OR KPC.PRDLST_CD =  'H012600000'
+             OR KPC.PRDLST_CD =  'H012900000'
+             OR KPC.PRDLST_CD =  'H013000000'
+             OR KPC.PRDLST_CD =  'H013300000'
+             OR KPC.PRDLST_CD =  'H013600000'
+             OR KPC.PRDLST_CD =  'H013700000'
+             OR KPC.PRDLST_CD =  'H013800000'
+             OR KPC.PRDLST_CD =  'H013900000'
+             OR KPC.PRDLST_CD =  'H014000000'
+             OR KPC.PRDLST_CD =  'H020100000'
+             OR KPC.PRDLST_CD =  'H020200000'
+             OR KPC.PRDLST_CD =  'H020300000'
+             OR KPC.PRDLST_CD =  'H020400000'
+             OR KPC.PRDLST_CD =  'H020500000'
+             OR KPC.PRDLST_CD =  'H020600000'
+             OR KPC.PRDLST_CD =  'H020700000'
+             OR KPC.PRDLST_CD =  'H020800000'
+             OR KPC.PRDLST_CD =  'H020900000'
+             OR KPC.PRDLST_CD =  'H021000000'
+             OR KPC.PRDLST_CD =  'H021100000'
+             OR KPC.PRDLST_CD =  'H021200000'
+             OR KPC.PRDLST_CD =  'H021300000'
+             OR KPC.PRDLST_CD =  'H021400000'
+        WHERE CCD.PRE_CODE='P05'
+        GROUP BY CCD.DISP_ORDER, CODE_NAME
+        ORDER BY CCD.DISP_ORDER, CODE_NAME
+
+		<!-- 접수 시 핫이슈 선택한 조건 추가된 쿼리
+			SELECT CCD.CODE_NAME, CCD.DISP_ORDER,
+            COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND ARS.SMP_JDG = 'L11002' AND AR.REQ_SE2 = 'L02006' THEN ARS.SMP_NO END) AS SMP_JDG,
+            COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND AR.REQ_SE2 = 'L02006' THEN ARS.SMP_NO END) AS TOTAL_COUNT,
+            ROUND((COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND ARS.SMP_JDG = 'L11002' AND AR.REQ_SE2 = 'L02006' THEN ARS.SMP_NO END)
+            /  NULLIF(COUNT(CASE WHEN <if test="month != null and month !=''">SUBSTR(AR.REQ_DT,6,2) = #{month} AND</if>
+            SUBSTR(AR.REQ_DT,1,4) = #{year} AND AR.REQ_STATE = 'L09090' AND ARS.PRDLST_CD = KPC.PRDLST_CD
+            AND AR.REQ_SE2 = 'L02006' THEN ARS.SMP_NO END),0)*100),1) AS SMP_JDG_P
+        FROM AR_SMP ARS
+        LEFT JOIN SM_BRAND_MST SBM ON ARS.P_BRAND_MST_CD = SBM.BRAND_MST_CD
+        RIGHT JOIN COM_CODE_DTL CCD ON SBM.BROFC = CCD.CODE
+        LEFT JOIN AR_REQ AR ON ARS.REQ_NO = AR.REQ_NO
+        LEFT JOIN KD_PRDLST_CL KPC ON ARS.PRDLST_CD = KPC.PRDLST_CD
+        	 AND KPC.HRNK_PRDLST_CD='H000000000'
+        	 AND KPC.PRDLST_CD =   'H010100000'
+             OR KPC.PRDLST_CD =  'H010900000'
+             OR KPC.PRDLST_CD =  'H011000000'
+             OR KPC.PRDLST_CD =  'H011100000'
+             OR KPC.PRDLST_CD =  'H012100000'
+             OR KPC.PRDLST_CD =  'H012200000'
+             OR KPC.PRDLST_CD =  'H012300000'
+             OR KPC.PRDLST_CD =  'H012400000'
+             OR KPC.PRDLST_CD =  'H012500000'
+             OR KPC.PRDLST_CD =  'H012600000'
+             OR KPC.PRDLST_CD =  'H012900000'
+             OR KPC.PRDLST_CD =  'H013000000'
+             OR KPC.PRDLST_CD =  'H013300000'
+             OR KPC.PRDLST_CD =  'H013600000'
+             OR KPC.PRDLST_CD =  'H013700000'
+             OR KPC.PRDLST_CD =  'H013800000'
+             OR KPC.PRDLST_CD =  'H013900000'
+             OR KPC.PRDLST_CD =  'H014000000'
+             OR KPC.PRDLST_CD =  'H020100000'
+             OR KPC.PRDLST_CD =  'H020200000'
+             OR KPC.PRDLST_CD =  'H020300000'
+             OR KPC.PRDLST_CD =  'H020400000'
+             OR KPC.PRDLST_CD =  'H020500000'
+             OR KPC.PRDLST_CD =  'H020600000'
+             OR KPC.PRDLST_CD =  'H020700000'
+             OR KPC.PRDLST_CD =  'H020800000'
+             OR KPC.PRDLST_CD =  'H020900000'
+             OR KPC.PRDLST_CD =  'H021000000'
+             OR KPC.PRDLST_CD =  'H021100000'
+             OR KPC.PRDLST_CD =  'H021200000'
+             OR KPC.PRDLST_CD =  'H021300000'
+             OR KPC.PRDLST_CD =  'H021400000'
+        WHERE CCD.PRE_CODE='P05'
+        GROUP BY CCD.DISP_ORDER, CODE_NAME
+        ORDER BY CCD.DISP_ORDER, CODE_NAME -->
+	</select>
+
+</mapper>

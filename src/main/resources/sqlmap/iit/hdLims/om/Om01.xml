@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om01">
+    <select id="selectOm0101MList" parameterType="egovMap" resultType="egovMap">
+        SELECT M.MTLR_CD,
+               M.PRDT_CODE,
+               H.PRDT_NAME,
+               M.MTLR_CL_CD,
+               C.MTLR_CL_NM,
+               M.MTLR_CHRG_ID,
+               V.USER_NM                                               AS MTLR_CHRG_NM,
+               NVL(I.COST, H.PRDT_UNITCOST)                            AS COST,
+               NVL(I.UNIT, H.PRDT_UNITNAME)                            AS UNIT,
+               NVL(I.IN_COUNT, 0)                                      AS IN_COUNT,
+               NVL(I.NOT_IN_COUNT, 0)                                  AS NOT_IN_COUNT,
+               (SELECT FILE_ID FROM OM_MSDS WHERE MTLR_CD = M.MTLR_CD) AS FILEYN,
+               (SELECT DGS_YN FROM OM_MSDS WHERE MTLR_CD = M.MTLR_CD)  AS DGS_YN,
+               M.MNFCT,
+               M.PRPR_STOCK,
+               M.CAPACITY,
+               M.ETC,
+               M.DSTR,
+               H.PRDT_SPEC,
+               M.QTY_PER_UNIT
+        FROM OM_MTLR_MST M
+                 LEFT JOIN (SELECT I.MTLR_CD,
+                                   MAX(R.UNIT)                        AS UNIT,
+                                   MAX(R.COST)                        AS COST,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NOT NULL
+                                                 THEN MTLRSEQ_CD END) AS IN_COUNT,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NULL
+                                                 THEN MTLRSEQ_CD END) AS NOT_IN_COUNT,
+                                   COUNT(I.MTLRSEQ_CD)                AS TOTAL_IN_YEAR
+                            FROM OM_MTLR_IVTR I
+                                     LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+                                AND R.ORDR_IDX = I.ORDR_IDX
+                                AND R.MTLR_CD = I.MTLR_CD
+                            GROUP BY I.MTLR_CD) I ON I.MTLR_CD = M.MTLR_CD
+                 LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+                 LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+                 LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.MTLR_CHRG_ID
+                 LEFT JOIN OM_MSDS O ON O.MTLR_CD = M.MTLR_CD
+        WHERE M.USE_YN = 'Y'
+        <if test="mtlrClCd != null and mtlrClCd != ''">
+            AND C.MTLR_CL_CD = #{mtlrClCd}
+        </if>
+        <if test="prdtName != null and prdtName != ''">
+            AND upper(H.PRDT_NAME) LIKE upper('%'||#{prdtName}||'%')
+        </if>
+        <if test="mtlrChrgNm != null and mtlrChrgNm != ''">
+            AND V.USER_NM LIKE '%'||#{mtlrChrgNm}||'%'
+        </if>
+        <if test="dgsYn != null and dgsYn != '' ">
+            <if test="dgsYn == 'Y'.toString() ">
+                AND O.DGS_YN = 'Y'
+            </if>
+            <if test="dgsYn == 'N'.toString() ">
+                AND O.DGS_YN = 'N'
+            </if>
+            <if test="dgsYn == 'A'.toString() ">
+                AND 1=1
+            </if>
+        </if>
+        ORDER BY I.IN_COUNT,
+                 I.NOT_IN_COUNT
+    </select>
+
+    <select id="selectOm0102DList" parameterType="egovMap" resultType="egovMap">
+        SELECT I.MTLRSEQ_CD,
+               I.ORDR_IDX,
+               I.ORDR_NO,
+               I.MTLR_CD,
+               I.IVTR_DIO,
+               I.IN_USER_ID,
+               V.USER_NM                                                      AS IN_USER_NM,
+               I.IN_DT,
+               I.OUT_USER_ID,
+               V2.USER_NM                                                     AS OUT_USER_NM,
+               I.OUT_DT,
+               I.SHLIFE_DT,
+               I.ETC,
+               R.UNIT,
+               I.CONTENT,
+               I.DSPS_DT,
+               (OO.ORDR_YR || '년 ' || OO.ORDR_MT || '월 ' || R.ORDR_NO || '차') AS TITLE
+        FROM OM_MTLR_IVTR I
+                 LEFT JOIN SM_USER_VIEW V ON V.USER_ID = I.IN_USER_ID
+                 LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = I.OUT_USER_ID
+                 INNER JOIN OM_MTLR_MST M ON M.MTLR_CD = I.MTLR_CD
+                 INNER JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+            AND R.ORDR_IDX = I.ORDR_IDX
+            AND R.MTLR_CD = I.MTLR_CD
+            AND R.STATE = 'L33002'
+                 INNER JOIN OM_ORDR_INFO OOI ON OOI.ORDR_NO = R.ORDR_NO
+            AND OOI.STATE = 'L35003'
+            AND OOI.ORDR_IDX = R.ORDR_IDX
+                 LEFT OUTER JOIN OM_ORDR OO ON OO.ORDR_IDX = OOI.ORDR_IDX
+        WHERE I.MTLR_CD = #{mtlrCd}
+        ORDER BY I.MTLRSEQ_CD DESC NULLS LAST,
+                 TITLE DESC NULLS LAST,
+                 I.IN_DT DESC NULLS LAST,
+                 I.OUT_DT DESC NULLS LAST
+    </select>
+
+    <select id="selectOm0101D" parameterType="egovMap" resultType="egovMap">
+        SELECT MTLR_CD
+             , CAS_NO
+             , FILE_ID
+             , DGS_YN
+             , PRHB_YN
+             , PERM_YN
+             , RSTR_YN
+             , TOX_YN
+             , ACD_YN
+        FROM OM_MSDS
+        WHERE MTLR_CD = #{mtlrCd}
+    </select>
+
+    <insert id="insertOm0101D" parameterType="egovMap">
+        INSERT INTO OM_MSDS ( MTLR_CD
+                            , CAS_NO
+                            , FILE_ID
+                            , DGS_YN
+                            , PRHB_YN
+                            , PERM_YN
+                            , RSTR_YN
+                            , TOX_YN
+                            , ACD_YN)
+        VALUES ( #{hMtlrCd}
+               , #{casNo}
+               , #{fileId}
+               , #{dgsYn}
+               , #{prhbYn}
+               , #{permYn}
+               , #{rstrYn}
+               , #{toxYn}
+               , #{acdYn})
+    </insert>
+
+    <update id="updateOm0101D" parameterType="egovMap">
+        UPDATE OM_MSDS
+        SET CAS_NO  = #{casNo}
+          , FILE_ID = #{fileId}
+          , DGS_YN  = #{dgsYn}
+          , PRHB_YN = #{prhbYn}
+          , PERM_YN = #{permYn}
+          , RSTR_YN = #{rstrYn}
+          , TOX_YN  = #{toxYn}
+          , ACD_YN  = #{acdYn}
+        WHERE MTLR_CD = #{mtlrCd}
+    </update>
+
+    <update id="updateOm0102Dlst" parameterType="egovMap">
+        <foreach collection="saveMtlrIvtr" item="item" open="BEGIN" close=";END;" separator=";">
+        UPDATE OM_MTLR_IVTR
+        SET OUT_USER_ID = #{userId},
+            OUT_DT      = #{item.outDt},
+            SHLIFE_DT   = #{item.shlifeDt},
+            ETC         = #{item.etc},
+            CONTENT     = #{item.content},
+            DSPS_DT     = #{item.dspsDt}
+        WHERE MTLRSEQ_CD = #{item.mtlrseqCd}
+        </foreach>
+    </update>
+
+    <update id="updateOm0102Dlst_2" parameterType="egovMap">
+        UPDATE OM_MTLR_IVTR
+        SET CONTENT = #{content}
+        WHERE MTLR_CD = #{mtlrCd}
+    </update>
+</mapper>

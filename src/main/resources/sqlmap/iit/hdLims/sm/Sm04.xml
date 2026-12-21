@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm04">	
+	<!--그룹코드 조회 -->
+	<select id="sm04.selectComCode" parameterType="egovMap" resultType="egovMap">
+       SELECT 
+       		CODE_NAME
+       		, USE_FLAG AS USE_AT
+       		, CODE
+       		, CODE AS ID
+       FROM COM_CODE
+       WHERE 1=1
+        <if test="codeName != null and codeName != '' ">
+		    	AND CODE_NAME LIKE '%'||#{codeName}||'%'
+		</if>
+		<if test="useAt != null and useAt != '' ">
+		    	AND USE_FLAG = #{useAt}
+		</if>
+	</select>
+	
+	<!--상세코드 조회 -->
+	<select id="sm04.selectComCodeDtl" parameterType="egovMap" resultType="egovMap">
+       SELECT 
+       		CODE_NAME
+       		, USE_FLAG AS USE_AT
+       		, PRE_CODE 
+       		, CODE
+       		, COM_DESC
+       		, EX_CODE1
+       		, EX_CODE2
+       		, DISP_ORDER
+       FROM COM_CODE_DTL
+       WHERE PRE_CODE = #{code}  
+	</select>
+	
+	<!-- 그룹코드 저장 -->
+	<insert id="sm04.insertComCode" parameterType="egovMap">
+		<foreach collection="addList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO COM_CODE (
+				CODE
+				, CODE_NAME
+				, USE_FLAG
+				, DISP_ORDER
+			)VALUES(	
+				#{item.code}
+				, #{item.codeName}
+				, #{item.useAt}
+				, (SELECT NVL(MAX(DISP_ORDER), 0)+(${index}+1) FROM COM_CODE)			
+			)		
+		</foreach>
+	</insert>
+	
+	<!-- 그룹코드 수정 -->
+	<update id="sm04.updateComCode" parameterType="egovMap">		
+		<foreach collection="editList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE COM_CODE
+			<set>
+				 CODE = #{item.code}
+				 , CODE_NAME = #{item.codeName}
+				 , USE_FLAG = #{item.useAt}
+				 , DISP_ORDER = #{item.dispOrder}				
+			</set>
+			<where>
+				CODE = #{item.code}
+			</where>			
+		</foreach>		
+	</update>
+	
+		<!-- 상세코드 저장 -->
+	<insert id="sm04.insertComCodeDtl" parameterType="egovMap">
+		<foreach collection="addList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO COM_CODE_DTL (
+				PRE_CODE
+				, CODE
+				, CODE_NAME
+				, USE_FLAG
+				, COM_DESC
+				, EX_CODE1
+				, EX_CODE2
+				, DISP_ORDER
+			)VALUES(	
+				#{item.preCode}
+				, #{item.code}
+				, #{item.codeName}
+				, #{item.useAt}
+				, #{item.comDesc}
+				, #{item.exCode1}
+				, #{item.exCode2}
+				, #{item.dispOrder}							
+			)		
+		</foreach>
+	</insert>
+	
+	<!-- 상세코드 수정 -->
+	<update id="sm04.updateComCodeDtl" parameterType="egovMap">		
+		<foreach collection="editList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE COM_CODE_DTL
+			<set>
+				 PRE_CODE = #{item.preCode}
+				, CODE = #{item.code}
+				, CODE_NAME = #{item.codeName}
+				, USE_FLAG = #{item.useAt}
+				, COM_DESC = #{item.comDesc} 
+				, EX_CODE1 = #{item.exCode1}
+				, EX_CODE2 = #{item.exCode2}
+				, DISP_ORDER = #{item.dispOrder}					
+			</set>
+			<where>
+				PRE_CODE = #{item.preCode} AND CODE = #{item.code} 
+			</where>			
+		</foreach>		
+	</update>
+</mapper>

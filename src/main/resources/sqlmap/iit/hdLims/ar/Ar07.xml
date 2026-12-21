@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar07">
+
+	<!--팝업 업체 조회 -->
+	<select id="ar07.selectEntpPop" parameterType="egovMap" resultType="egovMap">
+		 <choose>
+        	<when test="selected == 'ENTP0'">
+        SELECT
+        	'ENTP1' AS ENTP
+        	, ENTP_IDX
+        	, ENTP_NM
+        	, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_REG_NO
+			, USE_YN
+			, ENTP_FAX
+        FROM
+        	CM_ENTP_INFO
+	       	 <if test="entpNm != null and entpNm != '' ">
+			 	 WHERE ENTP_NM Like '%'||#{entpNm}||'%'
+			 </if>
+    	UNION ALL
+    	SELECT
+    		'ENTP2' AS ENTP
+    		, TO_NUMBER(BIZPLC_CD) AS ENTP_IDX
+    		, BIZPLC_NM AS ENTP_NM
+    		, '' AS ENTP_CHRG_TEL
+    		, '' AS ENTP_CHRG
+    		, ROAD_NM_DETL_ADDR1 AS ENTP_ADDR
+    		,'' AS ENTP_CEO
+    		, CALLP_TEL1 || '-' || CALLP_TEL2 || '-' || CALLP_TEL3 AS ENTP_TEL
+    		, '' AS ENTP_REG_NO
+    		, USE_YN
+    		, CALLP_FAX_TEL1 || '-' || CALLP_FAX_TEL2  || '-' || CALLP_FAX_TEL3 AS ENTP_FAX
+    	FROM
+    		TB_SYMDM110M WHERE USE_YN = 'Y'
+    		 <if test="entpNm != null and entpNm != '' ">
+			 	 AND BIZPLC_NM Like '%'||#{entpNm}||'%'
+			 </if>
+		UNION ALL
+		SELECT
+			'ENTP3' AS ENTP
+			, TO_NUMBER(SUPPL_CD) AS ENTP_IDX
+			, SUPPL_SANGHO_NM AS ENTP_NM
+			, '' AS ENTP_CHRG
+			, '' AS ENTP_CHRG_TEL
+			, ACTUAL_ADDR1 || ACTUAL_ADDR2 AS ENTP_ADDR
+			, CEO_NM AS ENTP_CEO
+			, SUPPL_TEL1 ||'-'|| SUPPL_TEL2 ||'-'|| SUPPL_TEL3 ||'-'|| SUPPL_TEL4 AS ENTP_TEL
+			, SUPPL_FAX_TEL1 ||'-'|| SUPPL_FAX_TEL2 ||'-'|| SUPPL_FAX_TEL3 AS ENTP_FAX
+			, '' AS ENTP_REG_NO
+			, USE_YN
+		FROM
+			TB_SYMDM141M WHERE USE_YN = 'Y'
+			 <if test="entpNm != null and entpNm != '' ">
+			 	 AND SUPPL_SANGHO_NM Like '%'||#{entpNm}||'%'
+			 </if>
+			</when>
+		<when test="selected == 'ENTP1'">
+		SELECT
+        	'ENTP1' AS ENTP
+        	, ENTP_IDX
+        	, ENTP_NM
+        	, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_REG_NO
+			, USE_YN
+			, ENTP_FAX
+        FROM
+        	CM_ENTP_INFO
+	       	 <if test="entpNm != null and entpNm != '' ">
+			 	 WHERE ENTP_NM Like '%'||#{entpNm}||'%'
+			 </if>
+		 </when>
+		 <when test="selected == 'ENTP2'">
+		 SELECT
+    		'ENTP2' AS ENTP
+    		, TO_NUMBER(BIZPLC_CD) AS ENTP_IDX
+    		, BIZPLC_NM AS ENTP_NM
+    		, '' AS ENTP_CHRG_TEL
+    		, '' AS ENTP_CHRG
+    		, ROAD_NM_DETL_ADDR1 AS ENTP_ADDR
+    		,'' AS ENTP_CEO
+    		, CALLP_TEL1 || '-' || CALLP_TEL2 || '-' || CALLP_TEL3 AS ENTP_TEL
+    		, '' AS ENTP_REG_NO
+    		, USE_YN
+    		, CALLP_FAX_TEL1 || '-' || CALLP_FAX_TEL2  || '-' || CALLP_FAX_TEL3 AS ENTP_FAX
+    	FROM
+    		TB_SYMDM110M WHERE USE_YN = 'Y'
+    		 <if test="entpNm != null and entpNm != '' ">
+			 	 AND BIZPLC_NM Like '%'||#{entpNm}||'%'
+			 </if>
+		 </when>
+		 <when test="selected == 'ENTP3'">
+		 SELECT
+			'ENTP3' AS ENTP
+			, TO_NUMBER(SUPPL_CD) AS ENTP_IDX
+			, SUPPL_SANGHO_NM AS ENTP_NM
+			, '' AS ENTP_CHRG
+			, '' AS ENTP_CHRG_TEL
+			, ACTUAL_ADDR1 || ACTUAL_ADDR2 AS ENTP_ADDR
+			, CEO_NM AS ENTP_CEO
+			, SUPPL_TEL1 ||'-'|| SUPPL_TEL2 ||'-'|| SUPPL_TEL3 ||'-'|| SUPPL_TEL4 AS ENTP_TEL
+			, SUPPL_FAX_TEL1 ||'-'|| SUPPL_FAX_TEL2 ||'-'|| SUPPL_FAX_TEL3 AS ENTP_FAX
+			, '' AS ENTP_REG_NO
+			, USE_YN
+		FROM
+			TB_SYMDM141M WHERE USE_YN = 'Y'
+			 <if test="entpNm != null and entpNm != '' ">
+			 	 AND SUPPL_SANGHO_NM Like '%'||#{entpNm}||'%'
+			 </if>
+		 </when>
+		</choose>
+	</select>
+	<!-- 견적정보 저장 -->
+	<insert id="ar07.estSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="estIdx" order="BEFORE">
+			(SELECT NVL(MAX(EST_IDX),0)+1 FROM AR_EST)
+		</selectKey>
+		MERGE INTO AR_EST
+		USING DUAL
+			ON(EST_IDX = NVL(#{estIdx},''))
+		WHEN NOT MATCHED THEN
+		INSERT
+		(
+			EST_IDX
+			, EST_NM
+			, EST_DT
+			, EST_CHRG_NM
+			, ETC
+			, ENTP_NM
+			, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_FAX
+			, ENTP_REG_NO
+			, CHNG_ID
+			, CHNG_DATE
+			, DEL_YN
+			, EST_SUM
+		)VALUES (
+			  #{estIdx}
+			, #{estNm}
+			, #{estDt}
+			, #{estChrgNm}
+			, #{etc}
+			, #{entpNm}
+			, #{entpChrgTel}
+			, #{entpChrg}
+			, #{entpAddr}
+			, #{entpCeo}
+			, #{entpTel}
+			, #{entpFax}
+			, #{entpRegNo}
+			, #{userId}
+			, SYSDATE
+			, 'N'
+			, (#{totalItem} + #{totalFee})
+		)
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	 EST_NM = #{estNm}
+			, EST_DT = #{estDt}
+			, EST_CHRG_NM = #{estChrgNm}
+			, ETC = #{etc}
+			, ENTP_NM = #{entpNm}
+			, ENTP_CHRG_TEL = #{entpChrgTel}
+			, ENTP_CHRG = #{entpChrg}
+			, ENTP_ADDR = #{entpAddr}
+			, ENTP_CEO = #{entpCeo}
+			, ENTP_TEL = #{entpTel}
+			, ENTP_FAX = #{entpFax}
+			, ENTP_REG_NO = #{entpRegNo}
+			, CHNG_ID = #{userId}
+			, CHNG_DATE	 = SYSDATE
+		WHERE EST_IDX = #{estIdx}
+	</insert>
+
+	<!--견적정보 수정 -->
+	<update id="ar07.estModify" parameterType="egovMap">
+		 UPDATE AR_EST SET
+		 	 EST_NM = #{estNm}
+			, EST_DT = #{estDt}
+			, EST_CHRG_NM = #{estChrgNm}
+			, ETC = #{etc}
+			, ENTP_NM = #{entpNm}
+			, ENTP_CHRG_TEL = #{entpChrgTel}
+			, ENTP_CHRG = #{entpChrg}
+			, ENTP_ADDR = #{entpAddr}
+			, ENTP_CEO = #{entpCeo}
+			, ENTP_TEL = #{entpTel}
+			, ENTP_FAX = #{entpFax}
+			, ENTP_REG_NO = #{entpRegNo}
+			, CHNG_ID = #{userId}
+			, CHNG_DATE	 = SYSDATE
+			, EST_SUM = (#{totalItem} + #{totalFee})
+		WHERE EST_IDX = #{estIdx}
+	</update>
+
+
+	<!-- 견적항목 목록 저장 -->
+	<insert id="ar07.estItemSave" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO AR_EST_ITEM (
+				EST_IDX
+				, EST_ITEM_SEQ
+				, TESTITM_CD
+				, EST_ITEM_QTY
+				, EST_ITEM_COST
+				, EST_ITEM_ETC
+			)VALUES(
+				#{estIdx}
+				, (SELECT NVL(MAX(EST_ITEM_SEQ), 0)+(${index}+1) FROM AR_EST_ITEM WHERE EST_IDX = #{estIdx})
+				, #{item.repsItmCd}
+				, #{item.estItemQty}
+				, #{item.estItemCost}
+				, #{item.estItemEtc}
+			)
+		</foreach>
+	</insert>
+
+	<!-- 항목 수수료 목록 저장 -->
+	<insert id="ar07.estFeeSave" parameterType="egovMap">
+		<foreach collection="addGridData03" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO AR_EST_FEE (
+				EST_IDX
+				, EST_FEE_SEQ
+				, EST_FEE_COST
+				, EST_FEE_ETC
+				, EST_FEE_SE
+			)VALUES(
+				#{estIdx}
+				, (SELECT NVL(MAX(EST_FEE_SEQ), 0)+(${index}+1) FROM AR_EST_FEE WHERE EST_IDX = #{estIdx})
+				, #{item.estFeeCost}
+				, #{item.estFeeEtc}
+				, #{item.estFeeSe}
+			)
+		</foreach>
+	</insert>
+
+
+	<!-- 견적항목목록 수정 -->
+	<delete id="ar07.delGridData" parameterType="egovMap">
+		DELETE AR_EST_ITEM
+		WHERE EST_IDX = #{estIdx} AND EST_ITEM_SEQ IN (
+       	<foreach collection="delGridData" item="item" separator=",">
+        	#{item.estItemSeq}
+        </foreach>
+		)
+	</delete>
+	<insert id="ar07.addGridData" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO AR_EST_ITEM (
+				EST_IDX
+				, EST_ITEM_SEQ
+				, TESTITM_CD
+				, EST_ITEM_QTY
+				, EST_ITEM_COST
+				, EST_ITEM_ETC
+			)VALUES(
+				#{estIdx}
+				, (SELECT NVL(MAX(EST_ITEM_SEQ), 0)+(${index}+1) FROM AR_EST_ITEM)
+				, #{item.repsItmCd}
+				, #{item.estItemQty}
+				, #{item.estItemCost}
+				, #{item.estItemEtc}
+			)
+		</foreach>
+	</insert>
+	<update id="ar07.updateGridData" parameterType="egovMap">
+
+		<foreach collection="updateGridData" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE AR_EST_ITEM
+			<set>
+				 TESTITM_CD = #{item.repsItmCd}
+				, EST_ITEM_QTY = #{item.estItemQty}
+				, EST_ITEM_COST = #{item.estItemCost}
+				, EST_ITEM_ETC = #{item.estItemEtc}
+			</set>
+			<where>
+				EST_IDX = #{estIdx} AND EST_ITEM_SEQ = #{item.estItemSeq}
+			</where>
+		</foreach>
+
+	</update>
+
+
+	<!-- 견적항목수수료목록 수정 -->
+	<delete id="ar07.delGridData03" parameterType="egovMap">
+		DELETE AR_EST_FEE
+		WHERE EST_IDX = #{estIdx} AND EST_FEE_SEQ IN (
+       	<foreach collection="delGridData03" item="item" separator=",">
+        	#{item.estFeeSeq}
+        </foreach>
+		)
+	</delete>
+	<insert id="ar07.addGridData03" parameterType="egovMap">
+		<foreach collection="addGridData03" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO AR_EST_FEE (
+				EST_IDX
+				, EST_FEE_SEQ
+				, EST_FEE_COST
+				, EST_FEE_ETC
+				, EST_FEE_SE
+			)VALUES(
+				#{estIdx}
+				, (SELECT NVL(MAX(EST_FEE_SEQ), 0)+(${index}+1) FROM AR_EST_FEE)
+				, #{item.estFeeCost}
+				, #{item.estFeeEtc}
+				, #{item.estFeeSe}
+			)
+		</foreach>
+	</insert>
+	<update id="ar07.updateGridData03" parameterType="egovMap">
+
+		<foreach collection="updateGridData03" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE AR_EST_FEE
+			<set>
+				 EST_FEE_COST = #{item.estFeeCost}
+				, EST_FEE_ETC = #{item.estFeeEtc}
+			</set>
+			<where>
+				EST_IDX = #{estIdx} AND EST_FEE_SEQ = #{item.estFeeSeq}
+			</where>
+		</foreach>
+
+	</update>
+
+
+	<!--견적목록 조회 -->
+	<select id="ar07.estSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			EST_IDX
+			, EST_NM
+			, EST_DT
+			, EST_CHRG_NM
+			, ETC
+			, ENTP_NM
+			, ENTP_CHRG_TEL
+			, ENTP_CHRG
+			, ENTP_ADDR
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_FAX
+			, ENTP_REG_NO
+			, EST_SUM
+		FROM
+			AR_EST
+		WHERE
+			DEL_YN = 'N'
+			AND (TO_CHAR(CHNG_DATE, 'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2})
+		<if test="entpNm != null and entpNm != '' ">
+		    AND ENTP_NM Like '%'||#{entpNm}||'%'
+		</if>
+		<if test="estNm != null and estNm != '' ">
+		    AND EST_NM Like '%'||#{estNm}||'%'
+		</if>
+		ORDER BY EST_IDX DESC
+	</select>
+
+	<!--견적항목목록 조회 -->
+	<select id="ar07.selectestItem" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			AR.EST_IDX
+			, AR.EST_ITEM_SEQ
+			, AR.TESTITM_CD AS REPS_ITM_CD
+			, AR.EST_ITEM_QTY
+			, AR.EST_ITEM_COST
+			, AR.EST_ITEM_ETC
+			, KA.TESTITM_NM AS REPS_ITM_NM
+			, (AR.EST_ITEM_QTY * AR.EST_ITEM_COST) AS EST_SUM
+         FROM AR_EST_ITEM AR
+         JOIN KA_ANALYSIS KA ON AR.TESTITM_CD = KA.TESTITM_CD
+
+         WHERE AR.EST_IDX = #{estIdx}
+         ORDER BY AR.EST_ITEM_SEQ
+	</select>
+
+	<!--항목수수료 조회 -->
+	<select id="ar07.selectestFee" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			EST_IDX
+			, EST_FEE_SEQ
+			, EST_FEE_SE
+			, EST_FEE_COST
+			, EST_FEE_ETC
+		FROM AR_EST_FEE
+         WHERE EST_IDX = #{estIdx}
+         ORDER BY EST_FEE_SEQ
+	</select>
+
+	<!--의뢰정보 삭제 -->
+	<update id="ar07.arEstDelete" parameterType="egovMap">
+		 UPDATE AR_EST SET DEL_YN = 'Y'
+	   	 WHERE EST_IDX = #{estIdx}
+	</update>
+</mapper>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar03">
+
+	<!-- 실험배정 진행상태 수정 -->
+	<update id="ar03.updateLabState" parameterType="egovMap">
+		UPDATE AR_REQ_LAB A
+		   SET  A.LAB_STATE    	 = #{labState}
+		   	  <if test="labState == 'L10002'.toString() "> <!-- 기술책임자 확인 -->
+		      , A.SKIL_CNFM_DATE = SYSDATE
+		      , A.SUBST_ID       = CASE WHEN A.SKIL_ID = #{chngId} THEN ''
+		                           ELSE #{chngId}
+		                           END
+		      </if>
+		      <if test="labState == 'L10001'.toString() "> <!-- 반려 -->
+		      , A.SKIL_CNFM_DATE = NULL
+		      , A.SUBST_ID       = NULL
+		      , A.EXMNT_DATE     = NULL
+		      , A.SKIL_ID 		 = NULL
+		      </if>
+		 WHERE REQ_NO  = #{reqNo}
+		 <if test="labState == 'L10002'.toString() ">
+		   AND SKIL_ID = #{skilId}
+		 </if>
+	</update>
+
+	<!-- 항목승인요청시 검토요청일시 수정 -->
+	<update id="ar03.updateLabExmntDate" parameterType="egovMap">
+		UPDATE AR_REQ_LAB A
+		   SET A.EXMNT_DATE     = SYSDATE
+		 WHERE REQ_NO  = #{reqNo}
+	</update>
+
+	<!-- 항목승인요청시 검토요청일시 수정 -->
+	<update id="ar03.saveReqLabSkilDel" parameterType="egovMap">
+		UPDATE AR_REQ_LAB A
+		SET A.EXMNT_DATE     = NULL ,
+		SKIL_ID = NULL
+		WHERE REQ_NO  = #{reqNo}
+		AND SKIL_ID = 	#{skilId}
+	</update>
+
+	<!-- 기술책임자 확인 진행상황 -->
+	<select id="ar03.selectLastSkilState" parameterType="egovMap" resultType="String">
+		SELECT MIN(LAB_STATE) AS LAB_STATE
+          FROM AR_REQ_LAB
+         WHERE REQ_NO = #{reqNo}
+	</select>
+
+</mapper>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dc03">
+	<update id="dc0301Mcnfm" parameterType="egovMap">
+		UPDATE DC_JUDGE SET
+		  STATE = 'L33002'
+		, SUBST_ID = #{substId}
+		, SKIL_CNFM_DATE = SYSDATE
+		WHERE JUDGE_IDX = #{judgeIdx}
+	</update>
+</mapper>

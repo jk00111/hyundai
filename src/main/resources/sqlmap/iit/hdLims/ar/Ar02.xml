@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar02">
+
+	<select id="saveReqAssignCheck" resultType="int" parameterType="String">
+		SELECT COUNT(*) FROM AR_ITM WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 시헝항목 중복체크 -->
+	<select id="ar02.selectListUniqueItm" parameterType="egovMap" resultType="egovMap">
+		SELECT '시료명 :'||MAX(SMP_NM)||', 항목명 : '||MAX(NVL(ITM_NM, REPS_ITM_NM))||' '||COUNT(1)||'개' AS message
+		  FROM AR_SMP A
+		  LEFT OUTER JOIN AR_ITM B
+		    ON A.REQ_NO = B.REQ_NO
+		   AND A.SMP_NO = B.SMP_NO
+		 WHERE A.REQ_NO = #{reqNo}
+		 GROUP BY A.REQ_NO, A.SMP_NO, B.ITM_CD
+		 HAVING COUNT(1) > 1
+	</select>
+
+	<!-- 실험배정 의뢰 정보 저장 -->
+	<update id="ar02.updateReqAssign" parameterType="egovMap">
+		UPDATE AR_REQ
+		   SET  FILE_ID    = #{fileId}
+		      , SPCL_CMT   = #{spclCmt}
+		      , CHNG_ID    = #{chngId}
+		      , CHNG_DATE  = SYSDATE
+		 WHERE REQ_NO = #{reqNo}
+	</update>
+
+	<!-- 실험배정 의뢰 시험항목 결과입력자 저장 -->
+	<update id="ar02.updateReqItmAllRstId" parameterType="egovMap">
+		UPDATE AR_ITM
+		   SET  RST_ID   = NVL(RST_ID, #{chngId}),  <!-- 2017-01-25 TEST중..... -->
+		       CHNG_ID   = #{chngId}
+		      , CHNG_DATE = SYSDATE
+		 WHERE REQ_NO = #{reqNo}
+		   AND LAB_CD = #{rceptDeptCd}
+	</update>
+
+	<!-- 실험배정 기술책임자 저장 -->
+	<update id="ar02.updateReqSkilId" parameterType="egovMap">
+		UPDATE AR_REQ_LAB
+		   SET SKIL_ID   = #{skilId}
+		 WHERE REQ_NO = #{reqNo}
+		   AND LAB_CD = #{rceptDeptCd}
+	</update>
+
+	<!-- 실험배정 접수취소(시험항목 부서초기화) -->
+	<update id="ar02.resetItmLabDept" parameterType="egovMap">
+		UPDATE AR_ITM
+		   SET  LAB_CD    = NULL
+		      , CHNG_ID   = #{chngId}
+		      , CHNG_DATE = SYSDATE
+		 WHERE REQ_NO = #{reqNo}
+	</update>
+
+</mapper>

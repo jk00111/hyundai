@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm13">
+
+
+
+	<!-- 의뢰 -->
+	<select id="sm13.selectArReq" parameterType="egovMap" resultType="egovMap">
+		SELECT REQ_NO,
+		       REQ_TITLE,
+		       REQ_USER_ID,
+		       ' '||(
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID
+		       ) AS REQ_USER_NM,
+		       REF_USER1_ID,
+		       ' '||(
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REF_USER1_ID
+		       ) AS REF_USER1_NM,
+		       REF_USER2_ID,
+		       ' '||(
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REF_USER2_ID
+		       ) AS REF_USER2_NM,
+		       SPCL_CMT,
+		       REQ_DEPT_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+		       ) AS REQ_DEPT_NM,
+		       REQ_DT,
+		       REF_DEPT1_CD,
+		       REF_DEPT2_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REF_DEPT1_CD
+		       ) AS REF_DEPT1_NM,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REF_DEPT2_CD
+		       ) AS REF_DEPT2_NM,
+		       ENTP_NM,
+		       ENTP_CHRG,
+		       ENTP_CHRG_TEL,
+		       ENTP_ADDR,
+		       ENTP_CEO,
+		       ENTP_TEL,
+		       ENTP_FAX,
+		       ENTP_REG_NO,
+		       REQ_OBJ_SE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L04'
+		           AND X3.CODE = REQ_OBJ_SE
+		       ) AS REQ_OBJ_SE_NM,
+		       SAMPLE_INFO_SE,
+		       REQ_SE1,
+		       REQ_SE2,
+		       REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01'
+		           AND X3.CODE = A.REQ_SE1
+		       ) AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02'
+		           AND X3.CODE = A.REQ_SE2
+		       ) AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03'
+		           AND X3.CODE = A.REQ_SE3
+		       ) AS REQ_SE3_NM,
+		       COMPLAIN_IDX,
+		       (SELECT X2.DEPTNAME
+        		  FROM CP_COMPLAIN X3, DRMONE_DEPT X2
+         		 WHERE X3.COMPLAIN_IDX = A.COMPLAIN_IDX AND X2.DEPTCODE = X3.REQ_DEPT_CD)
+         		||','||
+       		   (SELECT PRDLST_NM
+          		  FROM CP_COMPLAIN X3
+         		 WHERE X3.COMPLAIN_IDX = A.COMPLAIN_IDX)
+         		||','||
+       		   (SELECT X4.BRAND_NM
+          		  FROM CP_COMPLAIN X3, SM_BRAND_MST X2, SM_BRAND_INFO X4
+         		 WHERE X3.COMPLAIN_IDX = A.COMPLAIN_IDX AND X2.BRAND_MST_CD = X3.BRAND_MST_CD AND X2.BRAND_CD = X4.BRAND_CD
+         	   ) AS COMPLAIN_NM,
+		       TKAWY_IDX,
+		       (SELECT X3.TKAWY_OBJ
+          		  FROM IO_TKAWY X3
+         		 WHERE X3.TKAWY_IDX = A.TKAWY_IDX )
+         		||','||
+       		   (SELECT X2.CODE_NAME
+          		  FROM IO_TKAWY X3, COM_CODE_DTL X2
+         		 WHERE X3.TKAWY_IDX = A.TKAWY_IDX AND X2.CODE = X3.TKAWY_INSTT AND X2.PRE_CODE = 'P08' )
+         		||','||
+        	   (SELECT X3.TKAWY_NM
+          		  FROM IO_TKAWY X3
+         		 WHERE X3.TKAWY_IDX = A.TKAWY_IDX
+         		) AS TKAWY_NM,
+		       RE_REQ_IDX,
+		       (SELECT REQ_TITLE
+		         FROM AR_REQ X6
+		        WHERE X6.REQ_NO = A.RE_REQ_IDX
+		       ) AS RE_REQ_NM,
+		       REPORT_SE,
+		        (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L06'
+		           AND X3.CODE = REPORT_SE
+		       ) AS REPORT_SE_NM,
+		       TPRT,
+		       TRSPT_STATE,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L07'
+		           AND X3.CODE = TRSPT_STATE
+		       ) TRSPT_STATE_NM,
+		       SAMPLE_ARIV_DT,
+		       DEADLINE_DT,
+		       REQ_FEE,
+		       REQ_FEE_SE,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L08'
+		           AND X3.CODE = REQ_FEE_SE
+		       ) REQ_FEE_SE_NM ,
+		       FILE_ID,
+		       REQ_STATE,
+		       RCEPT_DATE,
+		       RCEPT_USER_ID,
+		       (SELECT USER_NM FROM SM_USER_VIEW WHERE USER_ID = RCEPT_USER_ID) AS RCEPT_USER_NM,
+		       BROFC_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X5
+		         WHERE X5.USER_ID = BROFC_ID
+		       ) BROFC_NM,
+		       APPR_ID,
+		       REQ_JDG,
+		       QULT_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X5
+		         WHERE X5.USER_ID = QULT_ID
+		       ) QULT_NM ,
+		       QULT_DT,
+		       REQ_REAS,
+		       CHNG_ID,
+		       CHNG_DATE,
+		       REQ_VRTL_YN,
+		       <if test="rsfcSe == '010100'.toString()">
+		       (
+		        SELECT SKIL_ID
+		          FROM AR_REQ_LAB X4
+		         WHERE A.REQ_NO  = X4.REQ_NO
+		           AND X4.LAB_CD = #{labDeptCd}
+		       ) AS SKIL_ID
+		       </if>
+		       REQ_FEE_PAY,
+		       REQ_BROFC,
+		       ENVRNT,
+		       (SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P05' AND CODE = A.REQ_BROFC) AS REQ_BROFC_NM,
+		       SMP_DSUS_SE
+		  FROM AR_REQ A
+		 WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 의뢰 -->
+	<select id="sm13.selectListArReq" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID
+		       ) AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       A.REF_USER2_ID,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+		       ) AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       B.CODE_NAME AS REQ_OBJ_SE_NM ,
+		       A.SAMPLE_INFO_SE,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01'
+		           AND X3.CODE = A.REQ_SE1
+		       ) AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02'
+		           AND X3.CODE = A.REQ_SE2
+		       ) AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03'
+		           AND X3.CODE = A.REQ_SE3
+		       ) AS REQ_SE3_NM,
+		       A.COMPLAIN_IDX,
+		       A.TKAWY_IDX,
+		       A.RE_REQ_IDX,
+		       A.REPORT_SE,
+		       A.TPRT,
+		       A.TRSPT_STATE,
+		       A.SAMPLE_ARIV_DT,
+		       A.DEADLINE_DT,
+		       A.REQ_FEE,
+		       A.REQ_FEE_SE,
+		       A.FILE_ID,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L09'
+		           AND X3.CODE = A.REQ_STATE
+		       ) AS REQ_STATE_NM,
+		       A.REQ_STATE,
+		       A.RCEPT_DATE,
+		       A.RCEPT_USER_ID,
+		       A.BROFC_ID,
+		       A.APPR_ID,
+		       A.REQ_JDG,
+		       A.QULT_ID,
+		       A.QULT_DT,
+		       A.REQ_REAS,
+		       A.REQ_VRTL_YN,
+		       A.CHNG_ID,
+		       A.CHNG_DATE
+		  FROM AR_REQ A
+		 LEFT OUTER JOIN COM_CODE_DTL B
+		   ON A.REQ_OBJ_SE = B.CODE
+		  AND B.PRE_CODE   = 'L04'
+		 LEFT OUTER JOIN DRMONE_DEPT D
+		   ON A.REQ_DEPT_CD = D.DEPTCODE
+		 LEFT OUTER JOIN SM_USER_VIEW S
+		   ON A.REQ_USER_ID = S.USER_ID
+	     <where>
+	     	<if test="reqDtStr == null or reqDtStr == ''">
+				AND REQ_DT IS NULL
+	     	</if>
+	     	<if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	     		AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	     	</if>
+	     	<if test="reqNo != null and reqNo != ''">
+		    	AND A.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="entpNm != null and entpNm != ''">
+		    	AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		    </if>
+		    <if test="reqDeptNm != null and reqDeptNm != ''">
+		    	AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+		    </if>
+
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
+		    <if test="reqUserNm !=null and reqUserNm != ''">
+		    	AND S.USER_NM = #{reqUserNm}
+		    </if>
+
+		 </where>
+		 ORDER BY A.REQ_NO DESC
+	</select>
+
+
+	<!-- 의뢰 저장 -->
+	<update id="sm13.saveArReq" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="reqNoKey" order="BEFORE">
+			(SELECT TO_CHAR(SYSDATE,'YYMMDD') || LPAD(NVL((SELECT MAX(SUBSTR(REQ_NO,7,3))+1 FROM AR_REQ where SUBSTR(REQ_NO,1,6) = TO_CHAR(SYSDATE,'YYMMDD')),1),3,0) FROM DUAL)
+		</selectKey>
+
+		MERGE INTO AR_REQ A
+		USING (
+                 SELECT #{reqNo}		 AS REQ_NO,
+						#{reqTitle}		 AS REQ_TITLE,
+						#{reqUserId}	 AS REQ_USER_ID,
+						#{refUser1Id}	 AS REF_USER1_ID,
+						#{refUser2Id}	 AS REF_USER2_ID,
+						#{spclCmt} 		 AS SPCL_CMT,
+						#{reqDeptCd} 	 AS REQ_DEPT_CD,
+						#{reqDt} 		 AS REQ_DT,
+						#{refDept1Cd} 	 AS REF_DEPT1_CD,
+						#{refDept2Cd} 	 AS REF_DEPT2_CD,
+						#{entpNm} 		 AS ENTP_NM,
+						#{entpChrg} 	 AS ENTP_CHRG,
+						#{entpChrgTel} 	 AS ENTP_CHRG_TEL,
+						#{entpAddr} 	 AS ENTP_ADDR,
+						#{entpCeo} 		 AS ENTP_CEO,
+						#{entpTel} 		 AS ENTP_TEL,
+						#{entpFax} 		 AS ENTP_FAX,
+						#{entpRegNo} 	 AS ENTP_REG_NO,
+						#{reqObjSe} 	 AS REQ_OBJ_SE,
+						#{sampleInfoSe}  AS SAMPLE_INFO_SE,
+						#{reqSe1} 		 AS REQ_SE1,
+						#{reqSe2} 		 AS REQ_SE2,
+						#{reqSe3} 		 AS REQ_SE3,
+						#{complainIdx} 	 AS COMPLAIN_IDX,
+						#{tkawyIdx} 	 AS TKAWY_IDX,
+						#{reReqIdx} 	 AS RE_REQ_IDX,
+						#{reportSe} 	 AS REPORT_SE,
+						#{tprt} 		 AS TPRT,
+						#{trsptState} 	 AS TRSPT_STATE,
+						#{sampleArivDt}  AS SAMPLE_ARIV_DT,
+						#{deadlineDt} 	 AS DEADLINE_DT,
+						#{reqFee} 		 AS REQ_FEE,
+						#{reqFeeSe} 	 AS REQ_FEE_SE,
+						#{fileId} 		 AS FILE_ID,
+						#{reqState} 	 AS REQ_STATE,
+						#{rceptDate} 	 AS RCEPT_DATE,
+						#{rceptUserId}   AS RCEPT_USER_ID,
+						#{brofcId} 		 AS BROFC_ID,
+						#{apprId} 		 AS APPR_ID,
+						#{reqJdg} 		 AS REQ_JDG,
+						#{qultId} 		 AS QULT_ID,
+						#{qultDt} 		 AS QULT_DT,
+						#{reqReas} 		 AS REQ_REAS,
+						#{userId} 		 AS CHNG_ID,
+						#{chngDate} 	 AS CHNG_DATE,
+						#{reqBrofc} 	 AS REQ_BROFC,
+						#{envrnt} 	 	 AS ENVRNT,
+						#{smpDsusSe} 	 AS SMP_DSUS_SE
+                  FROM DUAL
+			  ) B
+		   ON ( A.REQ_NO = B.REQ_NO)
+		WHEN NOT MATCHED THEN
+		INSERT(
+			REQ_NO,
+			REQ_TITLE,
+			REQ_USER_ID,
+			REF_USER1_ID,
+			REF_USER2_ID,
+			SPCL_CMT,
+			REQ_DEPT_CD,
+			REQ_DT,
+			REF_DEPT1_CD,
+			REF_DEPT2_CD,
+			ENTP_NM,
+			ENTP_CHRG,
+			ENTP_CHRG_TEL,
+			ENTP_ADDR,
+			ENTP_CEO,
+			ENTP_TEL,
+			ENTP_FAX,
+			ENTP_REG_NO,
+			REQ_OBJ_SE,
+			SAMPLE_INFO_SE,
+			REQ_SE1,
+			REQ_SE2,
+			REQ_SE3,
+			COMPLAIN_IDX,
+			TKAWY_IDX,
+			RE_REQ_IDX,
+			REPORT_SE,
+			TPRT,
+			TRSPT_STATE,
+			SAMPLE_ARIV_DT,
+			DEADLINE_DT,
+			REQ_FEE,
+			REQ_FEE_SE,
+			FILE_ID,
+			REQ_STATE,
+			RCEPT_DATE,
+			RCEPT_USER_ID,
+			BROFC_ID,
+			APPR_ID,
+			REQ_JDG,
+			QULT_ID,
+			QULT_DT,
+			REQ_REAS,
+			CHNG_ID,
+			CHNG_DATE,
+			REQ_VRTL_YN,
+			REQ_BROFC,
+			SMP_DSUS_SE
+		)VALUES(
+			#{reqNoKey},
+			B.REQ_TITLE,
+			B.REQ_USER_ID,
+			B.REF_USER1_ID,
+			B.REF_USER2_ID,
+			B.SPCL_CMT,
+			B.REQ_DEPT_CD,
+			B.REQ_DT,
+			B.REF_DEPT1_CD,
+			B.REF_DEPT2_CD,
+			B.ENTP_NM,
+			B.ENTP_CHRG,
+			B.ENTP_CHRG_TEL,
+			B.ENTP_ADDR,
+			B.ENTP_CEO,
+			B.ENTP_TEL,
+			B.ENTP_FAX,
+			B.ENTP_REG_NO,
+			B.REQ_OBJ_SE,
+			B.SAMPLE_INFO_SE,
+			B.REQ_SE1,
+			B.REQ_SE2,
+			B.REQ_SE3,
+			B.COMPLAIN_IDX,
+			B.TKAWY_IDX,
+			B.RE_REQ_IDX,
+			B.REPORT_SE,
+			B.TPRT,
+			B.TRSPT_STATE,
+			B.SAMPLE_ARIV_DT,
+			B.DEADLINE_DT,
+			B.REQ_FEE,
+			B.REQ_FEE_SE,
+			B.FILE_ID,
+			B.REQ_STATE,
+			SYSDATE,
+			B.CHNG_ID,
+			B.BROFC_ID,
+			B.APPR_ID,
+			B.REQ_JDG,
+			B.QULT_ID,
+			B.QULT_DT,
+			B.REQ_REAS,
+			B.CHNG_ID,
+			B.CHNG_DATE,
+			'N',
+			B.REQ_BROFC,
+			B.SMP_DSUS_SE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.REQ_TITLE 	 = B.REQ_TITLE,
+			A.REQ_USER_ID	 = B.REQ_USER_ID,
+			A.REF_USER1_ID   = B.REF_USER1_ID,
+			A.REF_USER2_ID   = B.REF_USER2_ID,
+			A.SPCL_CMT 		 = B.SPCL_CMT,
+			A.REQ_DEPT_CD 	 = B.REQ_DEPT_CD,
+			A.REQ_DT 		 = B.REQ_DT,
+			A.REF_DEPT1_CD   = B.REF_DEPT1_CD,
+			A.REF_DEPT2_CD   = B.REF_DEPT2_CD,
+			A.ENTP_NM 		 = B.ENTP_NM,
+			A.ENTP_CHRG 	 = B.ENTP_CHRG,
+			A.ENTP_CHRG_TEL  = B.ENTP_CHRG_TEL,
+			A.ENTP_ADDR 	 = B.ENTP_ADDR,
+			A.ENTP_CEO 		 = B.ENTP_CEO,
+			A.ENTP_TEL 		 = B.ENTP_TEL,
+			A.ENTP_FAX 		 = B.ENTP_FAX,
+			A.ENTP_REG_NO 	 = B.ENTP_REG_NO,
+			A.REQ_OBJ_SE 	 = B.REQ_OBJ_SE,
+			A.SAMPLE_INFO_SE = B.SAMPLE_INFO_SE,
+			A.REQ_SE1 		 = B.REQ_SE1,
+			A.REQ_SE2 		 = B.REQ_SE2,
+			A.REQ_SE3 		 = B.REQ_SE3,
+			A.COMPLAIN_IDX 	 = B.COMPLAIN_IDX,
+			A.TKAWY_IDX 	 = B.TKAWY_IDX,
+			A.RE_REQ_IDX 	 = B.RE_REQ_IDX,
+			A.REPORT_SE 	 = B.REPORT_SE,
+			A.TPRT 			 = B.TPRT,
+			A.TRSPT_STATE 	 = B.TRSPT_STATE,
+			A.SAMPLE_ARIV_DT = B.SAMPLE_ARIV_DT,
+			A.DEADLINE_DT 	 = B.DEADLINE_DT,
+			A.REQ_FEE 		 = B.REQ_FEE,
+			A.REQ_FEE_SE 	 = B.REQ_FEE_SE,
+			A.FILE_ID 		 = B.FILE_ID,
+			A.BROFC_ID 		 = B.BROFC_ID,
+			A.REQ_REAS 		 = B.REQ_REAS,
+			A.CHNG_ID 		 = B.CHNG_ID,
+			A.CHNG_DATE 	 = SYSDATE,
+			A.REQ_BROFC      = B.REQ_BROFC,
+			A.ENVRNT         = B.ENVRNT,
+			A.SMP_DSUS_SE    = B.SMP_DSUS_SE
+	</update>
+
+	<!-- 의뢰 수수료 수정 -->
+	<update id="sm13.updateReqFee" parameterType="egovMap">
+		UPDATE AR_REQ
+		   SET  REQ_FEE    = #{reqFee}
+		      , REQ_FEE_SE = #{reqFeeSe}
+		      , CHNG_ID    = #{chngId}
+		      , CHNG_DATE  = SYSDATE
+		 WHERE REQ_NO = #{reqNo}
+	</update>
+
+
+
+
+
+</mapper>

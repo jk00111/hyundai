@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm01">
+
+	<!-- 공통코드 콤보 조회 -->
+	<select id="cm01.selectCodeComboList" parameterType="egovMap" resultType="egovMap">
+		SELECT CODE, CODE_NAME, PRE_CODE
+		  FROM COM_CODE_DTL
+		 WHERE PRE_CODE = #{code}
+		   AND USE_FLAG = 'Y'
+		 ORDER BY PRE_CODE, CODE, DISP_ORDER
+	</select>
+
+	<!-- 공통코드 콤보 조회 - 부서 -->
+	<select id="cm01.selectCommonCodeDept" resultType="egovMap">
+		SELECT DEPT_CD AS CODE
+		      ,DEPT_NM AS CODE_NAME
+		FROM DEPART
+		WHERE USE_FLAG = 'Y'
+		AND BASE_FLAG != 'Y'
+		<if test="sortName != null and sortName != '' ">
+			ORDER BY ${sortName} ${sortType}
+		</if>
+		<if test="sortName == null or sortName == '' ">
+			ORDER BY DEPT_CD
+		</if>
+	</select>
+
+	<!-- 공통코드 콤보 조회 - 모든부서 -->
+	<select id="cm01.selectCommonCodePreDept" resultType="egovMap">
+		SELECT DEPT_CD AS CODE
+		,DEPT_NM AS CODE_NAME
+		FROM DEPART
+	</select>
+
+	<!-- 공통코드 상위 메뉴 -->
+	<select id="cm01.selectUpMenuList" parameterType="egovMap" resultType="egovMap">
+		 SELECT  MN.MENU_CD AS CODE
+		       , MN.MENU_NM AS CODE_NAME
+		   FROM SMLM_MENU MN
+		  WHERE MENU_DESC = 1
+	</select>
+
+	<!-- 공통코드 상위 부서 -->
+	<select id="cm01.selectParentDept" parameterType="egovMap" resultType="egovMap">
+		SELECT DEPTCODE AS CODE , MAX(DEPTNAME) AS CODE_NAME
+		  FROM DRMONE_DEPT
+		 WHERE PARENTCODE = 'ORGROOT'
+		 GROUP BY DEPTCODE
+	</select>
+
+	<!-- 공통코드 부서 -->
+	<select id="cm01.selectDept" parameterType="egovMap" resultType="egovMap">
+		SELECT DEPTCODE AS CODE , MAX(DEPTNAME) AS CODE_NAME
+		  FROM DRMONE_DEPT
+		 WHERE PARENTCODE = #{code}
+		 GROUP BY DEPTCODE
+	</select>
+
+	<!-- 공통코드 연구소 -->
+	<select id="cm01.selectLabDept" parameterType="egovMap" resultType="egovMap">
+		SELECT LAB_DEPT_CD AS CODE,
+		       LAB_DEPT_NM AS CODE_NAME,
+		       TEST_YN     AS EX_CODE1
+		  FROM SM_LAB_DEPT
+	</select>
+
+	<!-- 공통코드 List 조회 -->
+	<select id="cm01.selectCodeList" parameterType="egovMap" resultType="egovMap">
+		SELECT CODE, CODE_NAME, PRE_CODE ,DISP_ORDER
+		  FROM COM_CODE_DTL
+		 WHERE PRE_CODE IN (
+							<foreach collection="list" item="item" separator=",">
+								#{item.preCode}
+							</foreach>
+							)
+		   AND USE_FLAG = 'Y'
+		<if test="preCode != null and preCode != '' and preCode == 'labDept'.toString() ">
+		UNION ALL
+		SELECT LAB_DEPT_CD AS CODE, LAB_DEPT_NM AS CODE_NAME , 'labDept' AS PRE_CODE , 1 AS DISP_ORDER
+		  FROM SM_LAB_DEPT
+		 WHERE TEST_YN = 'Y'
+		</if>
+		<if test="exCode1 != null and exCode1 != '' and exCode1 == 'testMth'.toString() ">
+		UNION ALL
+		SELECT TO_CHAR(TEST_MTH_IDX) AS CODE, TEST_MTH_NM  AS CODE_NAME , 'testMth' AS PRE_CODE , 1 AS DISP_ORDER
+          FROM SL_TEST_MTH
+         WHERE USE_YN = 'Y'
+		</if>
+		ORDER BY PRE_CODE, DISP_ORDER, CODE
+	</select>
+
+	<!-- 의뢰(접수)부서 -->
+	<select id="cm01.selectListLabDept" parameterType="egovMap" resultType="egovMap">
+		SELECT LAB_DEPT_CD AS CODE, LAB_DEPT_NM AS CODE_NAME , 'labDept' AS PRE_CODE
+		  FROM SM_LAB_DEPT
+		 WHERE TEST_YN = 'Y'
+	</select>
+
+	<!-- 시험항목그룹 -->
+	<select id="cm01.selectListItmGrp" parameterType="egovMap" resultType="egovMap">
+		SELECT TESTITM_LCLAS_CD AS CODE, L_KOR_NM AS CODE_NAME , 'analysis' AS PRE_CODE
+		  FROM KA_ANALYSIS
+		 GROUP BY TESTITM_LCLAS_CD, L_KOR_NM
+	</select>
+
+	<!-- 의뢰(참조)부서콤보박스 -->
+	<select id="cm01.selectDepLst" parameterType="egovMap" resultType="egovMap">
+	    SELECT * FROM (
+		    SELECT
+		    (SELECT DEPTNAME FROM DRMONE_DEPT X1 WHERE X1.PARENTCODE = 'ORGROOT' START WITH DEPTCODE = SU.DEPT_CD CONNECT BY PRIOR   PARENTCODE =  DEPTCODE) AS CODE_NAME,
+		     (SELECT DEPTcode FROM DRMONE_DEPT X1 WHERE X1.PARENTCODE = 'ORGROOT' START WITH DEPTCODE = SU.DEPT_CD CONNECT BY PRIOR   PARENTCODE =  DEPTCODE) AS CODE
+		    FROM SM_USER_VIEW SU
+		    LEFT JOIN DRMONE_DEPT DD ON SU.DEPT_CD = DD.DEPTCODE
+		) SV
+		GROUP BY CODE_NAME,CODE
+	</select>
+
+	<!-- 연구소부서별 사용자목록 -->
+	<select id="cm01.selectListLabUsers" parameterType="egovMap" resultType="egovMap">
+		SELECT  A.USER_ID AS CODE
+		      , A.USER_NM AS CODE_NAME
+		      , A.LAB_DEPT_CD AS PRE_CODE
+		  FROM SM_USER_VIEW A
+		  JOIN SM_LAB_DEPT B
+		    ON A.LAB_DEPT_CD = B.LAB_DEPT_CD
+		 WHERE LAB_SE_YN = 'Y'
+		 ORDER BY A.LAB_DEPT_CD
+	</select>
+
+	<!-- 시험항법 -->
+	<select id="cm01.selectListTestMth" parameterType="egovMap" resultType="egovMap">
+		SELECT TEST_MTH_IDX AS CODE,
+		       TEST_MTH_NM  AS CODE_NAME
+          FROM SL_TEST_MTH
+         WHERE USE_YN = 'Y'
+	</select>
+
+	<!-- 유형대분류(식약처) -->
+	<select id="cm01.selectListKaPrdBigOrder" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_CD AS CODE,
+		        KOR_NM    AS CODE_NAME,
+		        'ka' AS PRE_CODE
+		  FROM KA_PRDLST_CL
+		 WHERE HRNK_PRDLST_CD IS  NULL
+	</select>
+
+	<!-- 유형대분류(자사) -->
+	<select id="cm01.selectListKdPrdBigOrder" parameterType="egovMap" resultType="egovMap">
+		SELECT PRDLST_CD AS CODE,
+			   KOR_NM    AS CODE_NAME,
+			   'kd' AS PRE_CODE
+	      FROM KD_PRDLST_CL
+	     WHERE HRNK_PRDLST_CD IS  NULL
+	</select>
+
+</mapper>

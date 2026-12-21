@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar05">
+	<!-- 계좌 조회 -->
+	<select id="ar05.selectAccountList" parameterType="egovMap" resultType="egovMap">
+
+		SELECT TO_CHAR(TO_DATE(A.DPST_DT,'YYYY/MM/DD'),'YYYY/MM/DD')||' '||TRAD_TME DPST_DT,
+	           A.DPSTR_NM,
+	           A.DPST_AMT
+	      FROM TB_SOSAL402D A
+	        <where>
+           A.DPST_DT BETWEEN NVL(REPLACE(#{reqDtStr2},'-',''),'0000-01-01') AND NVL(REPLACE(#{reqDtEnd2},'-',''),'9999-12-31')
+                AND A.ACUT_NO = '70B74286B01BD2E89F35E886EFE4EE3F'
+		    <if test="dpstrNm != null and dpstrNm != ''">
+		    	AND A.DPSTR_NM LIKE '%'||#{dpstrNm}||'%'
+		    </if>
+           </where>
+            ORDER BY DPST_DT||TRAD_TME DESC
+
+	</select>
+	<!--의뢰목록 조회 -->
+	<select id="ar05.selectListArSeqFee" parameterType="egovMap" resultType="egovMap">
+		  SELECT
+            A.ENTP_NM
+            , A.REQ_NO
+            , A.REQ_TITLE
+            , A.REQ_DT
+            , (SELECT X1.CODE_NAME
+                    FROM COM_CODE_DTL X1
+                    WHERE X1.CODE = A.REQ_STATE
+               ) AS REQ_STATE
+            , A.REQ_STATE AS REQ_STATE_CD
+            , (SELECT X2.CODE_NAME
+                    FROM COM_CODE_DTL X2
+                    WHERE X2.CODE = A.REQ_FEE_SE
+               ) AS REQ_FEE_SE
+            , A.REQ_FEE
+            , A.REQ_FEE_PAY
+            , (SELECT X3.DEPTNAME
+                    FROM DRMONE_DEPT X3
+                    WHERE X3.DEPTCODE = A.REQ_DEPT_CD
+               ) AS REQ_DEPT_NM
+            , (SELECT X4.USER_NM
+                 FROM SM_USER_VIEW X4
+                 WHERE X4.USER_ID = A.REQ_USER_ID
+               ) AS REQ_USER_NM
+            , (SELECT X5.CODE_NAME
+                 FROM COM_CODE_DTL X5
+                 WHERE X5.PRE_CODE = 'L01'
+                   AND X5.CODE = A.REQ_SE1
+               ) AS REQ_SE1_NM
+             , (SELECT X6.CODE_NAME
+                 FROM COM_CODE_DTL X6
+                 WHERE X6.PRE_CODE = 'L02'
+                   AND X6.CODE = A.REQ_SE2
+               ) AS REQ_SE2_NM
+            ,  (SELECT X7.CODE_NAME
+                 FROM COM_CODE_DTL X7
+                 WHERE X7.PRE_CODE = 'L03'
+                   AND X7.CODE = A.REQ_SE3
+               ) AS REQ_SE3_NM
+             , (SELECT X8.CODE_NAME
+                 FROM COM_CODE_DTL X8
+                 WHERE X8.PRE_CODE = 'L06'
+                   AND X8.CODE = A.REPORT_SE
+               ) AS REPORT_SE
+             , A.RE_REQ_IDX
+             , D.DEPTNAME
+           FROM AR_REQ A
+           LEFT OUTER JOIN DRMONE_DEPT D ON A.REQ_DEPT_CD = D.DEPTCODE
+           <where>
+           A.REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+            <if test="reqNo != null and reqNo != ''">
+		    	AND A.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="reqDeptNm != null and reqDeptNm != ''">
+		    	AND D.DEPTNAME = #{reqDeptNm}
+		    </if>
+		    <if test="entpNm != null and entpNm != ''">
+		    	AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		    </if>
+		    <if test="reqState != null and reqState != ''">
+		    	AND A.REQ_STATE = #{reqState}
+		    </if>
+           </where>
+           ORDER BY A.REQ_DT DESC
+	</select>
+
+	<!-- 수수료 저장 -->
+	<update id="ar05.updateArSeqFee" parameterType="egovMap">
+
+		<foreach collection="updateGridData" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE AR_REQ
+			<set>
+				  REQ_FEE_PAY = #{item.reqFeePay}
+			</set>
+			<where>
+				  REQ_NO = #{item.reqNo}
+			</where>
+		</foreach>
+
+	</update>
+</mapper>

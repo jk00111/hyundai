@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om10">
+	<select id="selectOmMtlrClList" parameterType="egovMap" resultType="egovMap">
+		SELECT OMC.MTLR_CL_CD,
+		       OMC.MTLR_CL_NM,
+		       OMC.RFSD_YN,
+		       OMC.USE_YN
+		FROM OM_MTLR_CL OMC
+
+		<where>
+			<if test='useYn != null and useYn != ""'>
+				AND USE_YN = #{useYn}
+			</if>
+			<if test='rfsdYn != null and rfsdYn != ""'>
+				AND RFSD_YN = #{rfsdYn}
+			</if>
+			<if test='mtlrClNm != null and mtlrClNm != ""'>
+				AND UPPER(MTLR_CL_NM) LIKE '%' || UPPER(#{mtlrClNm}) || '%'
+			</if>
+		</where>
+
+		ORDER BY OMC.MTLR_CL_CD
+	</select>
+
+	<insert id="insertOmMtlrClLst" parameterType="egovMap">
+		<foreach collection="addLst" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO OM_MTLR_CL
+			    (MTLR_CL_CD,
+			    MTLR_CL_NM,
+			    RFSD_YN,
+			    USE_YN)
+			    VALUES
+			    (#{item.mtlrClCd},
+				#{item.mtlrClNm},
+				#{item.rfsdYn},
+				#{item.useYn})
+		</foreach>
+	</insert>
+
+	<update id="updateOmMtlrClLst" parameterType="egovMap">
+		<foreach collection="uptLst" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE OM_MTLR_CL
+			SET MTLR_CL_NM = #{item.mtlrClNm},
+			    RFSD_YN = #{item.rfsdYn},
+			    USE_YN = #{item.useYn}
+			WHERE MTLR_CL_CD = #{item.mtlrClCd}
+		</foreach>
+	</update>
+
+	<select id="selectOmMtlrClCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT OMC.MTLR_CL_CD AS CODE,
+		       OMC.MTLR_CL_NM AS CODE_NAME
+		FROM OM_MTLR_CL OMC
+		WHERE OMC.USE_YN = 'Y'
+
+		<if test='code != null and code != ""'>
+			AND OMC.MTLR_CL_CD IN (${code})
+		</if>
+
+		ORDER BY OMC.MTLR_CL_CD
+	</select>
+
+	<select id="selectOmMtlrMstList" parameterType="egovMap" resultType="egovMap">
+		SELECT M.MTLR_CD,
+		       M.PRDT_CODE,
+		       H.PRDT_NAME,
+		       M.MTLR_CL_CD,
+		       C.MTLR_CL_NM,
+		       M.MTLR_IDX,
+		       M.MTLR_CHRG_ID,
+		       V.USER_NM            AS MTLR_CHRG_NM,
+		       M.USE_YN,
+		       M.CHNG_ID,
+		       M.CHNG_DTAE,
+		       H.PRDT_UNITNAME,
+		       H.PRDT_UNITCOST,
+		       H.PRDT_SPEC,
+		       M.MNFCT,
+		       M.PRPR_STOCK,
+		       M.CAPACITY,
+		       M.ETC,
+		       NVL(OMI.IN_COUNT, 0) AS IN_COUNT,
+		       M.DSTR,
+		       OMI.UNIT,
+		       M.QTY_PER_UNIT
+		FROM OM_MTLR_MST M
+		         LEFT JOIN OM_MTLR_CL C ON M.MTLR_CL_CD = C.MTLR_CL_CD
+		         LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		         LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.MTLR_CHRG_ID
+		         LEFT JOIN (SELECT I.MTLR_CD,
+		                           MAX(R.UNIT)                        AS UNIT,
+		                           MAX(R.COST)                        AS COST,
+		                           COUNT(CASE
+		                                     WHEN OUT_DT IS NULL AND IN_DT IS NOT NULL
+		                                         THEN MTLRSEQ_CD END) AS IN_COUNT,
+		                           COUNT(CASE
+		                                     WHEN OUT_DT IS NULL AND IN_DT IS NULL
+		                                         THEN MTLRSEQ_CD END) AS NOT_IN_COUNT,
+		                           COUNT(I.MTLRSEQ_CD)                AS TOTAL_IN_YEAR
+		                    FROM OM_MTLR_IVTR I
+		                             LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+		                        AND R.ORDR_IDX = I.ORDR_IDX
+		                        AND R.MTLR_CD = I.MTLR_CD
+		                    GROUP BY I.MTLR_CD) OMI ON M.MTLR_CD = OMI.MTLR_CD
+
+		<where>
+			<if test='mtlrClCd != null and mtlrClCd != ""'>
+				AND M.MTLR_CL_CD = #{mtlrClCd}
+			</if>
+			<if test='mtlrChrgNm != null and mtlrChrgNm != ""'>
+				AND UPPER(V.USER_NM) LIKE '%' || UPPER(#{mtlrChrgNm}) || '%'
+			</if>
+			<if test='prdtName != null and prdtName != ""'>
+				AND UPPER(H.PRDT_NAME) LIKE '%' || UPPER(#{prdtName}) || '%'
+			</if>
+			<if test='useYn != null and useYn != ""'>
+				AND M.USE_YN = #{useYn}
+			</if>
+			<if test='prdtSpec != null and prdtSpec != ""'>
+				AND UPPER(H.PRDT_SPEC) LIKE '%' || UPPER(#{prdtSpec}) || '%'
+			</if>
+		</where>
+
+		ORDER BY M.CHNG_DTAE DESC
+	</select>
+
+	<select id="selectHomsList" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		FROM (SELECT H.PRDT_CODE || C.MTLR_CL_CD AS KEY_CODE,
+		             H.PRDT_CODE,
+		             H.PRDT_NAME,
+		             H.PRDT_UNITNAME,
+		             H.PRDT_UNITCOST,
+		             H.PRDT_SPEC,
+		             C.MTLR_CL_CD,
+		             C.MTLR_CL_NM,
+		             C.USE_YN
+		      FROM HOMS H
+		               LEFT OUTER JOIN OM_MTLR_CL C ON 1 = 1
+		      WHERE C.USE_YN = 'Y'
+		      ORDER BY PRDT_CODE, C.MTLR_CL_CD) A
+		WHERE (A.PRDT_CODE || MTLR_CL_CD) NOT IN (SELECT PRDT_CODE || MTLR_CL_CD
+		                                          FROM OM_MTLR_MST)
+		AND A.MTLR_CL_CD = #{mtlrClCd}
+
+		<if test='prdtName != null and prdtName != ""'>
+			AND UPPER(A.PRDT_NAME) LIKE '%' || UPPER(#{prdtName}) || '%'
+		</if>
+		<if test='prdtSpec != null and prdtSpec != ""'>
+			AND UPPER(PRDT_SPEC) LIKE '%' || UPPER(#{prdtSpec}) || '%'
+		</if>
+	</select>
+
+	<insert id="insertOmMtlrMstLst" parameterType="egovMap">
+		<selectKey resultType="String" keyProperty="mtlrCd" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(MTLR_CD)), 0) + 1
+			FROM OM_MTLR_MST
+		</selectKey>
+		<foreach collection="addMlst" item="item" index="index" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO OM_MTLR_MST
+				(MTLR_CD,
+			    PRDT_CODE,
+				MTLR_CL_CD,
+				MTLR_CHRG_ID,
+				USE_YN,
+				CHNG_ID,
+				CHNG_DTAE,
+				MNFCT,
+				PRPR_STOCK,
+				CAPACITY,
+				ETC,
+				DSTR,
+				QTY_PER_UNIT
+			) VALUES (
+			  	LPAD(#{mtlrCd} + ${index}, 5, '0'),
+				#{item.prdtCode},
+				#{item.mtlrClCd},
+				#{userId},
+				'Y',
+				#{userId},
+				SYSDATE,
+				#{item.mnfct},
+				#{item.prprStock},
+				#{item.capacity},
+				#{item.mtlrCd},
+				#{item.dstr},
+				#{item.qtyPerUnit})
+		</foreach>
+	</insert>
+
+	<update id="updateOmMtlrMstLst" parameterType="egovMap">
+		<foreach collection="uptMlst" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE OM_MTLR_MST
+			SET USE_YN 			= #{item.useYn},
+			    MTLR_CHRG_ID 	= #{item.mtlrChrgId},
+			    CHNG_ID 		= #{userId},
+			    CHNG_DTAE 		= SYSDATE,
+			    MNFCT 			= #{item.mnfct},
+			    PRPR_STOCK 		= #{item.prprStock},
+			    CAPACITY 		= #{item.capacity},
+			    ETC 			= #{item.etc},
+			    DSTR 			= #{item.dstr},
+				QTY_PER_UNIT 	= #{item.qtyPerUnit}
+			WHERE MTLR_CD = #{item.mtlrCd}
+		</foreach>
+	</update>
+</mapper>

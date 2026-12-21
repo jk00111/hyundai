@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm26">
+
+	<!-- RDMS -->
+	<select id="selectRDMSViwer" parameterType="egovMap" resultType="egovMap">
+		SELECT BinderItemValue_ID
+		  FROM RDMSAPP.BinderItemValue
+		  <!--개발 FROM LIMSPROTO.BinderItemValue -->
+		 <where>
+		 <choose>
+			<when test='itmSeq != null and itmSeq != "" '>
+				AND SUBSTR(UDF1, 1 , 9) = #{reqNo}
+				AND SUBSTR(UDF2, 1 , INSTR (UDF2, ':' ) - 2 ) = #{smpNo}
+				AND SUBSTR(UDF3, 1 , INSTR (UDF3, ':' ) - 2 ) = #{itmSeq}
+			</when>
+			<otherwise>
+				<choose>
+					<when test=' smpNo != null and smpNo != "" '>
+						AND SUBSTR(UDF1, 1 , 9) = #{reqNo}
+						AND SUBSTR(UDF2, 1 , INSTR (UDF2, ':' ) - 2 ) = #{smpNo}
+						<!-- AND UDF3 IS NULL -->
+					</when>
+					<otherwise>
+						<if test='reqNo != null and reqNo != "" '>
+							AND SUBSTR(UDF1, 1 , 9) = #{reqNo}
+							<!--AND UDF2 IS NULL -->
+						</if>
+					</otherwise>
+				</choose>
+			</otherwise>
+		</choose>
+
+		</where>
+	</select>
+
+	<!-- RDMS 등록 -->
+	<insert id="insertRDMSViewer" parameterType="egovMap">
+		INSERT INTO RDMSAPP.viewerlist
+		<!--개발 INSERT INTO LIMSPROTO.viewerlist  -->
+		(docguid, otherdb, docid1, docid2, docid3, Readuser, createDate)
+		VALUES(#{uuid}, 'InterfaceIT_RDMS', #{docIds},'','',#{userId},SYSDATE)
+	</insert>
+
+
+</mapper>

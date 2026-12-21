@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs01">
+	<insert id="insertRs0101P" parameterType="egovMap">
+		INSERT INTO RS_STRIN_MST (
+			  STRIN_MST_CD
+			, STRIN_NM
+			, STRIN_ABRV
+			, DEL_YN
+			, CHNG_ID
+			, CHNG_DATE
+		) VALUES (
+			  (SELECT LPAD(NVL(MAX(TO_NUMBER(STRIN_MST_CD)), 0) + 1, 4, '0')
+			  FROM RS_STRIN_MST)
+			, #{strinNm}
+			, #{strinAbrv}
+			, #{delYn}
+			, #{chngId}
+			, SYSDATE
+		)
+	</insert>
+
+	<update id="updateRs0101P" parameterType="egovMap">
+		UPDATE RS_STRIN_MST
+		SET STRIN_NM   = #{strinNm},
+		    STRIN_ABRV = #{strinAbrv},
+		    DEL_YN     = #{delYn},
+		    CHNG_ID    = #{chngId},
+		    CHNG_DATE  = SYSDATE
+		WHERE STRIN_MST_CD = #{strinMstCd}
+	</update>
+
+	<select id="selectRs0101Plist" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			  M.STRIN_MST_CD
+			, M.STRIN_NM
+			, M.STRIN_ABRV
+			, M.DEL_YN
+			, DECODE(M.DEL_YN, 'Y', 'N', 'Y') AS USE_YN
+			, M.CHNG_ID
+			, TO_CHAR(M.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+			, V.USER_NM AS CHNG_NM
+		FROM RS_STRIN_MST M
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.CHNG_ID
+		<where>
+			<if test='strinNm != null and strinNm != ""'>
+				AND UPPER(M.STRIN_NM) LIKE '%' || UPPER(#{strinNm}) || '%'
+			</if>
+			<if test='strinAbrv != null and strinAbrv != ""'>
+				AND UPPER(M.STRIN_ABRV) LIKE '%' || UPPER(#{strinAbrv}) || '%'
+			</if>
+			<if test='delYn != null and delYn != ""'>
+				AND M.DEL_YN = #{delYn}
+			</if>
+		</where>
+		ORDER BY M.CHNG_DATE DESC
+	</select>
+
+	<!-- 연구원 목록 -->
+	<select id="selectRs0102Plist" parameterType="egovMap" resultType="egovMap">
+		SELECT U.USER_CD,
+		       U.USER_ID,
+		       U.USER_NM,
+		       I.RSFC_SE,
+		       C.CODE_NAME AS RSFC_NM,
+		       U.USER_ID   AS CODE,
+		       U.USER_NM   AS CODE_NAME
+		FROM SM_USER U
+		         LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+		         LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L30'
+		    AND C.CODE = I.RSFC_SE
+		WHERE U.LAB_SE_YN = 'Y'
+
+        <if test='rsfcSe != null and rsfcSe != ""'>
+        	AND I.RSFC_SE = #{rsfcSe}
+        </if>
+
+		ORDER BY U.USER_NM
+	</select>
+
+	<insert id="insertRs0101M" parameterType="egovMap">
+		<selectKey resultType="String" keyProperty="pcouCd" order="BEFORE">
+			SELECT LPAD(NVL(MAX(TO_NUMBER(PCOU_CD)),0)+1, 4, '0') FROM RS_STRIN_PCOU WHERE STRIN_MST_CD = #{strinMstCd}
+		</selectKey>
+		INSERT INTO RS_STRIN_PCOU (
+			  CULT_DT
+			, STRIN_DIAR_IDX
+			, PCOU_USER_ID
+			, CSTD_MTH_SE
+			, CSTD_MTH_TPRT
+			, PCOU_STATE_SE
+			, MNG_SE
+			, SPCL_CMT
+			, STRIN_NNG_NO
+			, PCOU_STATE_TEXT
+			, STRIN_NO
+			, CULT_CNTER_SE
+			, CHNG_ID
+			, CHNG_DATE
+			, STRIN_MST_CD
+			, PCOU_CD
+		) VALUES (
+			  #{cultDt}
+			, #{strinDiarIdx}  <!-- 분석일지Key?? -->
+			, #{pcouUserId}
+			, #{cstdMthSe}
+			, #{cstdMthTprt}
+			, #{pcouStateSe}
+			, #{mngSe}
+			, #{spclCmt}
+			, #{strinNngNo}
+			, #{pcouStateText}
+			, #{strinNo}
+			, #{cultCnterSe}
+			, #{userId}
+			, SYSDATE
+			, #{strinMstCd}
+			, #{pcouCd}
+		)
+	</insert>
+
+	<insert id="insertRs0101Msub" parameterType="egovMap">
+		BEGIN
+			INSERT INTO RS_STRIN_STD (
+				  STRIN_MST_CD
+				, PCOU_CD
+				, STD_CD
+				, STRIN_NNG_NO
+
+			)
+				SELECT
+				  #{strinMstCd}
+				, #{pcouCd}
+				, STD_CD
+				, #{strinNngNo} || '분양' || STD_CD
+				FROM RS_TP01
+			;
+			INSERT INTO RS_STRIN_WORK (
+				  STRIN_MST_CD
+				, PCOU_CD
+				, STD_CD
+				, WORK_CD
+				, STRIN_NNG_NO
+			)
+				SELECT
+				  #{strinMstCd}
+				, #{pcouCd}
+				, STD_CD
+				, WORK_CD
+				, #{strinNngNo} || '분양' || STD_CD || '-보관' || WORK_CD
+				FROM RS_TP02
+			;
+			INSERT INTO RS_STRIN_PASG (
+				  STRIN_MST_CD
+				, PCOU_CD
+				, STD_CD
+				, WORK_CD
+				, STRIN_NNG_NO
+				, PASG_CD
+			)
+				SELECT
+				  #{strinMstCd}
+				, #{pcouCd}
+				, STD_CD
+				, WORK_CD
+				, #{strinNngNo} || '분양' || STD_CD || '-보관' || WORK_CD || '-작업' || PASG_CD
+				, #{strinMstCd} || #{pcouCd} || STD_CD || WORK_CD || PASG_CD
+				FROM RS_TP03
+		;END;
+	</insert>
+
+	<update id="updateRs0101Msub" parameterType="egovMap">
+		BEGIN
+			UPDATE RS_STRIN_STD SET
+			  STRIN_NNG_NO = #{strinNngNo} || '분양' || STD_CD
+			WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+			;
+			UPDATE RS_STRIN_WORK SET
+			  STRIN_NNG_NO = #{strinNngNo} || '분양' || STD_CD || '-보관' || WORK_CD
+			WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+			;
+			UPDATE RS_STRIN_PASG SET
+			  STRIN_NNG_NO = #{strinNngNo} || '분양' || STD_CD || '-보관' || WORK_CD || '-작업' || SUBSTR(PASG_CD, LENGTH(PASG_CD)-1)
+			WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+		;END;
+	</update>
+
+	<update id="updateRs0101M" parameterType="egovMap">
+		UPDATE RS_STRIN_PCOU SET
+			  CULT_DT = #{cultDt}
+			, PCOU_USER_ID = #{pcouUserId}
+			, CSTD_MTH_SE = #{cstdMthSe}
+			, CSTD_MTH_TPRT = #{cstdMthTprt}
+			, PCOU_STATE_SE = #{pcouStateSe}
+			, MNG_SE = #{mngSe}
+			, SPCL_CMT = #{spclCmt}
+			, STRIN_NNG_NO = #{strinNngNo}
+			, PCOU_STATE_TEXT = #{pcouStateText}
+			, STRIN_NO = #{strinNo}
+			, CULT_CNTER_SE = #{cultCnterSe}
+			, CHNG_ID = #{userId}
+			, CHNG_DATE = SYSDATE
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+	</update>
+
+	<select id="selectRs0101Mlist" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  	  P.CULT_DT
+			, P.STRIN_DIAR_IDX
+			, P.PCOU_USER_ID
+			, V.USER_NM AS PCOU_USER_NM
+			, P.CSTD_MTH_SE
+			, C2.CODE_NAME AS CSTD_MTH_NM
+			, P.CSTD_MTH_TPRT
+			, P.PCOU_STATE_SE
+			, C3.CODE_NAME AS PCOU_STATE_NM
+			, P.MNG_SE
+			, C4.CODE_NAME AS MNG_NM
+			, P.SPCL_CMT
+			, P.STRIN_NNG_NO
+			, P.PCOU_STATE_TEXT
+			, P.STRIN_NO
+			, P.CULT_CNTER_SE
+			, C.CODE_NAME AS CULT_CNTER_NM
+			, P.STRIN_MST_CD
+			, M.STRIN_NM
+			, M.STRIN_ABRV
+			, P.PCOU_CD
+		FROM RS_STRIN_PCOU P
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = P.PCOU_USER_ID
+		LEFT JOIN RS_STRIN_MST M ON M.STRIN_MST_CD = P.STRIN_MST_CD
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L12' AND C.CODE = P.CULT_CNTER_SE
+		LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'L17' AND C2.CODE = P.CSTD_MTH_SE
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'L18' AND C3.CODE = P.PCOU_STATE_SE
+		LEFT JOIN COM_CODE_DTL C4 ON C4.PRE_CODE = 'L19' AND C4.CODE = P.MNG_SE
+		<where>
+			<if test='mngSe != null and mngSe != ""'>
+				AND P.MNG_SE = #{mngSe}
+			</if>
+			<if test='strinNm != null and strinNm != ""'>
+				AND UPPER(M.STRIN_NM) LIKE '%' || UPPER(#{strinNm}) || '%'
+			</if>
+			<if test='strinNo != null and strinNo != ""'>
+				AND UPPER(P.STRIN_NO) LIKE '%' || UPPER(#{strinNo}) || '%'
+			</if>
+			<if test='pcouUserNm != null and pcouUserNm != ""'>
+				AND UPPER(V.USER_NM) LIKE '%' || UPPER(#{pcouUserNm}) || '%'
+			</if>
+			<if test="(cultDt1 != null and cultDt1 != '') or (cultDt2 != null and cultDt2 != '') ">
+	     		AND P.CULT_DT BETWEEN NVL(#{cultDt1},'0000-01-01') AND NVL(#{cultDt2},'9999-12-31')
+	     	</if>
+	     </where>
+		ORDER BY P.CHNG_DATE DESC
+	</select>
+
+	<select id="selectRsStdList" parameterType="egovMap" resultType="egovMap">
+		SELECT S.STRIN_MST_CD,
+		       S.PCOU_CD,
+		       S.STD_CD,
+		       S.STRIN_NNG_NO,
+		       S.STRIN_USE_DT,
+		       S.STRIN_DIAR_IDX,
+		       D.CMPL_DT,
+		       D.SKIL_ID,
+		       D.VERI_DT,
+		       CASE
+		           WHEN D.SKIL2_ID IS NULL
+		               THEN V.USER_NM
+		           ELSE V.USER_NM || ', ' || V2.USER_NM END AS SKIL_NM
+        FROM RS_STRIN_STD S
+            LEFT JOIN RS_STRIN_DIAR D ON D.STRIN_DIAR_IDX = S.STRIN_DIAR_IDX
+            LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.SKIL_ID
+            LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = D.SKIL2_ID
+        WHERE S.STRIN_MST_CD = #{strinMstCd}
+          AND S.PCOU_CD = #{pcouCd}
+		ORDER BY TO_NUMBER(S.STD_CD)
+	</select>
+
+	<select id="selectRsWorkList" parameterType="egovMap" resultType="egovMap">
+		SELECT W.STRIN_MST_CD,
+		       W.PCOU_CD,
+		       W.STD_CD,
+		       W.WORK_CD,
+		       W.STD_CD || '-' || W.WORK_CD AS CODE,
+		       W.STRIN_NNG_NO,
+		       W.STRIN_USE_DT,
+		       W.STRIN_DIAR_IDX,
+		       D.CMPL_DT,
+		       D.SKIL_ID,
+		       D.VERI_DT,
+		       CASE
+		           WHEN V2.USER_ID IS NULL
+		           THEN V.USER_NM
+		           ELSE V.USER_NM || ', ' || V2.USER_NM
+		           END AS SKIL_NM
+		FROM RS_STRIN_WORK W
+		    LEFT JOIN RS_STRIN_DIAR D ON D.STRIN_DIAR_IDX = W.STRIN_DIAR_IDX
+		    LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.SKIL_ID
+		    LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = D.SKIL2_ID
+		WHERE W.STRIN_MST_CD = #{strinMstCd}
+		  AND W.PCOU_CD = #{pcouCd}
+		  AND W.STD_CD = #{stdCd}
+		ORDER BY TO_NUMBER(W.STD_CD),
+		         TO_NUMBER(W.WORK_CD)
+	</select>
+
+	<select id="selectRsPasgList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  STRIN_MST_CD
+		, PCOU_CD
+		, STD_CD
+		, WORK_CD
+		, PASG_CD
+		, SUBSTR(PASG_CD, LENGTH(PASG_CD)-1) AS PASG_NO
+		, STD_CD || '-' || WORK_CD || '-' || SUBSTR(PASG_CD, LENGTH(PASG_CD)-1) AS CODE
+		, STRIN_NNG_NO
+		, STRIN_USE_DT
+		, PASG_USE_DTLS
+		FROM RS_STRIN_PASG
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd} AND STD_CD = #{stdCd} AND WORK_CD = #{workCd}
+		ORDER BY TO_NUMBER(PASG_CD)
+	</select>
+
+	<update id="updateRsStrinStd" parameterType="egovMap">
+		<foreach collection="stdSave" item="s" open="BEGIN" close=";END;" separator=";">
+			UPDATE RS_STRIN_STD SET
+				STRIN_USE_DT = #{s.strinUseDt}
+			WHERE STRIN_MST_CD = #{strinMstCd}
+			AND PCOU_CD = #{pcouCd}
+			AND STD_CD = #{s.stdCd}
+		</foreach>
+	</update>
+
+	<update id="updateRsStrinWork" parameterType="egovMap">
+		<foreach collection="workSave" item="w" open="BEGIN" close=";END;" separator=";">
+			UPDATE RS_STRIN_WORK SET
+				STRIN_USE_DT = #{w.strinUseDt}
+			WHERE STRIN_MST_CD = #{strinMstCd}
+			AND PCOU_CD = #{pcouCd}
+			AND STD_CD = #{w.stdCd}
+			AND WORK_CD = #{w.workCd}
+		</foreach>
+	</update>
+
+	<update id="updateRsStrinPasg" parameterType="egovMap">
+		<foreach collection="pasgSave" item="p" open="BEGIN" close=";END;" separator=";">
+			UPDATE RS_STRIN_PASG SET
+				STRIN_USE_DT = #{p.strinUseDt}
+			WHERE STRIN_MST_CD = #{strinMstCd}
+			AND PCOU_CD = #{pcouCd}
+			AND STD_CD = #{p.stdCd}
+			AND WORK_CD = #{p.workCd}
+			AND PASG_CD = #{p.pasgCd}
+		</foreach>
+	</update>
+
+	<!-- 검증일지 -->
+	<select id="selectRsStrinDiar" parameterType="egovMap" resultType="egovMap">
+		SELECT D.STRIN_DIAR_IDX,
+		       D.SUBJECT,
+		       D.VERI_DT,
+		       D.DSPS1_SE,
+		       D.DSPS2_SE,
+		       D.CUMD1_SE,
+		       D.CUMD2_SE,
+		       D.CLBH1_SE,
+		       D.CLBH2_SE,
+		       D.CULT_TPRT,
+		       D.NEG_STRIN,
+		       D.FILE_ID,
+		       D.SPEC,
+		       D.RST_VAL,
+		       D.CMPL_DT,
+		       D.CHNG_ID,
+		       D.SKIL_ID,
+		       D.SKIL2_ID,
+		       CASE WHEN D.SKIL2_ID IS NULL THEN V.USER_NM
+		           ELSE V.USER_NM || ', ' || V3.USER_NM END AS SKIL_NM,
+		       D.SKIL_CNFM_DATE,
+		       D.SUBST_ID,
+		       D.STATE,
+		       M.PCOU_CD,
+		       M.STRIN_MST_CD,
+		       SM.STRIN_NM,
+		       SM.STRIN_ABRV,
+		       TO_CHAR(M.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE,
+		       V2.USER_NM                         AS CHNG_NM,
+		       M.CULT_DT,
+		       PSW.STRIN_NNG_NO,
+		       PSW.STD_CD,
+		       PSW.WORK_CD,
+		       PSW.STRIN_NNG_NO                   AS TITLE,
+		       #{diarType}                        AS DIAR_TYPE
+        <choose>
+        	<when test='strinDiarIdx != null and strinDiarIdx != ""'>
+        		FROM (
+				(SELECT STRIN_NNG_NO,
+				       '' AS STD_CD,
+				       '' AS WORK_CD,
+				       STRIN_MST_CD,
+				       PCOU_CD,
+				       STRIN_DIAR_IDX
+				FROM RS_STRIN_PCOU
+				WHERE STRIN_DIAR_IDX = #{strinDiarIdx})
+
+				UNION ALL
+
+				(SELECT STRIN_NNG_NO,
+				       STD_CD,
+				       '' AS WORK_CD,
+				       STRIN_MST_CD,
+				       PCOU_CD,
+				       STRIN_DIAR_IDX
+				FROM RS_STRIN_STD
+				WHERE STRIN_DIAR_IDX = #{strinDiarIdx})
+
+				UNION ALL
+
+				(SELECT STRIN_NNG_NO,
+				       STD_CD,
+				       WORK_CD,
+				       STRIN_MST_CD,
+				       PCOU_CD,
+				       STRIN_DIAR_IDX
+				FROM RS_STRIN_WORK
+				WHERE STRIN_DIAR_IDX = #{strinDiarIdx})
+        		) PSW
+        	</when>
+        	<otherwise>
+        		FROM (
+			        <if test='diarType != null and diarType == "PCOU"'>
+						SELECT STRIN_NNG_NO,
+						       '' AS STD_CD,
+						       '' AS WORK_CD,
+						       STRIN_MST_CD,
+						       PCOU_CD,
+						       STRIN_DIAR_IDX
+						FROM RS_STRIN_PCOU
+						WHERE STRIN_MST_CD = #{strinMstCd}
+						  AND PCOU_CD = #{pcouCd}
+			        </if>
+			        <if test='diarType != null and diarType == "STD"'>
+						SELECT STRIN_NNG_NO,
+						       STD_CD,
+						       '' AS WORK_CD,
+						       STRIN_MST_CD,
+						       PCOU_CD,
+						       STRIN_DIAR_IDX
+						FROM RS_STRIN_STD
+						WHERE STRIN_MST_CD = #{strinMstCd}
+						  AND PCOU_CD = #{pcouCd}
+						  AND STD_CD = #{stdCd}
+			        </if>
+			        <if test='diarType != null and diarType == "WORK"'>
+						SELECT STRIN_NNG_NO,
+						       STD_CD,
+						       WORK_CD,
+						       STRIN_MST_CD,
+						       PCOU_CD,
+						       STRIN_DIAR_IDX
+						FROM RS_STRIN_WORK
+						WHERE STRIN_MST_CD = #{strinMstCd}
+						  AND PCOU_CD = #{pcouCd}
+						  AND STD_CD = #{stdCd}
+						  AND WORK_CD = #{workCd}
+			        </if>
+		        ) PSW
+        	</otherwise>
+        </choose>
+                LEFT JOIN RS_STRIN_PCOU M ON PSW.STRIN_MST_CD = M.STRIN_MST_CD AND M.PCOU_CD = PSW.PCOU_CD
+        		LEFT JOIN RS_STRIN_MST SM ON M.STRIN_MST_CD = SM.STRIN_MST_CD
+        		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = M.CHNG_ID
+        		LEFT JOIN RS_STRIN_DIAR D ON PSW.STRIN_DIAR_IDX = D.STRIN_DIAR_IDX
+        		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.SKIL_ID
+        		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = D.SKIL2_ID
+        WHERE M.STRIN_MST_CD = #{strinMstCd}
+        		AND M.PCOU_CD = #{pcouCd}
+
+        <if test='diarType != null and diarType == "STD"'>
+        	AND PSW.STD_CD = #{stdCd}
+        </if>
+        <if test='diarType != null and diarType == "WORK"'>
+        	AND PSW.WORK_CD = #{workCd}
+        </if>
+        <if test='strinDiarIdx != null and strinDiarIdx != ""'>
+        	AND D.STRIN_DIAR_IDX = #{strinDiarIdx}
+        </if>
+
+	</select>
+
+	<insert id="insertRsStrinDiar" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="strinDiarIdx" order="BEFORE">
+			SELECT NVL(MAX(STRIN_DIAR_IDX), 0) + 1
+			FROM RS_STRIN_DIAR
+		</selectKey>
+		INSERT INTO RS_STRIN_DIAR
+		    (STRIN_DIAR_IDX,
+		     DSPS1_SE,
+		     DSPS2_SE,
+		     CUMD1_SE,
+		     CUMD2_SE,
+		     CLBH1_SE,
+		     CLBH2_SE,
+		     CULT_TPRT,
+		     NEG_STRIN,
+		     SUBJECT,
+		     VERI_DT,
+		     SKIL_ID,
+		     SKIL2_ID,
+		     CHNG_ID,
+		     CHNG_DATE,
+		     FILE_ID,
+		     SPEC,
+		     RST_VAL,
+		     CMPL_DT)
+		VALUES (#{strinDiarIdx},
+		        #{dsps1Se},
+		        #{dsps2Se},
+		        #{cumd1Se},
+		        #{cumd2Se},
+		        #{clbh1Se},
+		        #{clbh2Se},
+		        #{cultTprt},
+		        #{negStrin},
+		        #{subject},
+		        #{veriDt},
+		        #{skilId},
+		        #{skil2Id},
+		        #{userId},
+		        SYSDATE,
+		        #{fileId},
+		        #{spec},
+		        #{rstVal},
+		        #{cmplDt})
+	</insert>
+
+	<update id="updateRsStrinDiar" parameterType="egovMap">
+		UPDATE RS_STRIN_DIAR
+		SET DSPS1_SE = #{dsps1Se},
+		    DSPS2_SE = #{dsps2Se},
+		    CUMD1_SE = #{cumd1Se},
+		    CUMD2_SE = #{cumd2Se},
+		    CLBH1_SE = #{clbh1Se},
+		    CLBH2_SE = #{clbh2Se},
+		    CULT_TPRT = #{cultTprt},
+		    NEG_STRIN = #{negStrin},
+		    SUBJECT = #{subject},
+		    VERI_DT = #{veriDt},
+			SKIL_ID = #{skilId},
+			SKIL2_ID = #{skil2Id},
+			CHNG_ID = #{userId},
+			CHNG_DATE = SYSDATE,
+			FILE_ID = #{fileId},
+			SPEC = #{spec},
+			RST_VAL = #{rstVal},
+			CMPL_DT = #{cmplDt}
+		WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+	</update>
+
+	<delete id="deleteRsStrinDiarDtl" parameterType="egovMap">
+		DELETE RS_STRIN_DIAR_DTL
+		WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+		  AND DIAR_SEQ  IN (
+		<foreach collection="delDiarDtlList" item="item" separator=",">
+        	#{item.diarSeq}
+        </foreach>
+        )
+	</delete>
+
+	<insert id="insertRsStrinDiarDtl" parameterType="egovMap">
+		<foreach collection="addDiarDtlList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO RS_STRIN_DIAR_DTL (
+				  STRIN_DIAR_IDX
+				, DIAR_SEQ
+				, ANALS_DT
+				, MDUM_MAKE_IDX
+				, ETC
+			) VALUES (
+				  #{strinDiarIdx}
+				, (SELECT NVL(MAX(DIAR_SEQ),0)+(${index}+1) FROM RS_STRIN_DIAR_DTL WHERE STRIN_DIAR_IDX = #{strinDiarIdx})
+				, #{item.analsDt}
+				, #{item.mdumMakeIdx}
+				, #{item.etc}
+			)
+		</foreach>
+	</insert>
+
+	<update id="updateRsStrinDiarDtl" parameterType="egovMap">
+		<foreach collection="uptDiarDtlList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE RS_STRIN_DIAR_DTL
+			<set>
+				  ANALS_DT = #{item.analsDt}
+				, MDUM_MAKE_IDX = #{item.mdumMakeIdx}
+				, ETC = #{item.etc}
+			</set>
+			<where>
+				STRIN_DIAR_IDX = #{strinDiarIdx} AND DIAR_SEQ = #{item.diarSeq}
+			</where>
+		</foreach>
+	</update>
+
+	<update id="updateDiarRsStrinPcou" parameterType="egovMap">
+		UPDATE RS_STRIN_PCOU SET
+		  STRIN_DIAR_IDX = #{strinDiarIdx}
+		, CHNG_ID = #{userId}
+		, CHNG_DATE = SYSDATE
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd}
+	</update>
+
+	<update id="updateDiarRsStrinStd" parameterType="egovMap">
+		UPDATE RS_STRIN_STD SET
+		  STRIN_DIAR_IDX = #{strinDiarIdx}
+		<!-- , STRIN_USE_DT = TO_CHAR(SYSDATE, 'YYYY-MM-DD') -->
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd} AND STD_CD = #{stdCd}
+	</update>
+
+	<update id="updateDiarRsStrinWork" parameterType="egovMap">
+		UPDATE RS_STRIN_WORK SET
+		  STRIN_DIAR_IDX = #{strinDiarIdx}
+		, STRIN_USE_DT = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+		WHERE STRIN_MST_CD = #{strinMstCd} AND PCOU_CD = #{pcouCd} AND STD_CD = #{stdCd} AND WORK_CD = #{workCd}
+	</update>
+
+	<select id="selectRsStrinDiarDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT D.STRIN_DIAR_IDX,
+		       D.DIAR_SEQ,
+		       D.ANALS_DT,
+		       D.MDUM_MAKE_IDX,
+		       D.ETC,
+		       R.MDUM_CD,
+		       M.MDUM_NM,
+		       R.MAKE_DT,
+		       MD.SPEC,
+		       ' ' AS MDUM_IMG
+		FROM RS_STRIN_DIAR_DTL D
+		         LEFT JOIN RS_MDUM_MAKE R ON R.MDUM_MAKE_IDX = D.MDUM_MAKE_IDX
+		         LEFT JOIN RS_MDUM M ON M.MDUM_CD = R.MDUM_CD
+		         LEFT JOIN RS_STRIN_DIAR MD ON MD.STRIN_DIAR_IDX = D.STRIN_DIAR_IDX
+		WHERE D.STRIN_DIAR_IDX = #{strinDiarIdx}
+	</select>
+
+	<select id="cofmRs0103P" parameterType="egovMap" resultType="int">
+		SELECT
+			COUNT(STRIN_DIAR_IDX)
+		FROM RS_STRIN_DIAR WHERE STATE = 'L33002' AND STRIN_DIAR_IDX = #{strinDiarIdx}
+	</select>
+
+	<update id="updateCofmRs0103P" parameterType="egovMap" >
+		UPDATE RS_STRIN_DIAR SET
+		  STATE = #{state}
+		, CHNG_ID = #{userId}
+		, CHNG_DATE = SYSDATE
+		WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+	</update>
+
+	<select id="selectRs0104P" parameterType="egovMap" resultType="egovMap">
+		SELECT U.USER_CD,
+		       U.USER_ID,
+		       U.USER_NM,
+		       I.RSFC_SE,
+		       C.CODE_NAME AS RSFC_NM,
+		       U.USER_ID   AS CODE,
+		       U.USER_NM   AS CODE_NAME
+		FROM SM_USER U
+		         LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+		         LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L30'
+		    AND C.CODE = I.RSFC_SE
+		WHERE U.LAB_SE_YN = 'Y'
+		  AND I.RSFC_SE = 'L30002'
+
+		  <if test="userId != null and userId != ''">
+			  AND U.USER_ID LIKE '%' || #{userId} || '%'
+		  </if>
+		  <if test="userNm != null and userNm != ''">
+			  AND U.USER_NM LIKE '%' || #{userNm} || '%'
+		  </if>
+
+		ORDER BY U.USER_NM
+	</select>
+</mapper>

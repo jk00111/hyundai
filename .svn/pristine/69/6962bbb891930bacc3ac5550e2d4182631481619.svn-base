@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ad02">
+	<select id="selectItmSmpLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          I.SMP_NO
+        , I.ITM_SEQ
+        , I.REQ_NO
+        , I.ITM_CD
+        , S.SMP_NM
+        , S.PRDLST_CD
+        , S.PRDLST_NM
+        , NVL(I.DIAR_FILE_ID,0) AS FILE_ID_DTL
+        , SUBSTR(F.FILE_NM, 0, LENGTH(F.FILE_NM)-1) FILE_NM
+        , BRAND.BRAND_NM AS BRAND_NM
+        FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO AND SD.SMP_NO = S.SMP_NO
+        LEFT JOIN (
+            SELECT
+			<!-- TO_CHAR(WM_CONCAT(FILE_NM)) AS FILE_NM -->
+              LISTAGG (FILE_NM || ',') WITHIN GROUP (ORDER BY FILE_ID) AS FILE_NM
+            , FILE_ID
+            FROM CML_FILE_INFO
+            WHERE FILE_SE = 'AD02'
+            GROUP BY FILE_ID
+        ) F ON F.FILE_ID = I.DIAR_FILE_ID
+        LEFT JOIN (
+            SELECT
+            A.BRAND_MST_CD,
+            A.BROFC,
+            A.BRAND_CD,
+            C.CODE_NAME,
+            B.BRAND_NM
+            FROM SM_BRAND_MST A, SM_BRAND_INFO B , COM_CODE_DTL C
+            WHERE A.BRAND_CD = B.BRAND_CD
+            AND A.BROFC = C.CODE
+            AND C.PRE_CODE = 'P05'
+        ) BRAND ON S.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+        WHERE I.REQ_NO = #{reqNo} AND I.ITM_CD =  #{itmCd}
+        <if test='searchType != null and searchType == "AD"'>
+       		AND I.LAB_CD = #{labDeptCd}
+	   		AND I.RST_ID = #{userId}
+      	</if>
+        ORDER BY I.SMP_NO, I.ITM_SEQ
+	</select>
+	<select id="selectPopSmpList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          I.SMP_NO
+        , I.ITM_SEQ
+        , I.REQ_NO
+        , I.ITM_CD
+        , S.SMP_NM
+        , S.PRDLST_CD
+        , S.PRDLST_NM
+        , NVL(I.DIAR_FILE_ID,0) AS FILE_ID_DTL
+        , DECODE(I.DIAR_FILE_ID, #{fileIdDtl}, 'Y', 'N') AS DIAR_FILE_YN
+        FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO AND SD.SMP_NO = S.SMP_NO
+        WHERE I.REQ_NO = #{reqNo} AND I.ITM_CD =  #{itmCd}
+        <if test='searchType != null and searchType == "AD"'>
+       		AND I.LAB_CD = #{labDeptCd}
+	   		AND I.RST_ID = #{userId}
+      	</if>
+        <if test='searchType != null and searchType != "DETAIL"'>
+        	AND I.DIAR_FILE_ID IS NULL
+        </if>
+        <if test='searchType != null and searchType == "DETAIL"'>
+        	AND I.DIAR_FILE_ID IS NULL OR I.DIAR_FILE_ID = #{fileIdDtl}
+        </if>
+        ORDER BY I.SMP_NO, I.ITM_SEQ
+	</select>
+	<update id="updateAdItmDiarFileIdLst" parameterType="egovMap">
+		<foreach collection="uptDiarDtlList" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE AR_ITM SET
+			  DIAR_FILE_ID = #{fileId}
+			WHERE SMP_NO = #{item.smpNo}
+			AND REQ_NO = #{item.reqNo}
+			AND ITM_SEQ = #{item.itmSeq}
+		</foreach>
+	</update>
+	<update id="deleteAdItmDiarFileId" parameterType="egovMap">
+		UPDATE AR_ITM SET
+			  DIAR_FILE_ID = null
+			WHERE SMP_NO = #{smpNo}
+			AND REQ_NO = #{reqNo}
+			AND ITM_SEQ = #{itmSeq}
+	</update>
+	<select id="selectAdDiarFileIdCnt" parameterType="egovMap" resultType="int">
+		SELECT COUNT(*) AS CNT
+		FROM AR_ITM WHERE DIAR_FILE_ID = #{fileId}
+	</select>
+
+	<select id="selectAddInfoList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			ADD_SEQ
+		  , ADD_DIV
+		  , RMK
+		  , REQ_NO
+		FROM AR_REQ_ADD_INFO
+		WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<insert id="insertAddInfoList" parameterType="egovMap">
+		<foreach collection="insAddInfoList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		    INTO AR_REQ_ADD_INFO (
+				  REQ_NO
+				, ADD_SEQ
+				, ADD_DIV
+				, RMK
+			) VALUES (
+				  #{item.reqNo}
+				,  (SELECT NVL(MAX(ADD_SEQ), 0)+(${index}+1) FROM AR_REQ_ADD_INFO WHERE REQ_NO = #{item.reqNo})
+				, #{item.addDiv}
+				, #{item.rmk}
+			)
+		</foreach>
+	</insert>
+
+	<update id="updateAddInfoList" parameterType="egovMap">
+		<foreach collection="updAddInfoList" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE AR_REQ_ADD_INFO SET
+				ADD_DIV = #{item.addDiv}
+				, RMK = #{item.rmk}
+			WHERE REQ_NO = #{item.reqNo} AND ADD_SEQ = #{item.addSeq}
+		</foreach>
+	</update>
+
+	<delete id="deleteAddInfoList" parameterType="egovMap">
+		<foreach collection="delAddInfoList" item="item" open="BEGIN" close=";END;" separator=";">
+			DELETE  FROM AR_REQ_ADD_INFO WHERE REQ_NO = #{item.reqNo} AND ADD_SEQ = #{item.addSeq}
+		</foreach>
+	</delete>
+</mapper>

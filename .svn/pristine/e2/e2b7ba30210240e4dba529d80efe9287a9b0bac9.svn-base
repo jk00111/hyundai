@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs10">
+	<select id="selectRsRfsdGrup1Lst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  RFSD_GRUP1_CD
+		, RFSD_GRUP1_NM
+		, CHNG_ID
+		, USE_YN
+		FROM RS_RFSD_GRUP1
+		ORDER BY RFSD_GRUP1_CD
+	</select>
+	<insert id="insertRsRfsdGrup1Lst" parameterType="egovMap">
+		<selectKey resultType="int" keyProperty="rfsdGrup1Cd" order="BEFORE">
+			SELECT NVL(MAX(RFSD_GRUP1_CD),0)+1 FROM RS_RFSD_GRUP1
+		</selectKey>
+		<foreach collection="addLst" index="index" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO RS_RFSD_GRUP1 (
+			  RFSD_GRUP1_CD
+			, RFSD_GRUP1_NM
+			, CHNG_ID
+			, CHNG_DATE
+			, USE_YN
+			) VALUES (
+			  #{rfsdGrup1Cd}+${index}
+			, #{item.rfsdGrup1Nm}
+			, #{chngId}
+			, SYSDATE
+			, #{item.useYn}
+			)
+		</foreach>
+	</insert>
+	<update id="updateRsRfsdGrup1Lst" parameterType="egovMap">
+		<foreach collection="uptLst" index="index" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE RS_RFSD_GRUP1 SET
+			  RFSD_GRUP1_NM = #{item.rfsdGrup1Nm}
+			, CHNG_ID = #{chngId}
+			, CHNG_DATE = SYSDATE
+			, USE_YN = #{item.useYn}
+			WHERE RFSD_GRUP1_CD = #{item.rfsdGrup1Cd}
+		</foreach>
+	</update>
+	<select id="selectRsRfsdGrup2Lst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  RFSD_GRUP1_CD
+		, RFSD_GRUP2_CD
+		, RFSD_GRUP2_NM
+		, CHNG_ID
+		, USE_YN
+		FROM RS_RFSD_GRUP2
+		WHERE RFSD_GRUP1_CD = #{rfsdGrup1Cd}
+		ORDER BY RFSD_GRUP2_CD
+	</select>
+	<select id="selectRsRfsdLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  R.RFSD_IDX
+		, R.RFSD_GRUP1_CD
+		, R.RFSD_GRUP2_CD
+		, R.SHLFE_DT
+		, R.DSUS_DT
+		, R.CHNG_ID
+		, R.CHNG_DATE
+		, R.MTLR_CD
+		, H.PRDT_NAME
+		, C.MTLR_CL_NM
+		, R.MAKR
+		FROM RS_RFSD R
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = R.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		WHERE R.RFSD_GRUP1_CD = #{rfsdGrup1Cd}
+		AND R.RFSD_GRUP2_CD = #{rfsdGrup2Cd}
+	</select>
+	<insert id="insertRsRfsdGrup2Lst" parameterType="egovMap">
+		<selectKey resultType="int" keyProperty="rfsdGrup2Cd" order="BEFORE">
+			SELECT NVL(MAX(RFSD_GRUP2_CD),0)+1 FROM RS_RFSD_GRUP2
+		</selectKey>
+		<foreach collection="addLst" index="index" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO RS_RFSD_GRUP2 (
+			  RFSD_GRUP1_CD
+			, RFSD_GRUP2_CD
+			, RFSD_GRUP2_NM
+			, CHNG_ID
+			, CHNG_DATE
+			, USE_YN
+			) VALUES (
+			  #{item.rfsdGrup1Cd}
+			, #{rfsdGrup2Cd}+${index}
+			, #{item.rfsdGrup2Nm}
+			, #{chngId}
+			, SYSDATE
+			, #{item.useYn}
+			)
+		</foreach>
+	</insert>
+	<update id="updateRsRfsdGrup2Lst" parameterType="egovMap">
+		<foreach collection="uptLst" index="index" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE RS_RFSD_GRUP2 SET
+			  RFSD_GRUP2_NM = #{item.rfsdGrup2Nm}
+			, CHNG_ID = #{chngId}
+			, CHNG_DATE = SYSDATE
+			, USE_YN = #{item.useYn}
+			WHERE RFSD_GRUP1_CD = #{item.rfsdGrup1Cd} AND RFSD_GRUP2_CD = #{item.rfsdGrup2Cd}
+		</foreach>
+	</update>
+	<select id="selectOmMtlrMstLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.MTLR_CL_CD
+		, C.MTLR_CL_NM
+		, M.PRDT_CODE
+		, H.PRDT_NAME
+		, M.MTLR_CD
+		FROM OM_MTLR_MST M
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		<where>
+			AND C.RFSD_YN = 'Y'
+			<if test='mtlrClCd != null and mtlrClCd != ""'>
+				AND M.MTLR_CL_CD = #{mtlrClCd}
+			</if>
+			<if test='mtlrClCd == null or mtlrClCd == ""'>
+				AND M.MTLR_CL_CD IN ('E', 'F')  <!-- 유해물질, 잔류물질 -->
+			</if>
+			<if test='prdtName != null and prdtName != ""'>
+				AND H.PRDT_NAME LIKE '%' || #{prdtName} || '%'
+			</if>
+		</where>
+	</select>
+	<delete id="deleteRsRfsdLst" parameterType="egovMap">
+		DELETE RS_RFSD
+		WHERE RFSD_GRUP1_CD = #{rfsdGrup1Cd}
+		AND RFSD_GRUP2_CD = #{rfsdGrup2Cd}
+	</delete>
+	<insert id="insertRsRfsdLst" parameterType="egovMap">
+		<selectKey resultType="int" keyProperty="rfsdIdx" order="BEFORE">
+			SELECT NVL(MAX(RFSD_IDX),0)+1 FROM RS_RFSD
+		</selectKey>
+		<foreach collection="addRfsdLst" index="index" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO RS_RFSD (
+			  RFSD_IDX
+			, RFSD_GRUP1_CD
+			, RFSD_GRUP2_CD
+			, SHLFE_DT
+			, DSUS_DT
+			, CHNG_ID
+			, CHNG_DATE
+			, MTLR_CD
+			, MAKR
+			) VALUES (
+			  #{rfsdIdx}+${index}
+			, #{rfsdGrup1Cd}
+			, #{rfsdGrup2Cd}
+			, #{item.shlfeDt}
+			, #{item.dsusDt}
+			, #{chngId}
+			, SYSDATE
+			, #{item.mtlrCd}
+			, #{item.makr}
+			)
+		</foreach>
+	</insert>
+</mapper>

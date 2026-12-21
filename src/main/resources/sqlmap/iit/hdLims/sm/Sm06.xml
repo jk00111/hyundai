@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm06">
+	<!-- 권한별 유저 목록 조회 -->
+	<select id="sm06.selectRoleUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.ROLE_NO, A.USER_CD, B.USER_ID, B.USER_NM, C.ROLE_GROUP_NM
+          FROM SMLM_ROLE_GP_USER A
+          LEFT OUTER JOIN SM_USER B
+            ON A.USER_CD = B.USER_CD
+          LEFT OUTER JOIN SMLM_ROLE_GP C
+            ON A.ROLE_NO = C.ROLE_NO
+		 WHERE A.ROLE_NO = #{roleNo}
+	</select>
+
+	<!-- 권한별 유저 저장 -->
+	<update id="sm06.saveRoleUser" parameterType="egovMap">
+		MERGE INTO SMLM_ROLE_GP_USER A
+		USING (
+			<foreach collection="list" item="item" index="idx" separator="UNION ALL">
+					  SELECT  #{item.roleNo} AS ROLE_NO,
+					          #{item.userCd} AS USER_CD
+					  FROM DUAL
+			</foreach>
+		) B
+		ON (A.ROLE_NO = B.ROLE_NO AND A.USER_CD = B.USER_CD )
+		WHEN NOT MATCHED THEN
+		INSERT (
+			ROLE_NO, USER_CD, CREATE_ID, CREATE_DATE
+		)
+     	VALUES(
+     		B.ROLE_NO, B.USER_CD, #{userId}, SYSDATE
+     	)
+	</update>
+
+	<!-- 권한별 유저 삭제 -->
+	<delete id="sm06.deleteRolpUser" parameterType="egovMap">
+		DELETE FROM SMLM_ROLE_GP_USER
+		 WHERE (ROLE_NO, USER_CD) IN (
+		 <foreach collection="delList" item="item" index="idx" separator="," >
+		 	(#{item.roleNo}, #{item.userCd})
+		 </foreach>
+		 )
+	</delete>
+
+</mapper>

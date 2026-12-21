@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm25">
+
+	<select id="cm25.selectListFarmFish" parameterType="egovMap" resultType="egovMap">
+		SELECT FARM_FISH_CD,
+		       FARM_FISH_AREA,
+		       (
+		       SELECT CODE_NAME
+			     FROM COM_CODE_DTL x1
+			    WHERE PRE_CODE = 'P26'
+			      AND X1.CODE  = A.FARM_FISH_AREA
+		       ) AS FARM_FISH_AREA_NM,
+		       FARM_FISH_SE,
+		       (
+		       SELECT CODE_NAME
+			     FROM COM_CODE_DTL x1
+			    WHERE PRE_CODE = 'P27'
+			      AND X1.CODE  = A.FARM_FISH_SE
+		       ) AS FARM_FISH_SE_NM,
+		       FARM_FISH_NM,
+		       ADDRS,
+		       ETC,
+		       USE_AT
+		  FROM PO_FARM_FISH A
+		 WHERE DEL_YN = 'N'
+		   AND USE_AT = 'Y'
+		 <if test="farmFishNm != null and farmFishNm != '' ">
+		   AND A.FARM_FISH_NM LIKE '%'||#{farmFishNm}||'%'
+		 </if>
+		 <if test="farmFishArea != null and farmFishArea != '' ">
+		   AND A.FARM_FISH_AREA = #{farmFishArea}
+		 </if>
+		 <if test="farmFishSe != null and farmFishSe != '' ">
+		   AND A.FARM_FISH_SE = #{farmFishSe}
+		 </if>
+	</select>
+
+</mapper>

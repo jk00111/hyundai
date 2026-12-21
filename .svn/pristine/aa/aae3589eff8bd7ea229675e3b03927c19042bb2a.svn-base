@@ -1,0 +1,160 @@
+#wrap {background:#f0f0f0;}
+html {background:#f0f0f0;}
+
+/*서브컨텐츠-상단*/
+#subConUpper {width:100%; height:41px; background: #fff !important;}
+.subConUpperInner {width:99%; min-width:1200px; height:41px; margin:0 auto; position: relative; line-height: 41px; background: #fff !important;}
+
+.subConTit {display:inline-block;}
+.path {display:inline-block; float:right;  font-size: 12px;}
+.path ul li {display:inline-block;}
+.path ul li a,
+.path span {display:inline-block; color:#777777; font-family:'NotoSansKR-Thin-Hestia';}
+
+/*서브메인컨텐츠*/
+.subCon {width:100%; height:100%; display: inline-block; background: #f0f0f0; padding-top:10px; padding-bottom:10px; position: relative; box-sizing:border-box;}
+.subConInner {min-width:1200px; height:100%; margin:0 auto; position: relative; padding-bottom: 49px; margin-bottom: 49px;}
+
+/*서브컨텐츠-레프트메뉴*/
+.subLeft {height:831px; background: #fff; display: block; float:left;}
+.subLeftMenu > ul > li {}
+.subLeftMenu > ul {margin-top:1px;}
+.subLeftMenu > ul > li > a {color:#333; font-size: 14px; width:100% height:39px; display: block; line-height: 39px; text-indent: 15px; position: relative;}
+.subLeftMenu > ul > li > a:hover {color:#fff; background: #348dcc;}
+.subLeftMenu > ul > li > a.on {color:#fff; background: #77a2eb;}
+.subLeftMenu > ul > li > a.close {color:#333; background: #fff;}
+
+.subLeftMenu > ul > li > ul {/*display: none;*/}
+.subLeftMenu > ul > li > ul.on {display: block;}
+
+.snbArrow_on {width:7px; height:8px; display: inline-block; background: url(../img/snbArrow_on.png); position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; right:13px;}
+
+.snbArrow_off {width:7px; height:8px; display: inline-block; background: url(../img/snbArrow_off.png); position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; right:13px;}
+
+.subLeftMenu > ul > li > ul > li > a {color:#585858; font-size: 12px; width:100%; height:24px; display: block; line-height: 24px; text-indent: 23px; transition-duration:0.2s;}
+.subLeftMenu > ul > li > ul > li > a:hover {color:#147db9; transition-duration:0.2s;}
+
+/*서브레프트 토글*/
+.subLeftToggle {width:100%; height:30px; background: #888; box-sizing: border-box; padding-left: 10px; line-height: 30px; position: relative; font-size: 12px; color:#fff; cursor: pointer;}
+.subLeftToggle:after {content: '◀'; font-size: 10px; position: absolute; right:10px; transition-duration:0.25s;}
+.subLeftToggle.open:after {transform:rotate(60deg); -webkit-transform:rotate(60deg); transition-duration:0.25s;}
+
+.subLeft.open {width:204px; transition-duration:0.5s;}
+.subLeft.close {width:30px; transition-duration:0.5s;}
+
+
+/*서브켄텐츠-라이트컨텐츠*/
+.subRightCon {background: #fff; display: block; float:left; overflow:hidden; position: absolute; left: 214px; margin-bottom: 49px !important; padding-bottom: 22px !important; box-sizing:border-box;}
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+.subRightCon {padding-bottom: 0 !important; margin-bottom: 17px !important;}
+}
+@-moz-document url-prefix() {
+.subRightCon {padding-bottom: 0 !important; margin-bottom: 17px !important;}
+}
+
+.subRightConbox {padding-top:12px; padding-bottom:22px; padding-left:22px; padding-right:22px; box-sizing:border-box; overflow:hidden; }
+.subRB {background:#f0f0f0; width: 100%; height:39px; display: block; padding-left:22px; padding-right:22px; position: relative; left:-22px; bottom:-11px;}
+
+.subConStit {width:100%; height:24px; display: block; position: relative; margin-top:12px; margin-bottom:12px;}
+.subConStit2 {width:100%; height:12px; display: block; position: relative; margin-top:12px; margin-bottom:12px;}
+.tbBtnBox {display: inline-block; position: absolute; right:0; top:0; margin-top:auto; bottom:0; margin-bottom:auto;}
+
+.bbsPageBox {width:100%; height:24px; display:block; position: relative; padding-top:20px; font-size: 12px; color:#666; box-sizing:border-box;}
+.bbsPageBox > * {display:inline-block;}
+.bbsPageBtnBox {float:right;}
+.bbsPageBtn {font-family:'NanumGothicBold'; color:#888888; font-size: 11px;}
+.bbsPageView {border: 1px solid #c2cad8; text-align: center; text-indent: 0px !important; width:43px; height:22px !important; padding-left:0 !important; display:inline-block;}
+
+.bbsPageBtnBox2 {width:100%; height:10px; display: block; position: relative; left:50%; margin-left: -100px; margin-top: 1     0px;}
+.bbsPageBtnBox2 span {}
+
+.subPopInner {padding: 0 8px 8px 8px; box-sizing:border-box; overflow:hidden;}
+
+/*제이쿼리UI-달력*/
+.dateBox {width:108px; height:24px; position: relative; display: inline-block;}
+.dateBox input{width:106px;}
+.ui-datepicker-trigger{position:absolute; right:1px; top:0;}
+
+.conBox {width:100%; height:100%; display:block; margin-bottom: 49px !important;}
+
+/*인라인*/
+.subConIl {display: inline-block; margin-left: 0.5%;}
+.subConIl:first-of-type {margin-left: 0 !important;}
+
+/*이미지+테이블*/
+.ptTb {overflow: hidden; border:1px solid #ddd; clear: both;}
+.ptTbImg {display:block; float:left;  width:300px; padding:10px; box-sizing: border-box;}
+.ptTbDcs {display:block; float:left; width:81.2%; padding:10px; box-sizing: border-box;}
+@media (max-width:1400px) {.ptTbDcs {width:67.2%;}}
+@media (min-width:1401px) {.ptTbDcs {width:71.2%;}}
+@media (min-width:1600px) {.ptTbDcs {width:77%;}}
+@media (min-width:1800px) {.ptTbDcs {width:79%;}}
+@media (min-width:1900px) {.ptTbDcs {width:81.2%;}}
+
+/*항목샘플*/
+.hT {width:23%;}
+
+.subConInner {width:99%; position: relative;}
+
+/*이미지테이블2*/
+
+@media (max-width:1000px;) {
+.subConUpperInner {width:100%; padding: 0 10px 0 10px; box-sizing: border-box;}
+.subConInner {width:99% !important; position: relative;}
+
+.subRightCon {width:83.8% !important; height:auto;}
+
+.subLeft {width:11%; height:auto;}
+
+.footerInner {width:99%;}
+
+.subRightCon.open {width:96.8%;}
+.subRightCon.close {width:83.8%;}
+}
+
+
+@media (max-width:1600px;) {
+.subRightCon {width:87.7% !important;}
+.subLeft {width:11%; height:auto;}
+
+.subRightCon.open {width:97%;}
+.subRightCon.close {width:86.7%;}
+}
+
+@media (max-width:1800px;) {
+.subRightCon {width:88.5% !important;}
+.subLeft {width:11%; height:auto;}
+
+.subRightCon.open {width:97.5%;}
+.subRightCon.close {width:88.5%;}
+}
+
+
+
+.conLine {border: 1px solid #ccc; padding: 10px; padding-top:0px; box-sizing: border-box; float:left;}
+.conLBox {display: inline-block; float: left;}
+
+.conLineBoxWdR {width:79%;}
+
+@media (max-width:1800px) {
+.conLineBoxWdR {width:75%;}
+}
+
+.conLineBoxWdR2 {width:76%;}
+.conLineBoxWdR3 {width:42%;}
+.conLineBoxWdR4 {width:57%;}
+.conLineBoxWdR5 {width:47%;}
+.conLineBoxWdR6 {width:46%;}
+.conLineBoxWdR7 {width:53%;}
+
+.gd_w50p { width:50%; float:left; }
+.gd_w50p:last-child { float:left; }
+.gd_w50p table { width:100%; }
+
+.mainPage {width:90px; height:36px; position: absolute; right:0; top:-32px;}
+.mainPage span {position: relative; top:-7px; font-size: 12px;}
+.mainPageBtn {width:23px; height:23px; display: inline-block; border-radius: 50%;}
+.mainPrevBtn {margin-right: 5px; background: #1fa7c5 url(../img/mainPrevBtnIco.png) no-repeat center center; transition-duration: 0.5s; cursor: pointer;}
+.mainPrevBtn:hover {background: #1091ad url(../img/mainPrevBtnIco.png) no-repeat center center; transition-duration: 0.5s;}
+.mainNextBtn {margin-left: 5px; background: #1fa7c5 url(../img/mainNextBtnIco.png) no-repeat center center; transition-duration: 0.5s; cursor: pointer;}
+.mainNextBtn:hover {background: #1091ad url(../img/mainNextBtnIco.png) no-repeat center center; transition-duration: 0.5s;}

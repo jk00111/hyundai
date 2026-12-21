@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs08">
+	<select id="selectRsRfsdChckLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  R.RFSD_IDX
+		, R.RFSD_GRUP1_CD
+		, G1.RFSD_GRUP1_NM
+		, R.RFSD_GRUP2_CD
+		, G2.RFSD_GRUP2_NM
+		, R.SHLFE_DT
+		, R.DSUS_DT
+		, R.CHNG_ID
+		, V.USER_NM AS CHNG_NM
+		, TO_CHAR(R.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+		, R.MTLR_CD
+		, H.PRDT_NAME
+		, C.MTLR_CL_NM
+		, R.MAKR
+		FROM RS_RFSD_CHCK_LIST L
+		LEFT JOIN RS_RFSD R ON R.RFSD_IDX = L.RFSD_IDX
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = R.CHNG_ID
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = R.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		LEFT JOIN RS_RFSD_GRUP1 G1 ON G1.RFSD_GRUP1_CD = R.RFSD_GRUP1_CD
+		LEFT JOIN RS_RFSD_GRUP2 G2 ON G2.RFSD_GRUP2_CD = R.RFSD_GRUP2_CD
+		<where>
+			<if test='rfsdChckIdx != null and rfsdChckIdx != ""'>
+				AND L.RFSD_CHCK_IDX = #{rfsdChckIdx}
+			</if>
+		</where>
+		ORDER BY R.RFSD_IDX
+	</select>
+	<insert id="insertRsRfsdChck" parameterType="egovMap">
+		<selectKey resultType="int" keyProperty="rfsdChckIdx" order="BEFORE">
+			SELECT NVL(MAX(RFSD_CHCK_IDX),0)+1 FROM RS_RFSD_CHCK
+		</selectKey>
+		INSERT INTO RS_RFSD_CHCK (
+		  RFSD_CHCK_IDX
+		, SUBJECT
+		, CHCK_DT
+		, CHCK_RST
+		, FILE_ID
+		, SKIL_ID
+		, CHCK_ID
+		, CHCK_DATE
+		) VALUES (
+		  #{rfsdChckIdx}
+		, #{subject}
+		, #{chckDt}
+		, #{chckRst}
+		, #{fileId}
+		, #{skilId}
+		, #{chckId}
+		, SYSDATE
+		)
+	</insert>
+	<insert id="insertRsRfsdChckLst" parameterType="egovMap">
+		<foreach collection="addRfsdLst" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+			INTO RS_RFSD_CHCK_LIST (
+			  RFSD_CHCK_IDX
+			, RFSD_IDX
+			) VALUES (
+			  #{rfsdChckIdx}
+			, #{item.rfsdIdx}
+			)
+		</foreach>
+	</insert>
+	<delete id="deleteRsRfsdChckLst" parameterType="egovMap">
+		DELETE RS_RFSD_CHCK_LIST
+		WHERE RFSD_CHCK_IDX = #{rfsdChckIdx}
+	</delete>
+	<update id="updateRsRfsdChck" parameterType="egovMap">
+		UPDATE RS_RFSD_CHCK SET
+		  SUBJECT = #{subject}
+		, CHCK_DT = #{chckDt}
+		, CHCK_RST = #{chckRst}
+		, FILE_ID = #{fileId}
+		, SKIL_ID = #{skilId}
+		, CHCK_ID = #{chckId}
+		, CHCK_DATE = SYSDATE
+		WHERE RFSD_CHCK_IDX = #{rfsdChckIdx}
+	</update>
+	<update id="confirmRsRfsdChck" parameterType="egovMap">
+		UPDATE RS_RFSD_CHCK SET
+		  STATE = #{state}
+		, SKIL_ID = #{skilId}
+		, CHCK_ID = #{chckId}
+		, CHCK_DATE = SYSDATE
+		WHERE RFSD_CHCK_IDX = #{rfsdChckIdx}
+	</update>
+</mapper>

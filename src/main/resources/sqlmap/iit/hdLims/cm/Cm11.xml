@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm11">
+	<select id="cm11.selectListLabUser" parameterType="egovMap" resultType="egovMap">
+		SELECT A.USER_CD AS USER_CD,
+		       HD_ORGCHT_JOB_YN,
+		       USER_ID,
+		       LAB_SE_YN,
+		       LAB_DEPT_CD,
+		       USER_NM,
+		       BROFC,
+		       DEPT_CD,
+		       POSITON_CD,
+		       ROLE_CD,
+		       USER_MAIL,
+		       OFFICE_TEL,
+		       MOBILE_TEL,
+		       SORTKEY,
+		       ACC_TERMS_DATE,
+		       SUBST_ID,
+		       SUBST_START_DT,
+		       SUBST_END_DT,
+		       USE_YN
+		 FROM SM_USER A
+		 LEFT JOIN SM_RSCR_INFO S2 ON A.USER_CD = S2.USER_CD
+		WHERE A.LAB_SE_YN = 'Y'
+		  AND A.USE_YN    = 'Y'
+		  AND S2.USER_CD IS NOT NULL
+		<if test='userNm != null and userNm != ""'>
+			AND A.USER_NM LIKE '%'||#{userNm}||'%'
+		</if>
+	</select>
+</mapper>
