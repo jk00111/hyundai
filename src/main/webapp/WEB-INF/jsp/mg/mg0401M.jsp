@@ -261,6 +261,12 @@
                 alert("결재가 완료되었거나 진행중입니다.");
                 return;
             }
+            // 참여인원 필수 확인: 화면 그리드가 아니라 저장된 참여인원 기준으로 확인한다.
+            var edmnUserLst = fnAjaxAction2("mg/gmEdmnUserSelect.lims", JSON.stringify({edmnIdx: saveForm.edmnIdx.value}), 'POST');
+            if (!edmnUserLst || edmnUserLst.length < 1) {
+                alert("참여인원을 1명 이상 등록하고 저장한 후 승인요청 해주세요.");
+                return;
+            }
             var checks = AUIGrid.getCheckedRowItems("#grid_wrap03");
 
             var data = {};
@@ -506,8 +512,12 @@
         <table class="tb02 mgT5 mgB5">
             <tr>
                 <th class="wd10p">교육명</th>
-                <td colspan="3">
+                <td>
                     <input type="text" id="subject" name="subject" class="wd100p"/>
+                </td>
+                <th>등록자</th>
+                <td>
+                    <input type="text" id="chngNm" name="chngNm" class="wd100p"/>
                 </td>
                 <th class="wd10p">시작일</th>
                 <td>

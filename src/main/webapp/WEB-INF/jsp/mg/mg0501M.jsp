@@ -318,8 +318,12 @@ function getReturnValueLab(data){
 	<table class="tb02 mgT5 mgB5">
 		<tr>
 	    <th class="wd10p">교육명</th>
-	    <td colspan="3">
+	    <td>
 	    	<input type="text" id="subject" name="subject" class="wd100p"/>
+	    </td>
+	    <th>등록자</th>
+	    <td>
+	    	<input type="text" id="chngNm" name="chngNm" class="wd100p"/>
 	    </td>
 	    <th class="wd10p">시작일</th>
 	    <td>

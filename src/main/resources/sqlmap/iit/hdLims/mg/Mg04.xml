@@ -197,6 +197,9 @@
 			<if test="tkawyState != null and tkawyState !='' ">
 				AND G.TKAWY_STATE = #{tkawyState}
 			</if>
+			<if test="chngNm != null and chngNm !='' ">
+				AND S.USER_NM LIKE '%' || #{chngNm} || '%'
+			</if>
 			 <if test="inexIe != null and inexIe != '' ">
 		    	<if test="inexIe == 'E'.toString() ">
             		AND G.INEX_IE = 'E'

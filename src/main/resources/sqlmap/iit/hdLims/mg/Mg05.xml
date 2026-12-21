@@ -34,6 +34,9 @@
 			<if test="subject != null and subject !='' ">
 				AND G.SUBJECT = #{subject}
 			</if>
+			<if test="chngNm != null and chngNm !='' ">
+				AND S.USER_NM LIKE '%' || #{chngNm} || '%'
+			</if>
 			<if test="edcPlace != null and edcPlace !='' ">
 				AND G.EDC_PLACE = #{edcPlace}
 			</if>

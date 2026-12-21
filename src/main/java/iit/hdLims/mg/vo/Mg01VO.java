@@ -26,6 +26,7 @@ public class Mg01VO extends CommonVO {
     private String rsfc06Cd,rsfc08Cd,rsfc010Cd,rsfc011Cd,rsfc012Cd,rsfc013Cd,rsfc014Cd;
     private String rsfc06,rsfc08,rsfc010,rsfc011,rsfc012,rsfc013,rsfc014,cfDt,cfNo,docSeq,rsfc01_1,rsfc01Cd_1,rsfc04_1,rsfc04Cd_1,rsfc01z,rsfc01Cdz,rsfc04z,rsfc04Cdz;
     private String auditYn;
+    private String chngNm; // 등록자명 검색 조건 (교육 목록)
 
 
 	/**
@@ -1723,6 +1724,19 @@ public class Mg01VO extends CommonVO {
 	 */
 	public void setAuditYn(String auditYn) {
 		this.auditYn = auditYn;
+	}
+
+	/**
+	 * @return the chngNm
+	 */
+	public String getChngNm() {
+		return chngNm;
+	}
+	/**
+	 * @param chngNm the chngNm to set
+	 */
+	public void setChngNm(String chngNm) {
+		this.chngNm = chngNm;
 	}
 
 
