@@ -46,7 +46,7 @@ $(document).ready(function () {
     fnDatePickerImg("sampleArivDt", sampleArivDt, true);
 
     if (fnIsEmpty(reqDt)) {
-        $('#deadlineDt').datepicker("setDate", fnGetToday(0, 14));
+        $('#deadlineDt').datepicker("setDate", fnDayAdd(fnGetToday(0, 0), 21));
     }
 
     var data = {
@@ -852,7 +852,7 @@ function initEvent(fileObj) {
 
     //의뢰일 변경
     $('#reqDt').datepicker().change(function () {
-        $('#deadlineDt').datepicker("setDate", fnDayAdd($(this).val(), 14));
+        $('#deadlineDt').datepicker("setDate", fnDayAdd($(this).val(), 21));
     });
 
 

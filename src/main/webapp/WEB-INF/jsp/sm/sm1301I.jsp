@@ -318,7 +318,7 @@ TODO 2. WIS 코드 팝업
         fnDatePickerImg("sampleArivDt", sampleArivDt, true);
 
         if (fnIsEmpty(reqDt)) {
-            $('#deadlineDt').datepicker("setDate", fnGetToday(0, 14));
+            $('#deadlineDt').datepicker("setDate", fnDayAdd(fnGetToday(0, 0), 21));
         }
 
         var data = {
@@ -832,7 +832,7 @@ TODO 2. WIS 코드 팝업
 
         //의뢰일 변경
         $('#reqDt').datepicker().change(function () {
-            $('#deadlineDt').datepicker("setDate", fnDayAdd($(this).val(), 14));
+            $('#deadlineDt').datepicker("setDate", fnDayAdd($(this).val(), 21));
         });
 
 
