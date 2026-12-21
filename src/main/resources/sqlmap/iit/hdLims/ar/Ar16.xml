@@ -8,6 +8,9 @@
 		A.REQ_NO,
         A.REQ_TITLE,
         A.REQ_DT,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L01' AND X.CODE = A.REQ_SE1) AS REQ_SE1_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L02' AND X.CODE = A.REQ_SE2) AS REQ_SE2_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L03' AND X.CODE = A.REQ_SE3) AS REQ_SE3_NM,
         ARS.SMP_NO,
         ARS.SMP_NM,
         ARS.PRDLST_NM,
@@ -88,6 +91,15 @@
 		    <if test="mnfct !=null and mnfct != ''">
 		    	AND ARS.MNFCT LIKE '%'|| #{mnfct} ||'%'
 		    </if>
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
       ORDER BY A.REQ_NO DESC
 	</select>
 
@@ -96,6 +108,9 @@
 		A.REQ_NO,
         A.REQ_TITLE,
         A.REQ_DT,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L01' AND X.CODE = A.REQ_SE1) AS REQ_SE1_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L02' AND X.CODE = A.REQ_SE2) AS REQ_SE2_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L03' AND X.CODE = A.REQ_SE3) AS REQ_SE3_NM,
         ARS.SMP_NO,
         ARS.SMP_NM,
         ARS.PRDLST_NM,

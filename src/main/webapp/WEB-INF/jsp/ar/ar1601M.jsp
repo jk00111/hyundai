@@ -15,6 +15,14 @@
 	<form id="searchForm" name="searchForm" onsubmit="return false;">
 	<table class="tb02 mgT10 mgB20">
 		<tr>
+			<th class="wd8p">의뢰구분</th>
+			<td colspan="5">
+				<select id="reqSe1" name="reqSe1" class="wd20p"></select>
+				<select id="reqSe2" name="reqSe2" class="wd20p"></select>
+				<select id="reqSe3" name="reqSe3" class="wd20p"></select>
+			</td>
+		</tr>
+		<tr>
 			<th class="wd8p">의뢰일</th>
 			<td>
 				<div class="dateBox dateBox1"><input type="text" id="reqDtStr" name="reqDtStr" /></div>
@@ -86,6 +94,12 @@ $(document).ready(function() {
 	$('#reqDtStr').val(fnGetToday(1,0));
 	$('#reqDtEnd').val(fnGetToday(0,0));
 
+	// 의뢰구분(대/중/소분류) 콤보 - 통합조회와 같은 공통코드 L01, L02, L03
+	var codeList = fnAjaxAction2("cm01/selectCodeList.lims", JSON.stringify({"list":[{"preCode":"L01"},{"preCode":"L02"},{"preCode":"L03"}]}), 'POST');
+	jsonComboForm("reqSe1", "null", "ALLNAME", "searchForm", getCodeList(codeList, "L01"));
+	jsonComboForm("reqSe2", "null", "ALLNAME", "searchForm", getCodeList(codeList, "L02"));
+	jsonComboForm("reqSe3", "null", "ALLNAME", "searchForm", getCodeList(codeList, "L03"));
+
 	initGrid();
 	initEvent();
 	$('#ar16MBtn02').click();
@@ -114,6 +128,9 @@ function initGrid(){
 					{ dataField : "reqNo", headerText : "의뢰번호", width : 100 },
 					{ dataField : "reqTitle", headerText : "의뢰제목", width : 180, style : "tbLft" },
 					{ dataField : "reqDt", headerText : "의뢰일자", width : 100},
+					{ dataField : "reqSe1Nm", headerText : "대분류", width : 100, style : "tbLft"},
+					{ dataField : "reqSe2Nm", headerText : "중분류", width : 100, style : "tbLft"},
+					{ dataField : "reqSe3Nm", headerText : "소분류", width : 100, style : "tbLft"},
 					{ dataField : "smpNo", headerText : "시료번호", width : 100},
 					{ dataField : "storeNm", headerText : "점", width : 100},
 					{ dataField : "brandNm", headerText : "브랜드", width : 100},

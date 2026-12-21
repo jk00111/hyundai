@@ -83,8 +83,45 @@ public class ArItmVO extends CommonVO {
     private String smpQy;
 	private String smpUnit;
 	private String mnfct;
+	private String reqSe1, reqSe2, reqSe3; // 의뢰구분(대/중/소분류) 검색 조건 (세부조회)
 
 
+	/**
+	 * @return the reqSe1
+	 */
+	public String getReqSe1() {
+		return reqSe1;
+	}
+	/**
+	 * @param reqSe1 the reqSe1 to set
+	 */
+	public void setReqSe1(String reqSe1) {
+		this.reqSe1 = reqSe1;
+	}
+	/**
+	 * @return the reqSe2
+	 */
+	public String getReqSe2() {
+		return reqSe2;
+	}
+	/**
+	 * @param reqSe2 the reqSe2 to set
+	 */
+	public void setReqSe2(String reqSe2) {
+		this.reqSe2 = reqSe2;
+	}
+	/**
+	 * @return the reqSe3
+	 */
+	public String getReqSe3() {
+		return reqSe3;
+	}
+	/**
+	 * @param reqSe3 the reqSe3 to set
+	 */
+	public void setReqSe3(String reqSe3) {
+		this.reqSe3 = reqSe3;
+	}
     /**
 	 * @return the mnfct
 	 */
