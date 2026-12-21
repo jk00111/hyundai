@@ -1,0 +1,5 @@
+M	src/main/java/iit/hdLims/mg/vo/Mg01VO.java
+M	src/main/resources/sqlmap/iit/hdLims/mg/Mg04.xml
+M	src/main/resources/sqlmap/iit/hdLims/mg/Mg05.xml
+M	src/main/webapp/WEB-INF/jsp/mg/mg0401M.jsp
+M	src/main/webapp/WEB-INF/jsp/mg/mg0501M.jsp
