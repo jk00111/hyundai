@@ -181,6 +181,37 @@ function popEvent(){
 
 		AUIGrid.setAllCheckedRows("#popGrid_wrap", false);
 	});
+	//시험항목 목록 더블클릭 시 해당 건만 바로 추가 (추가 버튼과 같은 형태, 이미 추가된 건은 제외)
+	AUIGrid.bind("#popGrid_wrap", "cellDoubleClick", function(event){
+		var value = event.item;
+		if(fnIsEmpty(value)){
+			return;
+		}
+		var addItem = {
+			repsItmCd:value.testitmCd,
+			repsItmNm:value.korNm,
+			repsEngNm:value.engNm,
+			dtlItmYn:"N",
+			dtlItmYnTemp:"N",
+			itmCd:value.testitmCd,
+			itmNm:'',
+			engNm:'',
+			abrv:value.abrv,
+			itmFee:value.itmFee,
+			itmGrpSeq:""
+		};
+		var isSome = false;
+		$(AUIGrid.getGridData("#popGrid2_wrap")).each(function(index, entry) {
+			var target = $.extend({}, entry);
+			delete target._$uid;
+			if(compare(addItem, target)){
+				isSome = true;
+			}
+		});
+		if(!isSome){
+			AUIGrid.addRow("#popGrid2_wrap", addItem, 'last');
+		}
+	});
 	var toDateTime = getToDateTime();
 	var itmGrpIdx  = 1;
 
