@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar16">
+
+	<select id="ar16.totalSelect" parameterType="egovMap" resultType="egovMap">
+	SELECT
+		' ' AS RDMS_ID,
+		A.REQ_NO,
+        A.REQ_TITLE,
+        A.REQ_DT,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L01' AND X.CODE = A.REQ_SE1) AS REQ_SE1_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L02' AND X.CODE = A.REQ_SE2) AS REQ_SE2_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L03' AND X.CODE = A.REQ_SE3) AS REQ_SE3_NM,
+        ARS.SMP_NO,
+        ARS.SMP_NM,
+        ARS.PRDLST_NM,
+        (SELECT CODE_NAME
+        	FROM COM_CODE_DTL X
+            WHERE X.PRE_CODE = 'L11'
+            AND X.CODE = ARS.SMP_JDG
+         )AS SMP_JDG,
+         ARI.REPS_ITM_NM,
+         ARI.ITM_NM,
+         ARI.LAB_CD,
+          SMV.USER_NM AS RST_NM,
+          (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L28' AND X.CODE = ARI.RST_VAL) AS RST_VAL,
+          ARI.MARK_VAL,
+          ARI.ITM_JDG,
+          DD.CODE_NAME AS REQ_STATE,
+          BRAND.CODE_NAME AS STORE_NM,
+          BRAND.BRAND_NM AS BRAND_NM,
+          ARI.SPEC_VAL,
+          ARS.SMP_RM,
+          ARS.WIS_CD,
+          ARS.MNFCT
+     FROM AR_REQ A
+     LEFT OUTER JOIN COM_CODE_DTL B
+        ON A.REQ_OBJ_SE = B.CODE
+        AND B.PRE_CODE   = 'L04'
+     LEFT OUTER JOIN DRMONE_DEPT D
+         ON A.REQ_DEPT_CD = D.DEPTCODE
+     LEFT OUTER JOIN AR_SMP ARS
+         ON A.REQ_NO = ARS.REQ_NO
+     LEFT OUTER JOIN AR_ITM ARI
+         ON ARS.REQ_NO = ARI.REQ_NO AND ARS.SMP_NO = ARI.SMP_NO
+     LEFT OUTER JOIN COM_CODE_DTL DD ON DD.PRE_CODE = 'L09' AND DD.CODE = A.REQ_STATE
+     LEFT OUTER JOIN SM_USER_VIEW SMV ON ARI.RST_ID = SMV.USER_ID
+     LEFT JOIN
+          (SELECT AA.BRAND_MST_CD,
+                  AA.BROFC,
+                  AA.BRAND_CD,
+                  CC.CODE_NAME,
+                  BB.BRAND_NM
+             FROM SM_BRAND_MST AA, SM_BRAND_INFO BB, COM_CODE_DTL CC
+            WHERE     AA.BRAND_CD = BB.BRAND_CD
+                  AND AA.BROFC = CC.CODE
+                  AND CC.PRE_CODE = 'P05') BRAND
+       ON ARS.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+     WHERE
+     	A.REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+     		<if test="reqNo !=null and reqNo != ''">
+		    	AND A.REQ_NO LIKE '%'|| #{reqNo} ||'%'
+		    </if>
+		    <if test="smpNo !=null and smpNo != ''">
+		    	AND ARS.SMP_NO LIKE '%'|| #{smpNo} ||'%'
+		    </if>
+		    <if test="reqTitle !=null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'|| #{reqTitle} ||'%'
+		    </if>
+		    <if test="prdlstNm !=null and prdlstNm != ''">
+		    	AND ARS.PRDLST_NM  LIKE '%'|| #{prdlstNm}||'%'
+		    </if>
+		    <if test="smpNm !=null and smpNm != ''">
+		    	AND ARS.SMP_NM LIKE '%'|| #{smpNm}||'%'
+		    </if>
+		    <if test="repsItmNm !=null and repsItmNm != ''">
+		    	AND ARI.REPS_ITM_NM LIKE '%'|| #{repsItmNm}||'%'
+		    </if>
+		    <if test="itmNm !=null and itmNm != ''">
+		    	AND ARI.ITM_NM LIKE '%'|| #{itmNm}||'%'
+		    </if>
+		    <if test="rstNm !=null and rstNm != ''">
+		    	AND SMV.USER_NM LIKE '%'|| #{rstNm}||'%'
+		    </if>
+		     <if test="smpRm !=null and smpRm != ''">
+		    	AND ARS.SMP_RM LIKE '%'|| #{smpRm}||'%'
+		    </if>
+		    <if test="wisCd !=null and wisCd != ''">
+		    	AND ARS.WIS_CD LIKE '%'|| #{wisCd}||'%'
+		    </if>
+		    <if test="mnfct !=null and mnfct != ''">
+		    	AND ARS.MNFCT LIKE '%'|| #{mnfct} ||'%'
+		    </if>
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
+      ORDER BY A.REQ_NO DESC
+	</select>
+
+		<select id="ar16.ar16SmpBarcode" parameterType="egovMap" resultType="egovMap">
+	SELECT
+		A.REQ_NO,
+        A.REQ_TITLE,
+        A.REQ_DT,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L01' AND X.CODE = A.REQ_SE1) AS REQ_SE1_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L02' AND X.CODE = A.REQ_SE2) AS REQ_SE2_NM,
+        (SELECT CODE_NAME FROM COM_CODE_DTL X WHERE X.PRE_CODE = 'L03' AND X.CODE = A.REQ_SE3) AS REQ_SE3_NM,
+        ARS.SMP_NO,
+        ARS.SMP_NM,
+        ARS.PRDLST_NM,
+        (SELECT CODE_NAME
+        	FROM COM_CODE_DTL X
+            WHERE X.PRE_CODE = 'L11'
+            AND X.CODE = ARS.SMP_JDG
+         )AS SMP_JDG,
+         ARI.REPS_ITM_NM,
+         ARI.ITM_NM,
+         ARI.LAB_CD,
+         (SELECT USER_NM
+          	FROM SM_USER_VIEW X1
+          	WHERE X1.USER_ID = ARI.RST_ID
+          ) AS RST_NM,
+          ARI.RST_VAL,
+          ARI.MARK_VAL,
+          ARI.ITM_JDG
+     FROM AR_REQ A
+     LEFT OUTER JOIN COM_CODE_DTL B
+        ON A.REQ_OBJ_SE = B.CODE
+        AND B.PRE_CODE   = 'L04'
+     LEFT OUTER JOIN DRMONE_DEPT D
+         ON A.REQ_DEPT_CD = D.DEPTCODE
+     LEFT OUTER JOIN AR_SMP ARS
+         ON A.REQ_NO = ARS.REQ_NO
+     JOIN AR_ITM ARI
+         ON ARS.REQ_NO = ARI.REQ_NO AND ARS.SMP_NO = ARI.SMP_NO
+     WHERE
+     	ARS.SMP_NO = #{smpNo}
+	</select>
+
+
+</mapper>
