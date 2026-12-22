@@ -59,37 +59,37 @@
      WHERE
      	A.REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
      		<if test="reqNo !=null and reqNo != ''">
-		    	AND A.REQ_NO LIKE '%'|| #{reqNo} ||'%'
+		    	AND UPPER(A.REQ_NO) LIKE '%'|| UPPER(#{reqNo}) ||'%'
 		    </if>
 		    <if test="smpNo !=null and smpNo != ''">
-		    	AND ARS.SMP_NO LIKE '%'|| #{smpNo} ||'%'
+		    	AND UPPER(ARS.SMP_NO) LIKE '%'|| UPPER(#{smpNo}) ||'%'
 		    </if>
 		    <if test="reqTitle !=null and reqTitle != ''">
-		    	AND A.REQ_TITLE LIKE '%'|| #{reqTitle} ||'%'
+		    	AND UPPER(A.REQ_TITLE) LIKE '%'|| UPPER(#{reqTitle}) ||'%'
 		    </if>
 		    <if test="prdlstNm !=null and prdlstNm != ''">
-		    	AND ARS.PRDLST_NM  LIKE '%'|| #{prdlstNm}||'%'
+		    	AND UPPER(ARS.PRDLST_NM) LIKE '%'|| UPPER(#{prdlstNm}) ||'%'
 		    </if>
 		    <if test="smpNm !=null and smpNm != ''">
-		    	AND ARS.SMP_NM LIKE '%'|| #{smpNm}||'%'
+		    	AND UPPER(ARS.SMP_NM) LIKE '%'|| UPPER(#{smpNm}) ||'%'
 		    </if>
 		    <if test="repsItmNm !=null and repsItmNm != ''">
-		    	AND ARI.REPS_ITM_NM LIKE '%'|| #{repsItmNm}||'%'
+		    	AND UPPER(ARI.REPS_ITM_NM) LIKE '%'|| UPPER(#{repsItmNm}) ||'%'
 		    </if>
 		    <if test="itmNm !=null and itmNm != ''">
-		    	AND ARI.ITM_NM LIKE '%'|| #{itmNm}||'%'
+		    	AND UPPER(ARI.ITM_NM) LIKE '%'|| UPPER(#{itmNm}) ||'%'
 		    </if>
 		    <if test="rstNm !=null and rstNm != ''">
-		    	AND SMV.USER_NM LIKE '%'|| #{rstNm}||'%'
+		    	AND UPPER(SMV.USER_NM) LIKE '%'|| UPPER(#{rstNm}) ||'%'
 		    </if>
 		     <if test="smpRm !=null and smpRm != ''">
-		    	AND ARS.SMP_RM LIKE '%'|| #{smpRm}||'%'
+		    	AND UPPER(ARS.SMP_RM) LIKE '%'|| UPPER(#{smpRm}) ||'%'
 		    </if>
 		    <if test="wisCd !=null and wisCd != ''">
-		    	AND ARS.WIS_CD LIKE '%'|| #{wisCd}||'%'
+		    	AND UPPER(ARS.WIS_CD) LIKE '%'|| UPPER(#{wisCd}) ||'%'
 		    </if>
 		    <if test="mnfct !=null and mnfct != ''">
-		    	AND ARS.MNFCT LIKE '%'|| #{mnfct} ||'%'
+		    	AND UPPER(ARS.MNFCT) LIKE '%'|| UPPER(#{mnfct}) ||'%'
 		    </if>
 		    <if test="reqSe1 !=null and reqSe1 != ''">
 		    	AND A.REQ_SE1 = #{reqSe1}
