@@ -319,7 +319,7 @@
             <span id="om1001MbulkCtrl" style="display: none;">
                 <strong id="om1001MbulkCnt">선택 0건</strong>
                 <span class="mgL5 mgR5">담당자</span>
-                <select id="om1001MbulkChrgId" class="wd120"></select>
+                <select id="om1001MbulkChrgId" class="wd140"></select>
                 <button type="button" id="om1001Mbtn05" class="tbBtn mgL5">선택한 행에 적용</button>
             </span>
         </div>
