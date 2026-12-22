@@ -139,6 +139,8 @@
             // 줄번호 칼럼 렌더러 출력
             showRowNumColumn: true,
             rowNumHeaderText: "번호",
+            // 담당자 일괄변경 대상 선택용 체크박스
+            showRowCheckColumn: true,
             editable: true,
             showStateColumn: true,
             noDataMessage: "조회 목록이 없습니다.",
@@ -146,6 +148,78 @@
         };
         // 실제로 #grid_wrap 에 그리드 생성
         AUIGrid.create("#grid_om1001M", columnLayout, auiGridProps);
+
+        initBulkChrg(labUsers);
+    }
+
+    // 화면을 다시 열면 이 스크립트가 전역에서 다시 실행되므로 const가 아니라 var로 둔다.
+    var BULK_CHRG_HINT = "행을 체크하면 담당자를 일괄 변경할 수 있습니다.";
+
+    // 담당자 일괄변경 줄: 체크한 행이 있을 때만 콤보와 적용 버튼을 보여 준다.
+    function refreshBulkChrg(hint) {
+        const cnt = AUIGrid.getCheckedRowItems("#grid_om1001M").length;
+        if (cnt > 0) {
+            $('#om1001MbulkCnt').text("선택 " + cnt + "건");
+            $('#om1001MbulkHint').hide();
+            $('#om1001MbulkCtrl').show();
+        } else {
+            $('#om1001MbulkCtrl').hide();
+            if (hint !== undefined) {
+                $('#om1001MbulkHint').text(hint);
+            }
+            $('#om1001MbulkHint').show();
+        }
+    }
+
+    function initBulkChrg(labUsers) {
+        const gridId = "#grid_om1001M";
+
+        // 그리드 담당자 칸과 같은 목록을 쓴다.
+        const $chrg = $('#om1001MbulkChrgId');
+        $chrg.append($('<option>').val("").text("변경할 담당자 선택"));
+        labUsers.forEach((user) => {
+            $chrg.append($('<option>').val(user.code).text(user.codeName));
+        });
+
+        // 체크 상태가 바뀔 때마다 일괄변경 줄 갱신
+        AUIGrid.bind(gridId, "rowCheckClick", () => refreshBulkChrg(BULK_CHRG_HINT));
+        AUIGrid.bind(gridId, "rowAllChkClick", () => refreshBulkChrg(BULK_CHRG_HINT));
+        // 전체선택 체크박스 등 위 이벤트로 잡히지 않는 경우 대비
+        $(gridId).on("click", () => {
+            setTimeout(() => {
+                if (AUIGrid.getCheckedRowItems(gridId).length > 0 || $('#om1001MbulkCtrl').is(':visible')) {
+                    refreshBulkChrg(BULK_CHRG_HINT);
+                }
+            }, 0);
+        });
+
+        // 선택한 행에 적용: 화면 값만 바꾸고, DB 반영은 저장 버튼으로 한다.
+        $('#om1001Mbtn05').click(() => {
+            const checkedItems = AUIGrid.getCheckedRowItems(gridId);
+            if (checkedItems.length <= 0) {
+                alert("체크된 행이 없습니다.");
+                return;
+            }
+            const chrgId = $chrg.val();
+            if (fnIsEmpty(chrgId)) {
+                alert("변경할 담당자를 선택해주세요.");
+                $chrg.focus();
+                return;
+            }
+            let changedCnt = 0;
+            checkedItems.forEach((checked) => {
+                if (checked.item.mtlrChrgId !== chrgId) {
+                    AUIGrid.updateRow(gridId, {mtlrChrgId: chrgId}, checked.rowIndex);
+                    changedCnt++;
+                }
+            });
+            AUIGrid.setAllCheckedRows(gridId, false);
+            const chrgNm = gridComboLabel(labUsers, chrgId);
+            $chrg.val("");
+            refreshBulkChrg(changedCnt > 0
+                ? changedCnt + "건의 담당자를 " + chrgNm + "(으)로 바꿨습니다. 저장을 눌러야 반영됩니다."
+                : "선택한 행은 이미 담당자가 " + chrgNm + "입니다.");
+        });
     }
 
     function initBtn() {
@@ -153,6 +227,9 @@
         const om1002Pop = new LayerPop('subWrap', 'om/om1002P.lims');
 
         $('#om1001Mbtn01').click(() => {
+            // 재조회하면 체크가 풀리므로 일괄변경 줄도 처음 상태로 돌린다.
+            AUIGrid.setAllCheckedRows("#grid_om1001M", false);
+            refreshBulkChrg(BULK_CHRG_HINT);
             fn_search_grid("om/selectOmMtlrMstList.lims", "om1001MsearchForm", "#grid_om1001M");
         });
         //엔터조회 이벤트
@@ -236,6 +313,16 @@
                 </td>
             </tr>
         </table>
+        <!-- 담당자 일괄변경 줄: 체크한 행이 있을 때만 콤보와 버튼이 보인다. (콤보에 name을 주지 않아 조회 조건으로 넘어가지 않는다) -->
+        <div id="om1001MbulkBar" style="height: 28px; line-height: 28px; margin-bottom: 5px;">
+            <span id="om1001MbulkHint" style="color: #999;">행을 체크하면 담당자를 일괄 변경할 수 있습니다.</span>
+            <span id="om1001MbulkCtrl" style="display: none;">
+                <strong id="om1001MbulkCnt">선택 0건</strong>
+                <span class="mgL5 mgR5">담당자</span>
+                <select id="om1001MbulkChrgId" class="wd120"></select>
+                <button type="button" id="om1001Mbtn05" class="tbBtn mgL5">선택한 행에 적용</button>
+            </span>
+        </div>
         <div id="grid_om1001M" class="gridResize"></div>
     </form>
     <div id="popDiv"></div>
