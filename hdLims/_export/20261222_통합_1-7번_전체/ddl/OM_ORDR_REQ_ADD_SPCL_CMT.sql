@@ -1,0 +1,3 @@
+-- 구매요청 특이사항 컬럼 추가 (소스 배포 전에 먼저 적용)
+ALTER TABLE OM_ORDR_REQ ADD (SPCL_CMT VARCHAR2(500));
+COMMENT ON COLUMN OM_ORDR_REQ.SPCL_CMT IS '구매요청 특이사항';

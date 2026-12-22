@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om03">
+
+    <!-- 구매 정보 목록 조회-->
+    <select id="selectMyOmMtlrMstLst" parameterType="egovMap" resultType="egovMap">
+        SELECT M.MTLR_CD,
+               M.PRDT_CODE,
+               H.PRDT_NAME,
+               M.MTLR_CL_CD,
+               C.MTLR_CL_NM,
+               H.PRDT_UNITNAME,
+               H.PRDT_UNITCOST,
+               #{ordrIdx} AS ORDR_IDX,
+               #{ordrNo}  AS ORDR_NO,
+               M.PRPR_STOCK,
+               T1.IN_COUNT,
+               T1.NOT_IN_COUNT,
+               M.ETC,
+               M.DSTR,
+               T1.UNIT,
+               H.PRDT_SPEC
+        FROM OM_MTLR_MST M
+                 LEFT JOIN (SELECT I.MTLR_CD,
+                                   MAX(R.UNIT)                        AS UNIT,
+                                   MAX(R.COST)                        AS COST,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NOT NULL
+                                                 THEN MTLRSEQ_CD END) AS IN_COUNT,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NULL
+                                                 THEN MTLRSEQ_CD END) AS NOT_IN_COUNT
+                            FROM OM_MTLR_IVTR I
+                                     LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+                                AND R.ORDR_IDX = I.ORDR_IDX
+                                AND R.MTLR_CD = I.MTLR_CD
+                            GROUP BY I.MTLR_CD) T1 ON T1.MTLR_CD = M.MTLR_CD
+                 LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+                 LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+        WHERE M.MTLR_CHRG_ID = #{userId}
+          AND M.USE_YN != 'N'
+          AND M.MTLR_CD NOT IN
+              (SELECT MTLR_CD
+               FROM OM_ORDR_REQ
+               WHERE ORDR_IDX = #{ordrIdx}
+                 AND ORDR_NO = #{ordrNo}
+               GROUP BY MTLR_CD)
+          <if test="prdtName != null and prdtName != ''">
+              AND UPPER(H.PRDT_NAME) LIKE '%' || UPPER(#{prdtName}) || '%'
+          </if>
+          AND SUBSTR(M.PRDT_CODE, 1, 6) = '010205'
+    </select>
+
+    <!-- 개인 시약 목록 조회-->
+    <select id="selectOmOrdrReqLst" parameterType="egovMap" resultType="egovMap">
+        SELECT R.ORDR_NO,
+               R.ORDR_IDX,
+               R.MTLR_CD,
+               M.PRDT_CODE,
+               H.PRDT_NAME,
+               H.PRDT_UNITNAME,
+               H.PRDT_UNITCOST,
+               R.ORDR_REQ_QY,
+               R.SPCL_CMT,
+               C.MTLR_CL_NM,
+               M.PRPR_STOCK,
+               I.IN_COUNT,
+               M.ETC,
+               M.DSTR,
+               I.UNIT,
+               H.PRDT_SPEC
+        FROM OM_ORDR_REQ R
+                 LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = R.MTLR_CD
+                 LEFT JOIN (SELECT I.MTLR_CD,
+                                   MAX(R.UNIT)                        AS UNIT,
+                                   MAX(R.COST)                        AS COST,
+                                   COUNT(CASE
+                                             WHEN OUT_DT IS NULL AND IN_DT IS NOT NULL
+                                                 THEN MTLRSEQ_CD END) AS IN_COUNT
+                            FROM OM_MTLR_IVTR I
+                                     LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO
+                                AND R.ORDR_IDX = I.ORDR_IDX
+                                AND R.MTLR_CD = I.MTLR_CD
+                            GROUP BY I.MTLR_CD) I ON I.MTLR_CD = M.MTLR_CD
+                 LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+                 LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+        WHERE ORDR_IDX = #{ordrIdx}
+          AND ORDR_NO = #{ordrNo}
+          AND M.MTLR_CHRG_ID = #{userId}
+    </select>
+
+    <insert id="insertOmOrdrReq" parameterType="egovMap">
+        <foreach collection="addGrid" item="item" open="INSERT ALL" close="SELECT * FROM DUAL">
+            INTO OM_ORDR_REQ
+                (ORDR_NO,
+                ORDR_IDX,
+                MTLR_CD,
+                ORDR_REQ_QY,
+                COST,
+                UNIT,
+                ORDR_REQ_ID,
+                ORDR_REQ_DT,
+                STATE,
+                SPCL_CMT)
+                VALUES
+                (#{item.ordrNo},
+                #{item.ordrIdx},
+                #{item.mtlrCd},
+                #{item.ordrReqQy},
+                #{item.prdtUnitcost},
+                #{item.prdtUnitname},
+                #{ordrReqId},
+                TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
+                #{state},
+                #{item.spclCmt})
+        </foreach>
+    </insert>
+
+    <update id="updateOmOrdrReq" parameterType="egovMap">
+        <foreach collection="uptGrid" item="item" open="BEGIN" close=";END;" separator=";">
+            UPDATE OM_ORDR_REQ
+            SET ORDR_REQ_QY = #{item.ordrReqQy},
+                COST = #{item.prdtUnitcost},
+                UNIT = #{item.prdtUnitname},
+                ORDR_REQ_ID = #{ordrReqId},
+                ORDR_REQ_DT = TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
+                STATE = #{state},
+                SPCL_CMT = #{item.spclCmt}
+            WHERE ORDR_NO = #{item.ordrNo}
+              AND ORDR_IDX = #{item.ordrIdx}
+              AND MTLR_CD = #{item.mtlrCd}
+        </foreach>
+    </update>
+
+    <delete id="deleteOmOrdrReq" parameterType="egovMap">
+        DELETE OM_ORDR_REQ
+        WHERE ORDR_NO = #{ordrNo}
+          AND ORDR_IDX = #{ordrIdx}
+          AND MTLR_CD IN
+              <foreach collection="delGrid" item="item" open="(" separator=", " close=")">
+              #{item.mtlrCd}
+              </foreach>
+    </delete>
+</mapper>
