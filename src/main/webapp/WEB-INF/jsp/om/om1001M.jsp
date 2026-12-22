@@ -155,6 +155,13 @@
         $('#om1001Mbtn01').click(() => {
             fn_search_grid("om/selectOmMtlrMstList.lims", "om1001MsearchForm", "#grid_om1001M");
         });
+        //엔터조회 이벤트
+        //이 화면은 편집 그리드가 검색 폼 안에 있어서, 공통 fn_Enter_Search(폼 전체 대상) 대신 검색 조건 입력란에만 건다.
+        $('#om1001MsearchForm > table').find('input, select').keypress((e) => {
+            if (e.which === 13 || e.keyCode === 13) {
+                $('#om1001Mbtn01').click();
+            }
+        });
         //발주분류관리 팝업
         $('#om1001Mbtn02').click(() => {
             om1001Pop.open();
