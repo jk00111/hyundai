@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+	<!-- SqlSession setup for MyBatis Database Layer -->
+	<!-- 개발
+	<bean id="sqlSession" class="iit.hdLims.util.RefreshableSqlSessionFactoryBean">
+	-->
+	<bean id="sqlSession" class="iit.hdLims.util.RefreshableSqlSessionFactoryBean">
+		<property name="dataSource" ref="dataSource" />
+		<property name="configLocation" value="classpath:sqlmap/sql-mapper-config.xml" />
+		<property name="mapperLocations" value="classpath*:sqlmap/iit/hdLims/**/*.xml" />
+		<!-- <property name="plugins">
+			<list>
+				<bean class="iit.hdwp.util.MybatisLogInterceptor" />
+			</list>
+		</property> -->
+	</bean>
+
+	<!-- 운영
+	<bean id="sqlSession" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<property name="dataSource" ref="dataSource" />
+		<property name="configLocation" value="classpath:sqlmap/sql-mapper-config.xml" />
+
+	</bean>
+	-->
+</beans>

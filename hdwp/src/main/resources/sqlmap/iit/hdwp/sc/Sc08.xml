@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc08">
+	<delete id="sc08.deleteScPpmMsrDtlAll" parameterType="egovMap">
+		DELETE SC_PPM_MSR_DTL
+		WHERE PPM_MSR_IDX = #{ppmMsrIdx}
+	</delete>
+	<delete id="sc08.deleteScPpmMsr" parameterType="egovMap">
+		DELETE SC_PPM_MSR
+		WHERE PPM_MSR_IDX = #{ppmMsrIdx}
+	</delete>
+	<insert id="sc08.insertScPpmMsr" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="ppmMsrIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(PPM_MSR_IDX)),0)+1 FROM SC_PPM_MSR
+		</selectKey>
+		INSERT INTO SC_PPM_MSR (
+			  PPM_MSR_IDX
+			, BROFC
+			, DIARY_CHCK_DT
+			, DIARY_CHCK_ID
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{ppmMsrIdx}
+			, #{brofc}
+			, #{diaryChckDt}
+			, #{diaryChckId}
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<delete id="sc08.deleteScPpmMsrDtl" parameterType="egovMap">
+		DELETE SC_PPM_MSR_DTL
+		WHERE PPM_MSR_IDX = #{ppmMsrIdx} AND PPM_MSR_SEQ IN (
+       	<foreach collection="delGridList" item="item" separator=",">
+        	#{item.ppmMsrSeq}
+        </foreach>
+        )
+	</delete>
+	<insert id="sc08.insertScPpmMsrDtl" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SC_PPM_MSR_DTL (
+				  PPM_MSR_IDX
+				, PPM_MSR_SEQ
+				, BRAND_MST_CD
+				, PRD_NM
+				, BRAND_TEAM_SE
+				, SPEC_VAL
+				, MIMM_VAL_SE
+				, RESULT_VAL
+				, JDG_SE
+                ,RMK
+			    ,LOCATION
+			) VALUES (
+			      #{ppmMsrIdx}
+			    , (SELECT NVL(MAX(TO_NUMBER(PPM_MSR_SEQ)), 0) + (${index}+1) FROM SC_PPM_MSR_DTL WHERE PPM_MSR_IDX = #{ppmMsrIdx})
+				, #{item.brandMstCd}
+				, #{item.prdNm}
+				, #{item.brandTeamSe}
+				, #{item.specVal}
+				, #{item.mimmValSe}
+				, #{item.resultVal}
+				, #{item.jdgSe}
+				, #{item.rmk}
+				, #{item.location}
+			)
+		</foreach>
+	</insert>
+	<update id="sc08.updateScPpmMsrDtl" parameterType="egovMap">
+		<foreach collection="updateGridList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE SC_PPM_MSR_DTL
+			<set>
+				  PRD_NM = #{item.prdNm}
+				, BRAND_TEAM_SE = #{item.brandTeamSe}
+				, SPEC_VAL = #{item.specVal}
+				, MIMM_VAL_SE = #{item.mimmValSe}
+				, RESULT_VAL = #{item.resultVal}
+				, JDG_SE = #{item.jdgSe}
+				, RMK = #{item.rmk}
+			    , LOCATION = #{item.location}
+			</set>
+			<where>
+				PPM_MSR_IDX = #{ppmMsrIdx} AND PPM_MSR_SEQ = #{item.ppmMsrSeq}
+			</where>
+		</foreach>
+	</update>
+	<select id="sc08.selectSc0801IDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          M.PPM_MSR_IDX
+        , M.BROFC
+        , M.DIARY_CHCK_DT
+        , M.DIARY_CHCK_ID
+        , U.USER_NM AS DIARY_CHCK_NM
+        , M.CREATE_ID
+        FROM SC_PPM_MSR M
+        LEFT JOIN SM_USER_VIEW U ON M.DIARY_CHCK_ID = U.USER_ID
+        WHERE M.PPM_MSR_IDX = #{ppmMsrIdx}
+	</select>
+	<select id="sc08.selectPpmMsrList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          D.PPM_MSR_IDX
+        , D.PPM_MSR_SEQ
+        , M.BROFC
+        , M.DIARY_CHCK_DT
+        , BI.BRAND_NM
+        , D.BRAND_TEAM_SE
+        , D.SPEC_VAL
+        , D.MIMM_VAL_SE
+        , D.PRD_NM
+        , D.RESULT_VAL
+        , D.JDG_SE
+        , C3.CODE_NAME AS BAN_KND_NM
+	    , D.LOCATION
+		, D.RMK
+        FROM SC_PPM_MSR_DTL D
+        LEFT JOIN SC_PPM_MSR M ON M.PPM_MSR_IDX = D.PPM_MSR_IDX
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+        <where>
+			<if test='brofc != null and brofc != ""'>
+        		AND M.BROFC = #{brofc}
+        	</if>
+			<if test='brandMstCd != null and brandMstCd != ""'>
+				AND D.BRAND_MST_CD = #{brandMstCd}
+			</if>
+			<if test='banKnd != null and banKnd != ""'>
+				AND K.BAN_KND = #{banKnd}
+			</if>
+			<if test='brandNm != null and brandNm != ""'>
+				AND UPPER(BI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+			</if>
+			<if test='jdgSe != null and jdgSe != ""'>
+				AND D.JDG_SE = #{jdgSe}
+			</if>
+			<if test='(searchDate1 != null and searchDate1 != "") or (searchDate2 != null and searchDate2 != "")'>
+	     		AND M.DIARY_CHCK_DT BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+	     	</if>
+
+	     	<!-- 보기권한 -->
+	     	<choose>
+				<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+				<when test="viewRole != null and viewRole == 2">
+					AND BM.DRTOPR_YN = 'Y'
+				</when>
+			</choose>
+	     	<!-- //보기권한 -->
+
+		</where>
+		ORDER BY NVL(M.UPDATE_DATE, M.CREATE_DATE) DESC, M.DIARY_CHCK_DT DESC, M.BROFC
+	</select>
+	<select id="sc08.selectSc0801IDetailList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          D.PPM_MSR_IDX
+        , D.PPM_MSR_SEQ
+        , M.BROFC
+        , BI.BRAND_NM
+        , D.BRAND_TEAM_SE
+		, C.CODE_NAME AS BRAND_TEAM_NM
+		, D.BRAND_MST_CD
+        , D.LOCATION
+        , D.SPEC_VAL
+        , D.MIMM_VAL_SE
+        , D.PRD_NM
+        , D.RESULT_VAL
+        , D.JDG_SE
+        , M.CREATE_ID
+        , C3.CODE_NAME AS BAN_KND_NM
+		, D.RMK
+        FROM SC_PPM_MSR_DTL D
+        LEFT JOIN SC_PPM_MSR M ON M.PPM_MSR_IDX = D.PPM_MSR_IDX
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P06' AND C.CODE = BM.BRAND_TEAM_SE
+        LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+        WHERE M.PPM_MSR_IDX = #{ppmMsrIdx}
+        ORDER BY D.BRAND_MST_CD, D.BRAND_TEAM_SE, D.PRD_NM
+	</select>
+	<select id="sc08.sc0801ICheckSave" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		PPM_MSR_IDX
+		FROM SC_PPM_MSR
+		WHERE BROFC = #{brofc} AND DIARY_CHCK_DT = #{diaryChckDt} AND DIARY_CHCK_ID = #{diaryChckId}
+	</select>
+</mapper>

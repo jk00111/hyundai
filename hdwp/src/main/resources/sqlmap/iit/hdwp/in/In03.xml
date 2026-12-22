@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in03">
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+	<!-- 법령정보자료실 조회 -->
+	<select id="in03.selectLawordDtaList" parameterType="egovMap" resultMap="clobMap">
+         SELECT
+         	I.SUBJECT
+         	,S.USER_NM
+         	, TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+         	, I.FILE_ID
+         	, I.LAWORD_DTA_IDX
+         	, I.CREATE_ID AS CREATE_ID
+         FROM
+         	IN_LAWORD_DTA I
+         JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+         <where>
+        	<if test="check == 'USER_NM'.toString() ">
+          		S.${check} = #{checkText}
+          	</if>
+          	<if test="check == 'CONTENT'.toString() ">
+          		I.${check} LIKE '%' || #{checkText} || '%'
+          	</if>
+      		<if test="check == 'SUBJECT'.toString() ">
+          		I.${check} LIKE '%' || #{checkText} || '%'
+          	</if>
+          	<if test="check == 'SUBCON'.toString() ">
+          		(I.SUBJECT LIKE '%' || #{checkText} || '%') OR (I.CONTENT LIKE '%' || #{checkText} || '%')
+          	</if>
+          	AND I.DEL_YN = 'N'
+         </where>
+         	ORDER BY I.LAWORD_DTA_IDX DESC
+
+    </select>
+
+    <!-- 법령정보자료실 등록 -->
+	<insert id="in03.insertLawordDta" parameterType="egovMap">
+		INSERT INTO IN_LAWORD_DTA
+		(
+             LAWORD_DTA_IDX
+            , CREATE_ID
+            , SUBJECT
+            , MINISTRY
+            , MINISTRY_DEPT_NM
+            , CONTENT
+            , CREATE_DATE
+            , FILE_ID
+            , DEL_YN
+       ) VALUES (
+            (SELECT NVL(MAX(LAWORD_DTA_IDX),0)+1 FROM IN_LAWORD_DTA)
+           , #{createId}
+           , #{subject}
+           , #{ministry}
+           , #{ministryDeptNm}
+           , #{content}
+           , SYSDATE
+           , #{fileId}
+           , 'N'
+       )
+	</insert>
+
+	<!-- 법령정보자료실 수정 -->
+	<update id="in03.updateLawordDta" parameterType="egovMap">
+		UPDATE IN_LAWORD_DTA
+		   SET SUBJECT = #{subject}
+	   		, CONTENT = #{content}
+	   		, FILE_ID = #{fileId}
+	   		, MINISTRY = #{ministry}
+         	, MINISTRY_DEPT_NM = #{ministryDeptNm}
+         	, UPDATE_ID = #{createId}
+         	, UPDATE_DATE = SYSDATE
+	   WHERE LAWORD_DTA_IDX = #{lawordDtaIdx}
+	</update>
+
+	 <!-- 법령정보자료실 상세조회 -->
+	<select id="in03.selectLawordDta" parameterType="egovMap" resultMap="clobMap">
+        SELECT
+         	I.SUBJECT
+         	, S.USER_NM AS USER_NM
+         	, I.CONTENT
+         	, I.LAWORD_DTA_IDX
+         	, I.FILE_ID
+         	, I.MINISTRY
+         	, I.MINISTRY_DEPT_NM
+         FROM
+         	IN_LAWORD_DTA I
+         JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+         <where>
+			I.LAWORD_DTA_IDX = #{lawordDtaIdx}
+         </where>
+	</select>
+
+	  <!-- 법령정보자료실 삭제 -->
+	<update id="in03.lawordDtaDelete" parameterType="egovMap">
+		 UPDATE IN_LAWORD_DTA SET
+		 	DEL_YN = 'Y'
+		 <where>
+			LAWORD_DTA_IDX = #{lawordDtaIdx}
+         </where>
+	 </update>
+
+</mapper>

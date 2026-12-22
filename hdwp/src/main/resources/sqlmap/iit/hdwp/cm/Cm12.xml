@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm12">
+	<select id="cm12.selectBrandList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.BRAND_MST_CD
+		, M.BRAND_CD
+		, I.BRAND_NM
+		, M.BROFC
+		, C.CODE_NAME AS BROFC_NM
+		, CK.CODE_NAME AS BAN_KND_NM
+		, CT.CODE_NAME AS BRAND_TEAM_SE
+		FROM SM_BRAND_MST M
+		LEFT JOIN SM_BRAND_INFO I ON I.BRAND_CD = M.BRAND_CD
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = M.BROFC
+		LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = M.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL CK ON CK.PRE_CODE = 'P07' AND CK.CODE = K.BAN_KND
+		LEFT JOIN COM_CODE_DTL CT ON CT.PRE_CODE = 'P06' AND CT.CODE = M.BRAND_TEAM_SE
+		<where>
+			<if test='brandNm != null and brandNm != ""'>
+				AND I.BRAND_NM LIKE '%' || #{brandNm} || '%'
+			</if>
+			<if test='brofc != null and brofc != ""'>
+        		AND M.BROFC = #{brofc}
+        	</if>
+
+        	<!-- 보기권한 -->
+	     	<choose>
+				<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+				<when test="viewRole != null and viewRole == 2">
+					AND M.DRTOPR_YN = 'Y'
+				</when>
+			</choose>
+	     	<!-- //보기권한 -->
+
+		</where>
+		ORDER BY M.BRAND_MST_CD
+	</select>
+
+	<select id="cm12.selectBizplcList" parameterType="egovMap" resultType="egovMap">
+		SELECT * FROM TB_SYMDM110M
+	<where>
+			<if test='bizplcNm != null and bizplcNm != ""'>
+				BIZPLC_NM LIKE '%' || #{bizplcNm} || '%'
+			</if>
+	</where>
+	</select>
+
+	<select id="cm12.selectFgnList" parameterType="egovMap" resultType="egovMap">
+		SELECT COM_CD_NM,COM_CD_NO FROM TB_SYSIM100M WHERE UPPER_COM_CD = 'HS102'
+	</select>
+</mapper>

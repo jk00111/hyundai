@@ -1,0 +1,147 @@
+.ajax-file-upload {display:inline-block !important;}
+
+.ajax-file-upload-statusbar {
+margin-top: 10px;
+width: 100% !important;
+margin-right: 10px;
+margin: 5px;
+border: 1px dotted #ccc;
+padding: 10px 5px 0 5px;
+box-sizing: border-box;
+height:46px;
+}
+
+.ajax-file-upload-filename {
+height: 20px;
+margin: 0 5px 5px 0px;
+padding-left: 5px;
+display: inline-block !important;
+float:left;
+width:150px !important;
+overflow: hidden; text-overflow: ellipsis;
+white-space:nowrap;
+}
+
+.ajax-file-upload-filesize {
+width: 50px;
+height: auto;
+margin: 0 5px 5px 0px;
+display: inline-block;
+vertical-align:middle;
+}
+.ajax-file-upload-progress {
+padding-left: 5px;
+top: -2px;
+margin: 0 5px 5px 0px;
+position: relative;
+width: 250px;
+background-color: #f5f5f5;
+display: inline-block;
+color:#FFFFFF;
+border-radius: 3px;
+padding: 1px;
+border:1px #ccc solid;
+float: left;
+
+}
+.ajax-file-upload-bar {
+background-color: #6f74d9;
+width: 0;
+height: 24px;
+color:#FFFFFF;
+line-height: 24px;
+border-radius: 3px;
+display: inline-block;
+float: left;
+}
+.ajax-file-upload-percent {
+position: absolute;
+display: inline-block;
+top: 3px;
+left: 48%
+}
+.ajax-file-upload-red {
+background-color: #de4d4d;
+margin: 0;
+padding: 0;
+display: inline-block;
+color: #fff;
+font-size: 12px;
+text-decoration: none;
+cursor: pointer;
+vertical-align: top;
+margin: 0 5px 5px 0px;
+padding:0 10px 0 10px;
+height: 24px;
+line-height: 24px;
+transition-duration:0.5s;
+}
+
+.ajax-file-upload-red:hover {
+      background: #2279b6;
+      transition-duration:0.5s;
+}
+
+.ajax-file-upload-green {
+background-color: #2bb5a6;
+margin: 0;
+padding: 0;
+display: inline-block;
+color: #fff;
+font-size: 12px;
+text-decoration: none;
+cursor: pointer;
+vertical-align: top;
+margin: 0 5px 5px 0px;
+padding:0 10px 0 10px;
+height: 24px;
+line-height: 24px;
+transition-duration:0.5s;
+}
+
+.ajax-file-upload-green:hover {
+      background: #2279b6;
+      transition-duration:0.5s;
+}
+
+.ajax-file-upload {
+	font-size: 12px;
+	cursor:pointer;
+	line-height:24px;
+  display: inline-block;
+  background: #fff;
+  color: #888;
+  text-decoration: none;
+  color: #fff;
+  padding: 2px 10px 2px 10px;
+  height:24px;
+  background: #348dcc;
+  border: none;`
+  vertical-align: middle;
+  transition-duration:0.5s;
+  }
+
+.ajax-upload-dragdrop > span > b {position: relative; top:-10px; padding-left: 10px; color:#666; font-size: 11px;}
+
+.ajax-file-upload:hover {
+      background: #2279b6;
+      transition-duration:0.5s;
+}
+
+.ajax-upload-dragdrop
+{
+	width:420px;
+	color: #DADCE3;
+	text-align:left;
+	vertical-align:middle;
+	padding:10px 10px 0px 5px;
+}
+
+.state-hover
+{
+		border:2px solid #A5A5C7;
+}
+.ajax-file-upload-container
+{
+	margin:20px 0px 10px 0px;
+}

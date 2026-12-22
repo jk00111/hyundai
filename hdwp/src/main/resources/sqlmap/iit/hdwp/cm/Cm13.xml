@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm13">
+	<select id="cm13.selectListLabUser" parameterType="egovMap" resultType="egovMap">
+
+		SELECT * FROM (
+          SELECT A.USER_CD,
+               HD_ORGCHT_JOB_YN,
+               USER_ID,
+               LAB_SE_YN,
+               LAB_DEPT_CD,
+               USER_NM,
+               BROFC,
+               DEPT_CD,
+               POSITON_CD,
+               ROLE_CD,
+               USER_MAIL,
+               OFFICE_TEL,
+               MOBILE_TEL,
+               SORTKEY,
+               ACC_TERMS_DATE,
+               SUBST_ID,
+               SUBST_START_DT,
+               SUBST_END_DT,
+               USE_YN,
+               D.DEPTNAME AS DEPTNAME
+         FROM SM_USER A
+         JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+         LEFT JOIN SMWP_ROLE_GP_USER S ON A.USER_CD = S.USER_CD
+        WHERE A.LAB_SE_YN = 'Y'
+          AND A.USE_YN    = 'Y'
+          UNION
+          SELECT S.USER_CD,
+               A.HD_ORGCHT_JOB_YN,
+               A.USER_ID,
+               A.LAB_SE_YN,
+               A.LAB_DEPT_CD,
+               A.USER_NM,
+               A.BROFC,
+               A.DEPT_CD,
+               A.POSITON_CD,
+               A.ROLE_CD,
+               A.USER_MAIL,
+               A.OFFICE_TEL,
+               A.MOBILE_TEL,
+              A.SORTKEY,
+               A.ACC_TERMS_DATE,
+               A.SUBST_ID,
+               A.SUBST_START_DT,
+               A.SUBST_END_DT,
+               A.USE_YN,
+               D.DEPTNAME AS DEPTNAME
+         FROM SMWP_ROLE_GP_USER S
+         join SM_USER A ON S.USER_CD = A.USER_CD
+         JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+         WHERE (A.LAB_SE_YN = 'Y'
+          AND A.USE_YN    = 'Y') OR S.ROLE_NO= 20
+        ) WHERE 1=1
+        <if test='userNm != null and userNm != ""'>
+			AND USER_NM LIKE '%'||#{userNm}||'%'
+		</if>
+	</select>
+
+	<select id="cm13.selectListLabUserAdd" parameterType="egovMap" resultType="egovMap">
+		SELECT USER_CD,
+		       USER_ID,
+		       LAB_SE_YN,
+		       LAB_DEPT_CD,
+		       USER_NM,
+		       BROFC,
+		       DEPT_CD,
+		       POSITON_CD,
+		       ROLE_CD,
+		       USE_YN
+		 FROM SM_USER A
+		 JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+		WHERE A.LAB_SE_YN = 'Y'
+		  AND A.USE_YN    = 'Y'
+		<if test='userNm != null and userNm != ""'>
+			AND A.USER_NM LIKE '%'||#{userNm}||'%'
+		</if>
+		 UNION ALL
+		   SELECT
+		       A.USER_CD,
+		       B.USER_ID,
+		       B.LAB_SE_YN,
+		       B.LAB_DEPT_CD,
+		       B.USER_NM,
+		       '',
+		       '',
+		       '',
+		       '',
+		       ''
+		  FROM SMWP_ROLE_GP_USER A LEFT OUTER JOIN SM_USER B ON A.USER_CD = B.USER_CD LEFT OUTER JOIN SMWP_ROLE_GP C ON A.ROLE_NO = C.ROLE_NO
+		  WHERE A.ROLE_NO IN (19,20)
+		  AND B.USE_YN = 'Y'
+		 <if test='userNm != null and userNm != ""'>
+			AND B.USER_NM LIKE '%'||#{userNm}||'%'
+		 </if>
+	</select>
+
+	<select id="cm13.selectListLabUser2" parameterType="egovMap" resultType="egovMap">
+		SELECT USER_CD,
+		       HD_ORGCHT_JOB_YN,
+		       USER_ID,
+		       LAB_SE_YN,
+		       LAB_DEPT_CD,
+		       USER_NM,
+		       BROFC,
+		       DEPT_CD,
+		       POSITON_CD,
+		       ROLE_CD,
+		       USER_MAIL,
+		       OFFICE_TEL,
+		       MOBILE_TEL,
+		       SORTKEY,
+		       ACC_TERMS_DATE,
+		       SUBST_ID,
+		       SUBST_START_DT,
+		       SUBST_END_DT,
+		       USE_YN,
+		       D.DEPTNAME AS DEPTNAME
+		 FROM SM_USER A
+		 JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+		WHERE A.USE_YN    = 'Y'
+		<if test='userNm != null and userNm != ""'>
+			AND A.USER_NM LIKE '%'||#{userNm}||'%'
+		</if>
+	</select>
+</mapper>

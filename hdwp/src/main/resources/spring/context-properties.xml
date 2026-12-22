@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd">
+	<bean name="propertiesService" class="egovframework.rte.fdl.property.impl.EgovPropertyServiceImpl" destroy-method="destroy">
+		<property name="properties">
+			<map>
+				<entry key="excelReport.path" value="/limsApp/limsReport/lims" />
+				<!-- <entry key="excelReport.realPath" value="/report" /> -->
+				<entry key="rdms.url" value="211.232.4.102:8090" />
+			</map>
+		</property>
+		<!-- <property name="extFileName"> <set> <value>classpath:/property/ums.properties</value> </set> </property> -->
+	</bean>
+</beans>

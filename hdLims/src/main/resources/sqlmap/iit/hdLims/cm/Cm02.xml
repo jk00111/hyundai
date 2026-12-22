@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm02">
+
+	<!-- 파일목록조회(표시사항) -->
+	<select id="cm02.selectLabelFileList" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CM_FILE_INFO
+		 WHERE FILE_ID = #{fileId}
+		   AND (DEL_YN ='N' OR DEL_YN IS NULL)
+	</select>
+
+	<!-- 파일목록조회-->
+	<select id="cm02.selectFileList" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CML_FILE_INFO
+		 WHERE FILE_ID = #{fileId}
+		   AND (DEL_YN ='N' OR DEL_YN IS NULL)
+	</select>
+
+	<!-- 파일조회(표시사항 img render) -->
+	<select id="cm02.selectLabelFile" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CM_FILE_INFO
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ = #{fileSeq}
+	</select>
+
+	<!-- 파일조회(img render) -->
+	<select id="cm02.selectFile" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CML_FILE_INFO
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ = #{fileSeq}
+	</select>
+
+	<!-- 파일 Key 생성(표시사항) -->
+	<select id="cm02.selectLabelFileKey" parameterType="egovMap" resultType="String">
+		SELECT CM_FILE_INFO_SEQ.NEXTVAL FROM DUAL
+	</select>
+
+	<!-- 파일 Key 생성 -->
+	<select id="cm02.selectFileKey" parameterType="egovMap" resultType="String">
+		SELECT CML_FILE_INFO_SEQ.NEXTVAL FROM DUAL
+	</select>
+
+	<!-- 파일등록 (표시사항) -->
+	<insert id="cm02.insertLabelFile" parameterType="egovMap" useGeneratedKeys="true" keyColumn="FILE_SEQ"  keyProperty="fileSeq">
+
+		INSERT INTO CM_FILE_INFO(
+			FILE_ID,
+			FILE_SEQ,
+			FILE_SE,
+			FILE_NM,
+			FILE_SIZE,
+			FILE_MASK,
+			DEL_YN,
+			CREATE_DATE
+		)
+		VALUES(
+			#{fileId},
+			CM_FILE_INFO_SEQ2.NEXTVAL ,
+			#{fileSe},
+			#{fileNm},
+			#{size},
+			#{fileMask},
+			NVL(#{delYn}, 'N'),
+			SYSDATE
+		)
+	</insert>
+
+	<!-- 파일등록 -->
+	<insert id="cm02.insertFile" parameterType="egovMap" useGeneratedKeys="true" keyColumn="FILE_SEQ"  keyProperty="fileSeq">
+
+		INSERT INTO CML_FILE_INFO(
+			FILE_ID,
+			FILE_SEQ,
+			FILE_SE,
+			FILE_NM,
+			FILE_SIZE,
+			FILE_MASK,
+			DEL_YN,
+			CREATE_DATE
+		)
+		VALUES(
+			#{fileId},
+			CML_FILE_INFO_SEQ2.NEXTVAL ,
+			#{fileSe},
+			#{fileNm},
+			#{size},
+			#{fileMask},
+			NVL(#{delYn}, 'N'),
+			SYSDATE
+		)
+	</insert>
+
+	<!-- 파일삭제(표시사항) -->
+	<insert id="cm02.deleteLabelFile" parameterType="egovMap">
+		UPDATE CM_FILE_INFO
+		   SET DEL_YN = 'Y'
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ  = #{fileSeq}
+	</insert>
+
+	<!-- 파일삭제 -->
+	<insert id="cm02.deleteFile" parameterType="egovMap">
+		UPDATE CML_FILE_INFO
+		   SET DEL_YN = 'Y'
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ  = #{fileSeq}
+	</insert>
+
+	<!-- 파일삭제 - 미생물 첨부파일 -->
+	<insert id="cm02.deleteDiarFile" parameterType="egovMap">
+		UPDATE CML_FILE_INFO
+		   SET DEL_YN = 'Y'
+		 WHERE FILE_ID  = #{fileId}
+		 AND FILE_SE = #{fileSe}
+	</insert>
+	<select id="cm02.selectReportName" parameterType="Integer" resultType="String">
+		SELECT
+		CD.EX_CODE1 AS REPORT_NM
+		FROM AR_REQ AR ,COM_CODE_DTL CD
+		WHERE AR.REPORT_SE = CD.CODE
+		AND AR.REQ_NO =  #{reqNo}
+	</select>
+</mapper>

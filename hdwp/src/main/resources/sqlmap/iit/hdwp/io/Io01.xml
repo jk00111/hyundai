@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io01">
+	<resultMap type="egovMap" id="clobMap">
+		<result  column="CHCK_CONTENT" property="chckContent" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+
+	<select id="io01.selectTkawy" parameterType="egovMap" resultMap="clobMap">
+		SELECT IT.TKAWY_IDX,
+			   IT.BROFC,
+			   (SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P05' AND CODE = IT.BROFC)       AS BROFC_NM,
+			   IT.TKAWY_DT,
+			   IT.TKAWY_OBJ,
+			   IT.TKAWY_INSTT,
+			   (SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P08' AND CODE = IT.TKAWY_INSTT) AS TKAWY_INSTT_NM,
+			   IT.TKAWY_INSTT_TX,
+			   IT.TKAWY_NM,
+			   IT.CHCK_CCH_YN,
+			   IT.CHCK_PIU_YN,
+			   IT.CHCK_CONTENT,
+			   IT.MANAGT,
+			   IT.TKAWY_FILE_ID,
+			   IT.ALERT_ID,
+			   IT.SMS_ID,
+			   IT.APPR_ID,
+			   IT.CHCK_ORGANIZATION,
+			   IT.CHCK_TARGET,
+			   IT.CHCK_RESULT_LAB_SIDE,
+			   IT.CHCK_RESULT_TARGET_SIDE,
+			   IT.TKAWY_STATE
+		FROM IO_TKAWY IT
+		WHERE TKAWY_IDX = #{tkawyIdx}
+	</select>
+
+	<select id="io01.selectListkawy" parameterType="egovMap" resultType="egovMap">
+		SELECT A.TKAWY_IDX,
+			   A.BROFC,
+			   A.TKAWY_DT,
+			   A.TKAWY_OBJ,
+			   A.TKAWY_INSTT,
+			   B.CODE_NAME                          AS TKAWY_INSTT_NM,
+			   A.TKAWY_INSTT_TX,
+			   A.TKAWY_NM,
+			   CASE
+				   WHEN A.CHCK_CCH_YN = 'Y'
+				            AND A.CHCK_PIU_YN = 'Y'
+					   THEN '지도, 수거'
+				   WHEN A.CHCK_CCH_YN = 'Y'
+				            AND ((A.CHCK_PIU_YN = 'N')
+				                     OR
+				                 (A.CHCK_PIU_YN IS NULL))
+					   THEN '지도'
+				   WHEN ((CHCK_CCH_YN = 'N')
+				             OR
+				         (CHCK_CCH_YN IS NULL))
+				            AND CHCK_PIU_YN = 'Y'
+					   THEN '수거'
+				   END                              AS CHCK_AT,
+			   A.CHCK_CCH_YN,
+			   A.CHCK_PIU_YN,
+			   A.MANAGT,
+			   A.TKAWY_FILE_ID,
+			   A.ALERT_ID,
+			   A.SMS_ID,
+			   A.APPR_ID,
+			   A.TKAWY_STATE,
+			   A.CHCK_ORGANIZATION,
+			   A.CHCK_TARGET,
+			   A.CHCK_RESULT_LAB_SIDE,
+			   A.CHCK_RESULT_TARGET_SIDE,
+			   S.USER_NM                            AS CREATE_ID,
+			   TO_CHAR(A.CREATE_DATE, 'YYYY-MM-DD') AS CREATE_DATE
+		FROM IO_TKAWY A
+				 LEFT OUTER JOIN COM_CODE_DTL B ON B.CODE = A.TKAWY_INSTT AND B.PRE_CODE = 'P08'
+				 JOIN SM_USER_VIEW S ON A.CREATE_ID = S.USER_ID
+		WHERE A.DEL_YN = 'N'
+		  AND A.TKAWY_DT
+		      BETWEEN NVL(#{tkawyDtStr}, '0000-01-01') AND NVL(#{tkawyDtEnd}, '9999-12-31')
+		  <if test="chckCchYn != null and chckCchYn == 'Y'.toString()">
+		  	 	AND A.CHCK_CCH_YN = 'Y'
+		  </if>
+		  <if test="chckPiuYn != null and chckPiuYn == 'Y'.toString()">
+		  	 	AND A.CHCK_PIU_YN = 'Y'
+		  </if>
+		  <if test="brofc !=null and brofc != ''">
+		  	 	AND A.BROFC = #{brofc}
+		  </if>
+		  <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+		  <if test="choice == 'tkawyObj'.toString()">
+		  		 	AND A.TKAWY_OBJ LIKE '%'||#{choiceTx}||'%'
+		  </if>
+		  <if test="choice == 'tkawyInsttNm'.toString()">
+		  		 	AND ((B.CODE_NAME LIKE '%'||#{choiceTx}||'%')
+		  		 	         OR
+		  		 	     (UPPER(A.TKAWY_INSTT_TX) LIKE '%'||UPPER(#{choiceTx})||'%'))
+		  </if>
+		  </if>
+		  <if test="checkList != null and checkList.size() > 0">
+		  <foreach collection="checkList" item="item" index="idx" separator="">
+                AND TKAWY_IDX IN
+                    (SELECT TKAWY_IDX
+                     FROM IO_TKAWY_CHCK_BOX
+                     WHERE CHCK_BOX_SE = #{item.chckBoxSe}
+                       AND COM_CODE    = #{item.comCode}
+			  		 <if test ="item.etcNm != null and item.etcNm != '' ">
+                       AND UPPER(ETC_NM) LIKE  '%'|| UPPER(#{item.etcNm}) ||'%'
+                     </if>
+                 GROUP BY TKAWY_IDX)
+	   	  </foreach>
+		  </if>
+		  <if test="createId !=null and createId != ''">
+		  	AND UPPER(S.USER_NM) LIKE '%'|| UPPER(#{createId}) ||'%'
+		  </if>
+		  <if test="chckOrganization != null and chckOrganization != ''">
+		  	AND UPPER(A.CHCK_ORGANIZATION) LIKE '%' || UPPER(#{chckOrganization}) || '%'
+		</if>
+		<if test="chckTarget != null and chckTarget != ''">
+			AND UPPER(A.CHCK_TARGET) LIKE '%' || UPPER(#{chckTarget}) || '%'
+		</if>
+        ORDER BY A.TKAWY_IDX DESC
+	</select>
+
+	<select id="io01.selectListTkawyChk" parameterType="egovMap" resultType="egovMap">
+		SELECT TKAWY_IDX,
+		       CHCK_BOX_SE,
+		       COM_CODE,
+		       ETC_NM
+		  FROM IO_TKAWY_CHCK_BOX
+		 WHERE TKAWY_IDX = #{tkawyIdx}
+	</select>
+
+	<select id="io01.tkawyCount" parameterType="egovMap" resultType="egovMap">
+		SELECT CCD.CODE_NAME,
+			   CCD.DISP_ORDER,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '01'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT01,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '02'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT02,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '03'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT03,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '04'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT04,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '05'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT05,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '06'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT06,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '07'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT07,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '08'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT08,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '09'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT09,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '10'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT10,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '11'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT11,
+			   COUNT(CASE
+						 WHEN SUBSTR(T.TKAWY_DT, 6, 2) = '12'
+							 AND SUBSTR(T.TKAWY_DT, 1, 4) = #{year}
+							 AND T.DEL_YN = 'N'
+							 THEN T.TKAWY_DT END) AS TKDT12
+		FROM IO_TKAWY T
+				 RIGHT JOIN COM_CODE_DTL CCD ON T.BROFC = CCD.CODE
+		WHERE CCD.PRE_CODE = 'P05'
+		GROUP BY CCD.CODE_NAME,
+				 CCD.DISP_ORDER
+		ORDER BY CCD.DISP_ORDER
+	</select>
+
+	<update id="io01.saveTkawy" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="tkawyIdxKey" order="BEFORE">
+			SELECT NVL(MAX(TKAWY_IDX), 0) + 1
+			FROM IO_TKAWY
+		</selectKey>
+		MERGE INTO IO_TKAWY A
+		USING DUAL
+		ON (TKAWY_IDX = NVL(#{tkawyIdx}, ''))
+		WHEN NOT MATCHED THEN
+			INSERT (TKAWY_IDX,
+					BROFC,
+					TKAWY_DT,
+					TKAWY_OBJ,
+					TKAWY_INSTT,
+					TKAWY_INSTT_TX,
+					TKAWY_NM,
+					CHCK_CCH_YN,
+					CHCK_PIU_YN,
+					CHCK_CONTENT,
+					MANAGT,
+					TKAWY_FILE_ID,
+					ALERT_ID,
+					SMS_ID,
+					APPR_ID,
+					TKAWY_STATE,
+					CREATE_ID,
+					CREATE_DATE,
+					CHCK_ORGANIZATION,
+					CHCK_TARGET,
+					CHCK_RESULT_LAB_SIDE,
+					CHCK_RESULT_TARGET_SIDE)
+			VALUES (#{tkawyIdxKey},
+					#{brofc},
+					#{tkawyDt},
+					#{tkawyObj},
+					#{tkawyInstt},
+					#{tkawyInsttTx},
+					#{tkawyNm},
+					#{chckCchYn},
+					#{chckPiuYn},
+					#{chckContent},
+					#{managt},
+					#{tkawyFileId},
+					#{alertId},
+					#{smsId},
+					#{apprId},
+					#{tkawyState},
+					#{userId},
+					SYSDATE,
+					#{chckOrganization},
+					#{chckTarget},
+					#{chckResultLabSide},
+					#{chckResultTargetSide})
+		WHEN MATCHED THEN
+			UPDATE
+			SET BROFC                   = #{brofc},
+				TKAWY_DT                = #{tkawyDt},
+				TKAWY_OBJ               = #{tkawyObj},
+				TKAWY_INSTT             = #{tkawyInstt},
+				TKAWY_INSTT_TX          = #{tkawyInsttTx},
+				TKAWY_NM                = #{tkawyNm},
+				CHCK_CCH_YN             = #{chckCchYn},
+				CHCK_PIU_YN             = #{chckPiuYn},
+				CHCK_CONTENT            = #{chckContent},
+				MANAGT                  = #{MANAGT},
+				TKAWY_FILE_ID           = #{tkawyFileId},
+				ALERT_ID                = #{alertId},
+				SMS_ID                  = #{smsId},
+				APPR_ID                 = #{apprId},
+				TKAWY_STATE             = #{tkawyState},
+				UPDATE_ID               = #{userId},
+				UPDATE_DATE             = SYSDATE,
+				CHCK_ORGANIZATION       = #{chckOrganization},
+				CHCK_TARGET             = #{chckTarget},
+				CHCK_RESULT_LAB_SIDE    = #{chckResultLabSide},
+				CHCK_RESULT_TARGET_SIDE = #{chckResultTargetSide}
+	</update>
+
+	<delete id="io01.delTkawyChk" parameterType="egovMap">
+		DELETE
+		FROM IO_TKAWY_CHCK_BOX
+		WHERE TKAWY_IDX = #{tkawyIdx}
+	</delete>
+
+	<insert id="io01.insertTkawyChk" parameterType="egovMap">
+		INSERT INTO IO_TKAWY_CHCK_BOX
+		(TKAWY_IDX, CHCK_BOX_SE, COM_CODE, ETC_NM)
+		SELECT #{tkawyIdx} AS TKAWY_IDX,
+		       CHCK_BOX_SE,
+		       COM_CODE,
+		       ETC_NM
+		FROM (
+			<foreach collection="checkList" item="item" index="idx" separator="UNION ALL">
+				SELECT #{item.chckBoxSe} AS CHCK_BOX_SE,
+				       #{item.comCode} AS COM_CODE,
+				       #{item.etcNm} AS ETC_NM
+				FROM DUAL
+			</foreach>
+		)
+	</insert>
+
+	<update id="io01.deleteTkawy" parameterType="egovMap">
+		UPDATE IO_TKAWY
+		SET DEL_YN = 'Y'
+		WHERE TKAWY_IDX = #{tkawyIdx}
+	 </update>
+</mapper>

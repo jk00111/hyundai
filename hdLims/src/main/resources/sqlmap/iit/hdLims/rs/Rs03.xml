@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs03">
+    <!-- 분석일지 결재 목록 조회 -->
+    <select id="selectRsStrinDiarCnfmList" parameterType="egovMap" resultType="egovMap">
+        SELECT M.STRIN_MST_CD,
+               RM.STRIN_NM,
+               RM.STRIN_ABRV,
+               PSW.STRIN_NNG_NO,
+               M.CULT_DT,
+               M.STRIN_NO,
+               M.CULT_CNTER_SE,
+               C.CODE_NAME AS CULT_CNTER_NM,
+               D.CHNG_ID,
+               TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE,
+               V.USER_NM AS CHNG_NM,
+               D.VERI_DT,
+               D.CMPL_DT,
+               D.RST_VAL || ' / ' || D.SPEC AS RST_VAL,
+               D.SKIL_ID,
+               D.SKIL2_ID,
+               CASE WHEN D.SKIL2_ID IS NULL
+                   THEN V2.USER_NM
+                   ELSE V2.USER_NM || ', ' || V4.USER_NM END AS SKIL_NM,
+            U.SUBST_ID AS SUBST_ID,
+            U2.SUBST_ID AS SUBST2_ID,
+            V3.USER_NM AS SUBST_NM,
+            CASE
+                WHEN D.SKIL2_ID IS NULL
+                    THEN TO_CHAR(D.SKIL_CNFM_DATE, 'YYYY-MM-DD')
+                WHEN D.SKIL2_ID IS NOT NULL AND D.SKIL2_CNFM_DATE IS NULL
+                    THEN V2.USER_NM || ': ' || TO_CHAR(D.SKIL_CNFM_DATE, 'YYYY-MM-DD')
+                WHEN D.SKIL2_ID IS NOT NULL AND D.SKIL_CNFM_DATE IS NULL
+                    THEN V4.USER_NM || ': ' || TO_CHAR(D.SKIL2_CNFM_DATE, 'YYYY-MM-DD')
+                ELSE ''
+                END AS SKIL_CNFM_DATE,
+            D.STATE,
+            D.STRIN_DIAR_IDX,
+            PSW.STD_CD,
+            PSW.WORK_CD,
+            PSW.PCOU_CD,
+            PSW.DIAR_TYPE
+        FROM RS_STRIN_DIAR D
+            LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.CHNG_ID
+            LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = D.SKIL_ID
+            LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = D.SUBST_ID
+            LEFT JOIN SM_USER_VIEW V4 ON V4.USER_ID = D.SKIL2_ID
+            LEFT JOIN SM_USER_VIEW V5 ON V5.USER_ID = D.SUBST2_ID
+            LEFT JOIN (SELECT STRIN_NNG_NO,
+                              '' AS STD_CD,
+                              '' AS WORK_CD,
+                              STRIN_MST_CD,
+                              PCOU_CD,
+                              STRIN_DIAR_IDX,
+                              'PCOU' AS DIAR_TYPE
+                       FROM RS_STRIN_PCOU
+
+                       UNION ALL
+
+                       SELECT STRIN_NNG_NO,
+                              STD_CD,
+                              '' AS WORK_CD,
+                              STRIN_MST_CD,
+                              PCOU_CD,
+                              STRIN_DIAR_IDX,
+                              'STD' AS DIAR_TYPE
+                       FROM RS_STRIN_STD
+
+                       UNION ALL
+
+                       SELECT STRIN_NNG_NO,
+                              STD_CD,
+                              WORK_CD,
+                              STRIN_MST_CD,
+                              PCOU_CD,
+                              STRIN_DIAR_IDX,
+                              'WORK' AS DIAR_TYPE
+                       FROM RS_STRIN_WORK) PSW ON PSW.STRIN_DIAR_IDX = D.STRIN_DIAR_IDX
+            LEFT JOIN RS_STRIN_PCOU M ON M.STRIN_MST_CD = PSW.STRIN_MST_CD AND M.PCOU_CD = PSW.PCOU_CD
+            LEFT JOIN RS_STRIN_MST RM ON RM.STRIN_MST_CD = M.STRIN_MST_CD
+            LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'L12' AND C.CODE = M.CULT_CNTER_SE
+            LEFT JOIN (SELECT MAX(T1.USER_CD) AS USER_CD,
+                              T1.USER_ID,
+                              MAX(T1.SUBST_ID) AS SUBST_ID,
+                              MAX(T1.OUT_YN) AS OUT_YN
+                       FROM SM_USER T1
+                           LEFT JOIN SM_RSCR_INFO I ON T1.USER_CD = I.USER_CD
+                       WHERE T1.LAB_SE_YN = 'Y'
+                         AND I.RSFC_SE = 'L30002'
+                       GROUP BY T1.USER_ID,
+                                T1.USER_NM) U ON D.SKIL_ID = U.USER_ID
+            LEFT JOIN (SELECT MAX(T2.USER_CD) AS USER_CD,
+                              T2.USER_ID,
+                              MAX(T2.SUBST_ID) AS SUBST_ID,
+                              MAX(T2.OUT_YN) AS OUT_YN
+                       FROM SM_USER T2
+                           LEFT JOIN SM_RSCR_INFO I ON T2.USER_CD = I.USER_CD
+                       WHERE T2.LAB_SE_YN = 'Y'
+                         AND I.RSFC_SE = 'L30002'
+                       GROUP BY T2.USER_ID,
+                                T2.USER_NM) U2 ON D.SKIL2_ID = U2.USER_ID
+        WHERE
+            ((D.SKIL2_ID IS NULL AND U.OUT_YN = 'N' AND D.SKIL_ID = #{userId})
+                 OR
+             (D.SKIL2_ID IS NULL AND U.OUT_YN = 'Y' AND U.SUBST_ID = #{userId})
+                 OR
+             (D.SKIL2_ID IS NOT NULL AND U.OUT_YN = 'N' AND U.SUBST_ID IS NULL AND D.SKIL_ID = #{userId})
+                 OR
+             (D.SKIL2_ID IS NOT NULL AND U.OUT_YN = 'Y' AND U.SUBST_ID = #{userId})
+                 OR
+             (D.SKIL2_ID IS NOT NULL AND U2.OUT_YN = 'N' AND D.SKIL2_ID = #{userId})
+                 OR
+             (D.SKIL2_ID IS NOT NULL AND U2.OUT_YN = 'Y' AND U2.SUBST_ID = #{userId}))
+        <if test='state != null and state != ""'>
+            AND D.STATE = #{state}
+        </if>
+        <if test='strinNm != null and strinNm != ""'>
+            AND RM.STRIN_NM LIKE '%' || #{strinNm} || '%'
+        </if>
+        <if test='strinNngNo != null and strinNngNo != ""'>
+            AND PSW.STRIN_NNG_NO LIKE '%' || #{strinNngNo} || '%'
+        </if>
+        <if test="(chngDate1 != null and chngDate1 != '') or (chngDate2 != null and chngDate2 != '') ">
+            AND TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD')
+            BETWEEN NVL(#{chngDate1},'0000-01-01') AND NVL(#{chngDate2},'9999-12-31')
+        </if>
+    </select>
+
+    <update id="updateRs0301McnfmLst" parameterType="egovMap">
+        <foreach collection="uptDiarDtlList" item="item" separator=";" open="BEGIN" close=";END;">
+            UPDATE RS_STRIN_DIAR
+            SET SKIL_CNFM_DATE = SYSDATE,
+            SUBST_ID = #{item.substId},
+            STATE = 'L33002'
+            WHERE STRIN_DIAR_IDX = #{item.strinDiarIdx}
+        </foreach>
+    </update>
+
+    <update id="updateSkill" parameterType="egovMap">
+        UPDATE RS_STRIN_DIAR
+        SET SKIL_CNFM_DATE = SYSDATE
+        WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+    </update>
+
+    <update id="updateSkill2" parameterType="egovMap">
+        UPDATE RS_STRIN_DIAR
+        SET SKIL2_CNFM_DATE = SYSDATE
+        WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+    </update>
+
+    <update id="updateSubst" parameterType="egovMap">
+        UPDATE RS_STRIN_DIAR
+        SET SKIL_CNFM_DATE = SYSDATE,
+            SUBST_ID       = #{substId}
+        WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+    </update>
+
+    <update id="updateSubst2" parameterType="egovMap">
+        UPDATE RS_STRIN_DIAR
+        SET SKIL2_CNFM_DATE = SYSDATE,
+            SUBST2_ID       = #{subst2Id}
+        WHERE STRIN_DIAR_IDX = #{strinDiarIdx}
+    </update>
+
+    <update id="updateStatusToChecked" parameterType="egovMap">
+        UPDATE RS_STRIN_DIAR
+        SET STATE = 'L33002'
+        WHERE (
+            (SKIL2_ID IS NULL AND SKIL_ID IS NOT NULL AND SKIL_CNFM_DATE IS NOT NULL)
+            OR
+               (SKIL2_ID IS NOT NULL AND SKIL2_CNFM_DATE IS NOT NULL
+                    AND SKIL_ID IS NOT NULL AND SKIL_CNFM_DATE IS NOT NULL)
+            )
+    </update>
+</mapper>

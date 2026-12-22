@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm04">
+	<select id="cm04.selectDeptUser" parameterType="egovMap" resultType="egovMap">
+		SELECT * FROM (
+		    SELECT 
+		    (SELECT DEPTNAME FROM DRMONE_DEPT X1 WHERE X1.PARENTCODE = 'ORGROOT' START WITH DEPTCODE = SU.DEPT_CD CONNECT BY PRIOR   PARENTCODE =  DEPTCODE) AS DEPT_LV2,
+		     (SELECT DEPTcode FROM DRMONE_DEPT X1 WHERE X1.PARENTCODE = 'ORGROOT' START WITH DEPTCODE = SU.DEPT_CD CONNECT BY PRIOR   PARENTCODE =  DEPTCODE) AS DEPT_LV2_code
+		    , SU.DEPT_CD
+		    , DD.DEPTNAME AS DEPT_NAME
+		    , SU.USER_ID
+		    , SU.USER_NM
+		    FROM SM_USER_VIEW SU
+		    LEFT JOIN DRMONE_DEPT DD ON SU.DEPT_CD = DD.DEPTCODE
+		) SV
+		WHERE 1=1
+		<if test='deptName2 != null and deptName2 != ""'>
+			AND DEPT_NAME LIKE '%'||#{deptName2}||'%'
+		</if>
+		<if test='userNm != null and userNm != ""'>
+			AND USER_NM = #{userNm}
+		</if>
+		<if test='deptName != null and deptName != ""'>
+			AND DEPT_LV2_CODE = #{deptName}
+		</if>
+	</select>
+</mapper>

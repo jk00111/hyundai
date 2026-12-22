@@ -1,0 +1,583 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lm01">
+	<insert id="lm01.insertLabelReq" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO LM_LABEL_REQ (
+				  LABEL_REQ_IDX
+				, REQ_DT
+				, REQ_DEPT_CD
+				, REQ_USER_ID
+				, PRODUT_NM
+				, ENTP_NM
+				, REQ_PRDLST_CD
+				, REQ_SE
+				, FILE_ID
+				, REQ_STATE
+				, REQ_DATE
+				, DEL_YN
+				, SUBJECT
+				, ALERT_ID
+				, REQ_DT_DL
+				, REVIEW_YN
+				, PRODUCT_NOTE
+				, SMS_ID
+			) VALUES (
+				  (SELECT NVL(MAX(TO_NUMBER(LABEL_REQ_IDX)),0)+(${index}+1) FROM LM_LABEL_REQ)
+				, #{reqDt}
+				, #{reqDeptCd}
+				, #{reqUserId}
+				, #{item.produtNm}
+				, #{item.entpNm}
+				, #{item.reqPrdlstCd}
+				, #{reqSe}
+				, #{item.fileId}
+				, #{reqState}
+				, SYSDATE
+				, 'N'
+				, #{item.produtNm}
+				, #{alertId}
+				, #{reqDtDl}
+				, #{reviewYn}
+				, #{item.productNote}
+				, #{smsId}
+			)
+		</foreach>
+	</insert>
+	<select id="lm01.selectLmLabelReqList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          Q.LABEL_REQ_IDX
+        , Q.REQ_SE
+        , Q.REQ_PRDLST_CD
+        , CASE WHEN LENGTH(Q.REQ_PRDLST_CD) <![CDATA[>]]> 10 THEN PC.KOR_NM ELSE PD.KOR_NM END AS REQ_PRDLST_NM
+        , Q.PRODUT_NM
+        , Q.ENTP_NM
+        , Q.JDG_SE
+        , C.CODE_NAME AS JDG_NM
+        , DECODE(AP.STATE,'P03002','P17005',Q.REQ_STATE) AS REQ_STATE
+        , AP.STATE
+        , CASE WHEN AP.STATE IS NOT NULL THEN C3.CODE_NAME
+            ELSE C2.CODE_NAME  END  AS REQ_STATE_NM
+        , Q.REQ_DEPT_CD
+        , D.DEPTNAME AS REQ_DEPT_NM
+        , Q.REQ_USER_ID
+        , U.USER_NM AS REQ_USER_NM
+        , Q.REQ_DT
+        , Q.EXMNT_ID
+        , U2.USER_NM AS EXMNT_USER_ID
+        , AP.APPR_ID
+        , Q.ALERT_ID
+        , Q.EXMNT_DT
+        , Q.REQ_DT_DL
+        , DECODE(Q.REVIEW_YN, 'Y', '신규검토', 'N', '재검토') AS REVIEW_YN
+        , Q.LABEL_CD
+        , Q.EXMNT_VAL
+      	, Q.SMS_ID
+        FROM LM_LABEL_REQ Q
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = Q.JDG_SE
+        LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P17' AND C2.CODE = Q.REQ_STATE
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = Q.REQ_USER_ID
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = Q.EXMNT_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = Q.REQ_DEPT_CD
+        LEFT JOIN CM_APPR_LINE AP ON Q.APPR_ID = AP.APPR_ID AND AP.DEL_YN  = 'N'
+        LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P03' AND C3.CODE = AP.STATE
+        LEFT JOIN KA_PRDLST_CL PC ON PC.PRDLST_CD = Q.REQ_PRDLST_CD
+        LEFT JOIN KD_PRDLST_CL PD ON PD.PRDLST_CD = Q.REQ_PRDLST_CD
+        WHERE NVL(Q.DEL_YN, ' ') &lt;&gt; 'Y'
+        <if test='reqSe != null and reqSe != ""'>
+        	AND Q.REQ_SE = #{reqSe}
+        </if>
+        <if test='reviewYn != null and reviewYn != ""'>
+        	AND Q.REVIEW_YN = #{reviewYn}
+        </if>
+        <if test='reqPrdlstCd != null and reqPrdlstCd != ""'>
+        	AND Q.REQ_PRDLST_CD = #{reqPrdlstCd}
+        </if>
+        <if test='jdgSe != null and jdgSe != ""'>
+        	AND Q.JDG_SE = #{jdgSe}
+        </if>
+        <if test='reqState != null and reqState != ""'>
+       		<choose>
+       			<when test='reqState == "P17005"'>
+       				AND AP.STATE = 'P03002'
+       			</when>
+       			<when test='reqState == "P17004"'>
+       				AND Q.REQ_STATE = #{reqState}
+       				AND AP.STATE != 'P03002'
+       			</when>
+       			<otherwise>
+       				AND Q.REQ_STATE = #{reqState}
+       			</otherwise>
+       		</choose>
+        </if>
+        <if test='selected != null and selected != ""'>
+        	<if test='selectedVal != null and selectedVal != ""'>
+        		<choose>
+        			<when test='selected == "reqUserNm"'>
+        				AND UPPER(U.USER_NM) LIKE '%' || UPPER(#{selectedVal}) || '%'
+        			</when>
+        			<when test='selected == "exmntUserNm"'>
+        				AND UPPER(U2.USER_NM) LIKE '%' || UPPER(#{selectedVal}) || '%'
+        			</when>
+        			<when test='selected == "produtNm"'>
+        				AND UPPER(Q.PRODUT_NM) LIKE '%' || UPPER(#{selectedVal}) || '%'
+        			</when>
+        			<when test='selected == "entpNm"'>
+        				AND UPPER(Q.ENTP_NM) LIKE '%' || UPPER(#{selectedVal}) || '%'
+        			</when>
+        		</choose>
+        	</if>
+        </if>
+
+		<if test="(searchReqDt1 != null and searchReqDt1 != '') or (searchReqDt2 != null and searchReqDt2 != '') ">
+     		AND Q.REQ_DT BETWEEN ((#{searchReqDt1})) AND ((#{searchReqDt2}))
+     	</if>
+
+		<if test="(searchExmntDt1 != null and searchExmntDt1 != '') or (searchExmntDt2 != null and searchExmntDt2 != '') ">
+     		AND Q.EXMNT_DT BETWEEN ((#{searchExmntDt1})) AND ((#{searchExmntDt2}))
+     	</if>
+
+		<if test='countAlertYn != null and countAlertYn == "Y".toString()'>
+			AND Q.REQ_USER_ID = #{userId}
+			AND Q.CONFM_DATE IS NULL
+			AND Q.APPR_ID IS NOT NULL
+			AND AP.STATE = 'P03002' <!-- 승인완료 -->
+		</if>
+		<!-- 표시검토현황 및 결과 메뉴 조회조건 (같은 쿼리..) -->
+		<if test='entpNm != null and entpNm != ""'>
+        	AND UPPER(Q.ENTP_NM) LIKE '%' || UPPER(#{entpNm}) || '%'
+        </if>
+
+   		<if test='deptCd != null and deptCd != ""'>
+        	AND Q.REQ_DEPT_CD = #{deptCd}
+        </if>
+
+        <if test='produtNm != null and produtNm != ""'>
+     		AND UPPER(Q.PRODUT_NM) LIKE '%' || UPPER(#{produtNm}) || '%'
+     	</if>
+ 		<if test='reqUserNm != null and reqUserNm != ""'>
+        	AND UPPER(U.USER_NM) LIKE '%' || UPPER(#{reqUserNm}) || '%'
+       </if>
+   	   <if test='reqDeptNm != null and reqDeptNm != ""'>
+        	AND UPPER(D.DEPTNAME) LIKE '%' || UPPER(#{reqDeptNm}) || '%'
+       </if>
+   	    <if test='reqPrdlstNm != null and reqPrdlstNm != ""'>
+        	AND UPPER(PC.KOR_NM) LIKE '%' || UPPER(#{reqPrdlstNm}) || '%' OR UPPER(PD.KOR_NM) LIKE '%' || UPPER(#{reqPrdlstNm}) || '%'
+        </if>
+<!--         <if test='reqUserId != null and reqUserId != ""'> -->
+<!--         	AND Q.REQ_USER_ID = #{reqUserId} -->
+<!--         </if> -->
+		<!-- 연구소,품보팀이 아닌경우 작성자가 자신이거나 완료된건만 조회!!! -->
+<!-- 		<if test='labSeYn == null or labSeYn == "" or labSeYn != "Y".toString()'> -->
+<!-- 			<if test='roleNo != 20 '> -->
+<!-- 				AND (Q.REQ_USER_ID = #{userId} OR AP.STATE   = 'P03002') -->
+<!-- 			</if> -->
+<!-- 		</if> -->
+        ORDER BY Q.LABEL_REQ_IDX DESC
+	</select>
+	<update id="updateLmConfirmDate" parameterType="egovMap">
+		UPDATE
+        (
+            SELECT R.CONFM_DATE AS R_CONFM_DATE
+            , SYSDATE AS L_CONFM_DATE
+            FROM LM_LABEL_REQ R, CM_APPR_LINE L
+            WHERE R.APPR_ID = L.APPR_ID
+            AND L.STATE = 'P03002'
+            AND R.REQ_USER_ID = #{userId}
+            AND R.LABEL_REQ_IDX = #{labelReqIdx}
+            AND R.CONFM_DATE IS NULL
+        )
+        SET R_CONFM_DATE = L_CONFM_DATE
+	</update>
+	<update id="lm01.deleteLmLabelReq" parameterType="egovMap">
+		UPDATE LM_LABEL_REQ SET
+		DEL_YN = 'Y'
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</update>
+	<select id="lm01.selectLmLabelReqDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          Q.LABEL_REQ_IDX
+        , Q.REQ_SE
+        , Q.REQ_PRDLST_CD
+        , CASE WHEN LENGTH(Q.REQ_PRDLST_CD) <![CDATA[>]]> 10 THEN PC.KOR_NM ELSE PD.KOR_NM END AS REQ_PRDLST_NM
+        , Q.PRODUT_NM
+        , Q.ENTP_NM
+        , Q.JDG_SE
+        , C.CODE_NAME AS JDG_NM
+        , DECODE(G.STATE,'P03002','P17005',Q.REQ_STATE) AS REQ_STATE
+        , C2.CODE_NAME AS REQ_STATE_NM
+        , Q.REQ_DEPT_CD
+        , D.DEPTNAME AS REQ_DEPT_NM
+        , Q.REQ_USER_ID
+        , U.USER_NM AS REQ_USER_NM
+        , Q.REQ_DT
+        , Q.EXMNT_ID
+        , U2.USER_NM AS EXMNT_USER_NM
+        , Q.EXMNT_DT
+        , Q.FILE_ID
+        , Q.LABEL_CD
+        , Q.EXMNT_VAL
+        , Q.APPR_ID
+        , Q.ALERT_ID
+        , Q.REQ_DT_DL
+        , DECODE(Q.REVIEW_YN, 'Y', '신규검토', 'N', '재검토') AS REVIEW_YN
+      	, Q.SMS_ID
+        FROM LM_LABEL_REQ Q
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = Q.JDG_SE
+        LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P17' AND C2.CODE = Q.REQ_STATE
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = Q.REQ_USER_ID
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = Q.EXMNT_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = Q.REQ_DEPT_CD
+        LEFT OUTER JOIN CM_APPR_LINE G ON Q.APPR_ID = G.APPR_ID AND G.APPR_SE = 'LM01' AND G.DEL_YN  = 'N'
+        LEFT JOIN KA_PRDLST_CL PC ON PC.PRDLST_CD = Q.REQ_PRDLST_CD
+        LEFT JOIN KD_PRDLST_CL PD ON PD.PRDLST_CD = Q.REQ_PRDLST_CD
+        WHERE LABEL_REQ_IDX = #{labelReqIdx} AND NVL(Q.DEL_YN, ' ') &lt;&gt; 'Y'
+	</select>
+	<select id="lm01.selectLmLabelAppr" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          Q.LABEL_REQ_IDX
+        , Q.REQ_SE AS REQ_SE2
+        , Q.REQ_PRDLST_CD
+        , Q.PRODUT_NM
+        , Q.ENTP_NM
+        , Q.JDG_SE
+        , C.CODE_NAME AS JDG_NM
+        , DECODE(G.STATE,'P03002','P17005',Q.REQ_STATE) AS REQ_STATE
+        , C2.CODE_NAME AS REQ_STATE_NM
+        , Q.REQ_DEPT_CD
+        , D.DEPTNAME AS REQ_DEPT_NM
+        , Q.REQ_USER_ID
+        , U.USER_NM AS REQ_USER_NM
+        , Q.REQ_DT
+        , Q.EXMNT_ID
+        , U2.USER_NM AS EXMNT_USER_NM
+        , Q.EXMNT_DT
+        , Q.FILE_ID
+        , Q.LABEL_CD
+        , Q.EXMNT_VAL
+        , Q.APPR_ID
+      	, Q.SMS_ID
+        , Q.ALERT_ID
+        , Q.SUBJECT
+        , C3.CODE_NAME AS REQ_SE
+        , L.LABEL_TY AS LABEL_TY
+        , PC.KOR_NM AS REQ_PRDLST_NM
+        , DECODE(Q.REVIEW_YN, 'Y', '신규검토', 'N', '재검토') AS REVIEW_YN
+        FROM LM_LABEL_REQ Q
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = Q.JDG_SE
+        LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P17' AND C2.CODE = Q.REQ_STATE
+        LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P25' AND C3.CODE = Q.REQ_SE
+        LEFT JOIN LM_LABEL_MST L ON L.LABEL_CD = Q.LABEL_CD
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = Q.REQ_USER_ID
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = Q.EXMNT_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = Q.REQ_DEPT_CD
+        LEFT OUTER JOIN CM_APPR_LINE G ON Q.APPR_ID = G.APPR_ID AND G.APPR_SE = 'LM01' AND G.DEL_YN  = 'N'
+        LEFT JOIN KD_PRDLST_CL PC ON PC.PRDLST_CD = Q.REQ_PRDLST_CD
+        WHERE LABEL_REQ_IDX = #{labelReqIdx} AND NVL(Q.DEL_YN, ' ') &lt;&gt; 'Y'
+	</select>
+	<insert id="lm01.insertLmLabelMst" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		INTO LM_LABEL_MST (
+			  LABEL_CD
+			, LABEL_TY
+			, LABEL_DESC
+			, DEL_YN
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			(SELECT NVL(MAX(LABEL_CD), 0)+(${index}+1) FROM LM_LABEL_MST)
+			, #{item.labelTy}
+			, #{item.labelDesc}
+			, #{item.delYn}
+			, #{userId}
+			, SYSDATE
+		)
+		</foreach>
+	</insert>
+	<select id="selectLableMstList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  LABEL_CD
+		, LABEL_TY
+		, DEL_YN
+		, LABEL_DESC
+		FROM LM_LABEL_MST
+		ORDER BY LABEL_CD
+	</select>
+	<update id="lm01.updateLmLabelMst" parameterType="egovMap">
+		<foreach collection="updateGridList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE LM_LABEL_MST
+			<set>
+				  LABEL_TY = #{item.labelTy}
+				, DEL_YN = #{item.delYn}
+				, LABEL_DESC = #{item.labelDesc}
+			</set>
+			<where>
+				LABEL_CD = #{item.labelCd}
+			</where>
+		</foreach>
+	</update>
+	<update id="lm01.deleteLmLabelMst" parameterType="egovMap">
+		UPDATE LM_LABEL_MST SET
+		DEL_YN = 'Y'
+		WHERE LABEL_CD IN
+		<foreach collection="delGridList" item="item" open="(" separator="," close=")">
+			#{item.labelCd}
+		</foreach>
+	</update>
+	<select id="lm01.selectLableDtlList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  LABEL_CD
+		, IEM_DIV
+		, LABEL_IEM_SEQ
+		, IEM_NM
+		, PRINTTY
+		, PIAM
+		, ESSNTL_YN
+		, IEM_CECK
+		, ETC
+		, USE_AT
+		, IEM_CECK
+		, LABEL_ORDER
+		FROM LM_LABEL_DTL
+		WHERE LABEL_CD = #{labelCd}
+		ORDER bY LABEL_ORDER NULLS LAST, LABEL_IEM_SEQ
+	</select>
+	<insert id="lm01.insertLmLabelDtl" parameterType="egovMap">
+		INSERT INTO LM_LABEL_DTL (
+		  LABEL_CD
+		, LABEL_IEM_SEQ
+		, IEM_NM
+		, IEM_DIV
+		, PRINTTY
+		, PIAM
+		, ESSNTL_YN
+		, IEM_CECK
+		, ETC
+		, USE_AT
+		, LABEL_ORDER
+		) VALUES (
+		  #{labelCd}
+		, (SELECT NVL(MAX(LABEL_IEM_SEQ),0)+1 FROM LM_LABEL_DTL WHERE LABEL_CD = #{labelCd})
+		, #{iemNm}
+		, #{IEM_DIV}
+		, #{printty}
+		, #{piam}
+		, DECODE(#{essntlYn}, 'Y', 'Y', 'N')
+		, #{iemCeck}
+		, #{etc}
+		, #{useAt}
+		, #{labelOrder}
+		)
+	</insert>
+	<update id="lm01.updateLmLabelDtl" parameterType="egovMap">
+		UPDATE LM_LABEL_DTL SET
+		  IEM_NM = #{iemNm}
+		, IEM_DIV = #{iemDiv}
+		, PRINTTY = #{printty}
+		, PIAM = #{piam}
+		, ESSNTL_YN = DECODE(#{essntlYn}, 'Y', 'Y', 'N')
+		, IEM_CECK = #{iemCeck}
+		, ETC = #{etc}
+		, USE_AT = #{useAt}
+		, LABEL_ORDER = #{labelOrder}
+		WHERE LABEL_CD = #{labelCd} AND LABEL_IEM_SEQ = #{labelIemSeq}
+	</update>
+	<select id="lm01.selectLabelCdCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  LABEL_CD AS CODE
+		, LABEL_TY AS CODE_NAME
+		FROM LM_LABEL_MST
+		WHERE DEL_YN &lt;&gt; 'Y'
+		ORDER BY LABEL_CD
+	</select>
+	<select id="lm01.selectLmLabelReqDtlList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          RD.LABEL_REQ_IDX
+        , RD.LABEL_IEM_SEQ
+        , LD.IEM_NM
+        , LD.IEM_DIV
+        , LD.ESSNTL_YN
+        , LD.PRINTTY
+        , RD.IEM_JDG_SE
+        , DECODE(RD.IEM_JDG_SE, 'Y', 'Y', 'N') AS IEM_JDG_SE_Y
+        , DECODE(RD.IEM_JDG_SE, 'N', 'Y', 'N') AS IEM_JDG_SE_N
+        , LD.IEM_NM
+        , RD.REVIEW_DETAIL
+        , LD.IEM_CECK
+        FROM LM_LABEL_REQ_DTL RD
+        LEFT JOIN LM_LABEL_REQ R ON RD.LABEL_REQ_IDX = R.LABEL_REQ_IDX
+        LEFT JOIN LM_LABEL_DTL LD ON RD.LABEL_IEM_SEQ = LD.LABEL_IEM_SEQ AND LD.LABEL_CD = R.LABEL_CD
+        WHERE RD.LABEL_REQ_IDX = #{labelReqIdx}
+        ORDER BY LD.LABEL_ORDER NULLS LAST, LD.LABEL_IEM_SEQ
+<!--    AND LD.USE_AT &lt;&gt; 'N'  -->
+	</select>
+	<select id="lm01.selectLmLabelReqDtlListAppr" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          RD.LABEL_REQ_IDX
+        , RD.LABEL_IEM_SEQ
+        , LD.IEM_NM
+        , LD.IEM_DIV
+        , LD.ESSNTL_YN
+        , LD.PRINTTY
+        , RD.IEM_JDG_SE
+        , DECODE(RD.IEM_JDG_SE, 'Y', 'Y', 'N') AS IEM_JDG_SE_Y
+        , DECODE(RD.IEM_JDG_SE, 'N', 'Y', 'N') AS IEM_JDG_SE_N
+        , RD.REVIEW_DETAIL
+        , LD.IEM_CECK
+        FROM LM_LABEL_REQ_DTL RD
+        LEFT JOIN LM_LABEL_REQ R ON RD.LABEL_REQ_IDX = R.LABEL_REQ_IDX
+        LEFT JOIN LM_LABEL_DTL LD ON RD.LABEL_IEM_SEQ = LD.LABEL_IEM_SEQ AND LD.LABEL_CD = R.LABEL_CD
+        WHERE RD.LABEL_REQ_IDX = #{labelReqIdx}
+        ORDER BY LD.LABEL_ORDER NULLS LAST, LD.LABEL_IEM_SEQ
+<!--    AND LD.USE_AT &lt;&gt; 'N'  -->
+	</select>
+	<select id="lm01.selectLmLabelDtlList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          LD.LABEL_IEM_SEQ
+        , LD.IEM_NM
+        , LD.IEM_DIV
+        , LD.ESSNTL_YN
+        , 'Y' AS IEM_JDG_SE_Y <!-- 기본 적합으로 셋팅 -->
+        , LD.PRINTTY
+        , LD.IEM_NM
+        , LD.IEM_CECK
+        FROM LM_LABEL_DTL LD
+        WHERE LD.USE_AT &lt;&gt; 'N' AND LABEL_CD = #{labelCd}
+        ORDER BY LD.LABEL_ORDER NULLS LAST, LD.LABEL_IEM_SEQ
+	</select>
+	<update id="lm01.updateLmExmntId" parameterType="egovMap">
+		UPDATE LM_LABEL_REQ SET
+		  EXMNT_ID = #{exmntId}
+		, REQ_STATE = 'P17002'
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</update>
+
+	<update id="lm01.reqUserIdSave" parameterType="egovMap">
+		UPDATE LM_LABEL_REQ SET
+		  REQ_USER_ID = #{reqUserId}
+		, REQ_DEPT_CD = #{reqDeptCd}
+		, REQ_STATE = 'P17002'
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</update>
+
+	<update id="lm01.updateLmLabelReq" parameterType="egovMap">
+		UPDATE LM_LABEL_REQ SET
+		  PRODUT_NM = #{produtNm}
+		, ENTP_NM = #{entpNm}
+		, REQ_PRDLST_CD = #{reqPrdlstCd}
+		, FILE_ID = #{fileId}
+		, REQ_SE = #{reqSe}
+		, LABEL_CD = #{labelCd}
+		, EXMNT_DT = #{exmntDt}
+		, JDG_SE = #{jdgSe}
+		, EXMNT_VAL = #{exmntVal}
+		, REQ_STATE = #{reqState}
+		, APPR_ID = #{apprId}
+		, SMS_ID = #{smsId}
+		, EXMNT_DATE = (SELECT NVL(EXMNT_DATE, SYSDATE) FROM LM_LABEL_REQ WHERE LABEL_REQ_IDX = #{labelReqIdx})
+		, SUBJECT = #{produtNm} || ' ' || (SELECT LABEL_TY FROM LM_LABEL_MST WHERE LABEL_CD = #{labelCd}) || ' ' || #{exmntDt}
+		, REQ_DT_DL = #{reqDtDl}
+		, REVIEW_YN =  #{reviewYn}
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</update>
+	<delete id="lm01.deleteLmLabelReqDtl" parameterType="egovMap">
+		DELETE LM_LABEL_REQ_DTL
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</delete>
+	<insert id="lm01.insertLmLabelReqDtl" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		INTO LM_LABEL_REQ_DTL (
+		      LABEL_REQ_IDX
+		  	, LABEL_IEM_SEQ
+		  	, IEM_JDG_SE
+		  	, REVIEW_DETAIL
+		) VALUES (
+			  #{labelReqIdx}
+			, #{item.labelIemSeq}
+			, CASE WHEN #{item.iemJdgSeY} = 'Y' THEN 'Y'
+			  ELSE
+			  	CASE WHEN #{item.iemJdgSeN} = 'Y' THEN 'N'
+			  	ELSE ''
+			  	END
+			  END
+			, #{item.reviewDetail}
+		)
+		</foreach>
+	</insert>
+	<!-- 유형대분류(식약처) -->
+	<select id="lm01.selectListKaPrdBigOrder" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_CD AS CODE,
+		        KOR_NM    AS CODE_NAME,
+		        'ka' AS PRE_CODE
+		  FROM KA_PRDLST_CL
+		 WHERE HRNK_PRDLST_CD IS  NULL
+	</select>
+
+	<!-- 유형대분류(자사) -->
+	<select id="lm01.selectListKdPrdBigOrder" parameterType="egovMap" resultType="egovMap">
+		SELECT PRDLST_CD AS CODE,
+			   KOR_NM    AS CODE_NAME,
+			   'kd' AS PRE_CODE
+	      FROM KD_PRDLST_CL
+	     WHERE HRNK_PRDLST_CD IS  NULL
+	</select>
+	<select id="lm01.selectListKaPrdlstSe" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_SE
+			  , PRDLST_NM
+			  , PRDLST_CD
+	      FROM (
+			    SELECT SUBSTR(SYS_CONNECT_BY_PATH(D.KOR_NM, ' > '), 3) AS PRDLST_SE
+					  , D.KOR_NM AS PRDLST_NM
+				      , D.PRDLST_CD
+				  FROM KD_PRDLST_CL D <!-- KA_PRDLST_CL -->
+				 WHERE CONNECT_BY_ISLEAF = 1
+			       <!-- AND TO_CHAR(SYSDATE,'YYYYMMDD') BETWEEN D.VALD_BEGN_DT AND D.VALD_END_DT -->
+				 START WITH HRNK_PRDLST_CD = #{hrnkPrdlstCd}
+			   CONNECT BY PRIOR D.PRDLST_CD = D.HRNK_PRDLST_CD
+			   ) PCB
+		 <where>
+		 	<if test='prdlstSe != null and prdlstSe != ""'>
+				AND PRDLST_SE  LIKE '%'||#{prdlstSe}||'%'
+		    </if>
+		 </where>
+	</select>
+
+		<select id="lm01.selectListKdPrdlstSe" parameterType="egovMap" resultType="egovMap">
+		SELECT  PRDLST_SE
+			  , PRDLST_NM
+			  , PRDLST_CD
+	      FROM (
+			    SELECT SUBSTR(SYS_CONNECT_BY_PATH(D.KOR_NM, ' > '), 3) AS PRDLST_SE
+					  , D.KOR_NM AS PRDLST_NM
+				      , D.PRDLST_CD
+				  FROM KA_PRDLST_CL D
+				 WHERE CONNECT_BY_ISLEAF = 1
+			      AND TO_CHAR(SYSDATE,'YYYYMMDD') BETWEEN D.VALD_BEGN_DT AND D.VALD_END_DT
+				 START WITH HRNK_PRDLST_CD = #{hrnkPrdlstCd}
+			   CONNECT BY PRIOR D.PRDLST_CD = D.HRNK_PRDLST_CD
+			   ) PCB
+		 <where>
+		 	<if test='prdlstSe != null and prdlstSe != ""'>
+				AND PRDLST_SE  LIKE '%'||#{prdlstSe}||'%'
+		    </if>
+		 </where>
+	</select>
+	<update id="updateLabelOrderLst" parameterType="egovMap">
+		<foreach collection="updateGridList" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE LM_LABEL_DTL SET
+			LABEL_ORDER = #{item.labelOrder}
+			WHERE LABEL_CD = #{item.labelCd} AND LABEL_IEM_SEQ = #{item.labelIemSeq}
+		</foreach>
+	</update>
+
+	<!-- lm0101R update  lm01.updateLmLabelReqDetail -->
+	<update id="lm01.updateLmLabelReqDetail" parameterType="egovMap">
+		UPDATE LM_LABEL_REQ SET
+			LABEL_CD = #{labelCd}
+			, EXMNT_DT = #{exmntDt}
+			, JDG_SE = #{jdgSe}
+			, EXMNT_VAL = #{exmntVal}
+			, REQ_STATE = #{reqState}
+		WHERE LABEL_REQ_IDX = #{labelReqIdx}
+	</update>
+</mapper>

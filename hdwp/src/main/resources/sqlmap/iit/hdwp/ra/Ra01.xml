@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ra01">
+	<!-- 시료 등록 -->
+	<insert id="ra01.vrtlReqSaveTemp" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		 INTO AV_VRTL_SAMPLE (
+			VRTL_REQ_IDX
+			, VRTL_REQ_SAMPLE_SEQ
+			, PRDLST_NM
+			, PRDLST_CD
+			, SAMPLE_QY
+			, SHLIFE_DT
+			, PACK_DT
+			, SAMPLE_RM
+			, SAMPLE_NM
+		) VALUES (
+			 #{vrtlReqIdx}
+			, (SELECT NVL(MAX(VRTL_REQ_SAMPLE_SEQ), 0)+(${index}+1) FROM AV_VRTL_SAMPLE)
+			, #{item.prdlstNm}
+			, #{item.prdlstCd}
+			, #{item.sampleQy}
+			, #{item.shlifeDt}
+			, #{item.packDt}
+			, #{item.sampleRm}
+			, #{item.sampleNm}
+		)
+		</foreach>
+	</insert>
+	<!-- 의뢰정보 등록 -->
+	<insert id="ra01.avVrtlReqSaveTemp" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="vrtlReqIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(VRTL_REQ_IDX)),0)+1 FROM AV_VRTL_REQ
+		</selectKey>
+		INSERT INTO AV_VRTL_REQ(
+			VRTL_REQ_IDX
+			, REQ_TITLE
+			, ENTP_NM
+			, ENTP_CHRG
+			, ENTP_CHRG_TEL
+			, REQ_OBJ_SE
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_FAX
+			, ENTP_REG_NO
+			, REQ_DT
+			, ENTP_ADDR
+			, SPCL_CMT
+			, REQ_DEPT_CD
+			, REQ_USER_ID
+			, VRTL_STATE
+			, CREATE_DATE
+		) VALUES (
+			  #{vrtlReqIdx}
+			, #{reqTitle}
+			, #{entpNm}
+			, #{entpChrg}
+			, #{entpChrgTel}
+			, #{reqObjSe}
+			, #{entpCeo}
+			, #{entpTel}
+			, #{entpFax}
+			, #{entpRegNo}
+			, #{reqDt}
+			, #{entpAddr}
+			, #{spclCmt}
+			, #{reqDeptCd}
+			, #{reqUserId}
+			, 'P29001'
+			, SYSDATE
+		)
+	</insert>
+
+</mapper>

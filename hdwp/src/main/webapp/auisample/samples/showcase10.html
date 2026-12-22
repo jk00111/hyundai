@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="pragma" content="no-cache"/>
+<meta http-equiv="cache-control" content="no-cache"/>
+<meta http-equiv="Content-Script-Type" content="text/javascript"/>
+<meta http-equiv="Content-Style-Type" content="text/css"/>
+<meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,minimum-scale=1.0,maximum-scale=1.0">
+<meta name="title" content="HTML5, 자바스크립트 데이터그리드 AUIGrid"/>
+<meta name="url" content="http://www.auisoft.net/">
+<meta name="description" content="HTML5, 자바스크립트 데이타그리드(javascript datagrid) AUISoft"/>
+<title>AUIGrid 자바스크립트 데이터그리드(Javascript DataGrid  AUIGrid)</title>
+<link href="http://www.auisoft.net/aui.ico" rel="shortcut icon" />
+
+<link href="./style/AUIGrid_style.css" rel="stylesheet"/>
+
+<!-- AUIGrid 라이센스 파일입니다. 그리드 출력을 위해 꼭 삽입하십시오. -->
+<script type="text/javascript" src="./js/AUIGridLicense.js"></script>
+<script type="text/javascript" src="../AUIGrid/AUIGrid.js"></script>
+<script type="text/javascript" src="../pdfkit/AUIGrid.pdfkit.js"></script>
+
+<!-- jQuery -->
+<script type="text/javascript"	src="http://code.jquery.com/jquery-1.10.2.js"></script>
+
+<!-- Bootstrap -->
+<script type="text/javascript"	src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/js/bootstrap.min.js"></script>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.5/css/bootstrap.min.css">
+
+<style type="text/css">
+
+/* 커스텀 칼럼 스타일 정의 */
+.aui-grid-user-custom-column {
+	background:#ffffee;
+	font-weight: bold;
+}
+
+/* 그리드 폰트 사이즈 재조정 시 주석 제거 */
+/*.aui-grid .aui-grid-table, .aui-grid .aui-grid-table tr, .aui-grid .aui-grid-table td {
+	font-size: 12px;
+	line-height: 1.5em;
+}*/
+</style>
+
+<script type="text/javascript">
+
+
+
+
+// AUIGrid 생성 후 반환 ID
+var myGridID;
+
+// jQuery ready event
+$(function() {
+	
+	// AUIGrid 그리드를 생성합니다.
+	createAUIGrid(columnLayout);
+	
+	// 데이터 요청, 요청 성공 시 AUIGrid 에 데이터 삽입합니다.
+	AUIGrid.showAjaxLoader(myGridID); // 로딩바 제거
+	$.get( "./data/normal_500.json", function( data ) {
+		// 그리드 데이터 삽입
+		AUIGrid.setGridData(myGridID, data);
+		
+		 // 로딩바 제거
+		AUIGrid.removeAjaxLoader(myGridID);
+	});
+	
+});
+
+
+// AUIGrid 칼럼 설정
+var columnLayout = [ {
+		dataField : "name",
+		headerText : "부서명"
+	}, {
+		dataField : "country",
+		headerText : "개인번호"
+	}, {
+		dataField : "product",
+		headerText : "직급"
+	}, {
+		dataField : "quantity",
+		headerText : "성명"
+	}, {
+		dataField : "flag",
+		headerText : "Flag",
+		width : 40,
+		prefix : "./assets/",
+		renderer : {
+			type : "ImageRenderer",
+			imgHeight : 18, // 이미지 높이, 지정하지 않으면 rowHeight에 맞게 자동 조절되지만 빠른 렌더링을 위해 설정을 추천합니다.
+			altField : "country" // alt(title) 속성에 삽입될 필드명, 툴팁으로 출력됨
+		}
+	}, {
+		dataField : "price",
+		headerText : "프로젝트",
+		children : [{
+			dataField : "price",
+			headerText : "번호",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "참여율",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "머지1",
+			colSpan : 2
+		}, {
+			dataField : "date",
+			headerText : "머지2",
+			colSpan : -1
+		}]
+	}, {
+		dataField : "date",
+		headerText : "합계",
+		children : [{
+			dataField : "price",
+			headerText : "상반기" ,dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기" ,dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "",
+		headerText : "이전"
+	}, {
+		dataField : "date",
+		headerText : "2010",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "date",
+		headerText : "2011",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "date",
+		headerText : "2012",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "date",
+		headerText : "2013",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "date",
+		headerText : "2014",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "date",
+		headerText : "2015",
+		children : [{
+			dataField : "price",
+			headerText : "상반기",dataType : "numeric", formatString : "#,##0"
+		}, {
+			dataField : "price",
+			headerText : "하반기",dataType : "numeric", formatString : "#,##0"
+		}]
+	}, {
+		dataField : "",
+		headerText : "이후"
+	}
+];
+
+// AUIGrid 를 생성합니다.
+function createAUIGrid(columnLayout) {
+	
+	var auiGridProps = {
+			editable : true,
+			showRowNumColumn : true,
+			showStateColumn : true,
+			wheelSensitivity:3,
+			rowIdField : "id",
+			rowHeight:30,
+			headerHeight:34,
+			displayTreeOpen:true,
+			showBranchOnGrouping:false,
+			enableCellMerge:true,
+			enableMovingColumn : true
+	};
+
+	// 실제로 #grid_wrap 에 그리드 생성
+	myGridID = AUIGrid.create("#grid_wrap", columnLayout, auiGridProps);
+	
+	AUIGrid.bind(myGridID, "ready", auigridEventHandler);
+}
+
+// 윈도우 리사이징 이벤트
+window.onresize = function() {
+
+	// 크기가 변경되었을 때 AUIGrid.resize() 함수 호출 
+	if (typeof myGridID !== "undefined") {
+		AUIGrid.resize(myGridID);
+	}
+};
+
+// AUIGrid 이벤트 핸들러
+// 모든 이벤트는 여기서 핸들링 함.
+function auigridEventHandler(event) {
+	switch(event.type){
+	
+	case "ready":
+		AUIGrid.setSelectionByIndex(myGridID, 0, 0);
+		break;
+	}
+};
+
+
+
+// 엑셀 내보내기(Export);
+function exportClick() {
+	
+	// 그리드가 작성한 엑셀, CSV 등의 데이터를 다운로드 처리할 서버 URL을 지시합니다.
+	// 서버 사이드 스크립트가 JSP 이라면 ./export/export.jsp 로 변환해 주십시오.
+	// 스프링 또는 MVC 프레임워크로 프로젝트가 구축된 경우 해당 폴더의 export.jsp 파일을 참고하여 작성하십시오.
+	AUIGrid.setProperty(myGridID, "exportURL", "./server_script/export.php");
+	
+	// 내보내기 실행
+	AUIGrid.exportToXlsx(myGridID);
+};
+
+
+// PDF 내보내기(Export), AUIGrid.pdfkit.js 파일을 추가하십시오.
+function exportPdfClick() {
+	
+	// 완전한 HTML5 를 지원하는 브라우저에서만 PDF 저장 가능( IE=10부터 가능 )
+	if(!AUIGrid.isAvailabePdf(myGridID)) {
+		alert("PDF 저장은 HTML5를 지원하는 최신 브라우저에서 가능합니다.(IE는 10부터 가능)");
+		return;
+	}
+	
+	// 그리드가 작성한 엑셀, CSV 등의 데이터를 다운로드 처리할 서버 URL을 지시합니다.
+	// 서버 사이드 스크립트가 JSP 이라면 ./export/export.jsp 로 변환해 주십시오.
+	// 스프링 또는 MVC 프레임워크로 프로젝트가 구축된 경우 해당 폴더의 export.jsp 파일을 참고하여 작성하십시오.
+	AUIGrid.setProperty(myGridID, "exportURL", "./server_script/export.php");
+	
+	// 내보내기 실행
+	AUIGrid.exportToPdf(myGridID, {
+		fontPath : "../pdfkit/jejugothic-regular.ttf"
+	});
+};
+
+</script>
+
+</head>
+<body>
+
+<div style="margin:4px;">
+	<div>
+		<div style="margin:10px;">
+			<span class="btn" onclick="exportClick()">엑셀(xlsx)로 저장</span>
+			<span class="btn" onclick="exportPdfClick()">PDF로 저장</span>
+		</div>
+		
+		<!-- 에이유아이 그리드가 이곳에 생성됩니다. -->
+		<div id="grid_wrap" style="width:100%; height:600px;"></div>
+	</div>
+</div>
+
+<div id="footer">
+     <div class="copyright">
+        <p>Copyright © 2016 AUISoft </p>
+    </div>
+</div>
+
+</body>
+</html>

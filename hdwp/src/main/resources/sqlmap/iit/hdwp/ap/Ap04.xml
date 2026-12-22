@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ap04">
+	<!-- 반려 목록 -->
+	<select id="ap04.selectListApprReject" parameterType="egovMap" resultType="egovMap">
+        SELECT  A.APPR_ID
+              , A.APPR_SE
+              , B.APPR_SE_NM
+              , A.STATE
+              , TO_CHAR(A.APPR_DATE, 'YYYY-MM-DD') AS APPR_DATE
+              , B.KEY_ID
+              , B.KEY_ID_NM
+              , B.SUBJECT
+              , NVL(A.APPR_REQ_ID, B.CREATE_ID) AS RAFTER
+              , (SELECT USER_NM
+                   FROM SM_USER_VIEW X2
+                  WHERE X2.USER_ID = NVL(A.APPR_REQ_ID, B.CREATE_ID)
+                 ) AS RAFTER_NM
+              , (
+                 SELECT X1.APPR_SEQ
+                   FROM CM_APPR_LINE_DTL X1
+                  WHERE X1.APPR_ID = A.APPR_ID
+                    AND X1.USE_YN       = 'Y'
+                    AND X1.APPR_USER_ID = #{userId}
+                 ) AS APPR_SEQ
+              , (
+                 SELECT X1.APPR_NO
+                   FROM CM_APPR_LINE_DTL X1
+                  WHERE X1.APPR_ID = A.APPR_ID
+                    AND X1.USE_YN       = 'Y'
+                    AND X1.APPR_USER_ID = #{userId}
+                ) AS APPR_NO
+              , NVL((
+                 	 SELECT SUM(1)
+                   	   FROM CM_APPR_LINE_DTL X1
+                 	  WHERE X1.APPR_ID = A.APPR_ID
+                  	    AND X1.USE_YN       = 'Y'
+                   		AND X1.PROS_STATE   = 'P04001'
+                	 ), 0) AS APPR_DEGREE
+              , (
+                 SELECT MAX(APPR_NO)
+                   FROM CM_APPR_LINE_DTL X1
+                  WHERE X1.APPR_ID = A.APPR_ID
+                    AND X1.USE_YN       = 'Y'
+                ) AS MAX_APPR_NO
+          FROM CM_APPR_LINE A
+          JOIN (
+                SELECT TO_CHAR(EDC_DTA_IDX) AS KEY_ID,'edcDtaIdx' AS KEY_ID_NM, APPR_ID, 'IN04' AS APPR_SE, SUBJECT, CREATE_ID
+                      ,'교육자료' APPR_SE_NM
+                  FROM IN_EDC_DTA WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+                UNION ALL
+                SELECT TO_CHAR(MNG_GUDL_IDX) AS KEY_ID, 'mngGudlIdx' AS KEY_ID_NM, APPR_ID, 'IN06' AS APPR_SE, SUBJECT, CREATE_ID
+                       ,'관리지침' APPR_SE_NM
+                  FROM  IN_MNG_GUDL WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+                UNION ALL
+                SELECT TO_CHAR(DIARY_CHCK_IDX) AS KEY_ID,'diaryChckIdx' AS KEY_ID_NM, APPR_ID, 'SC02' AS APPR_SE, SUBJECT, CREATE_ID
+                      ,'일일점검' APPR_SE_NM
+                  FROM SC_DIARY_CHCK WHERE APPR_ID IS NOT NULL
+                UNION ALL
+                SELECT TO_CHAR(QNA_IDX) AS KEY_ID, 'qnaIdx' AS KEY_ID_NM, APPR_ID, 'QA01' AS APPR_SE, QUEST_SUBJECT AS SUBJECT, ANSWER_USER_ID AS CREATE_ID
+                      ,'질의답변' APPR_SE_NM
+                  FROM QA_QNA WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+                UNION ALL
+                SELECT TO_CHAR(LABEL_REQ_IDX) AS KEY_ID,'labelReqIdx' AS KEY_ID_NM, APPR_ID, 'LM01' AS APPR_SE, SUBJECT , EXMNT_ID AS CREATE_ID
+                      ,'표시사항' APPR_SE_NM
+                  FROM LM_LABEL_REQ WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+                UNION ALL
+                SELECT TO_CHAR(H.APPR_ID) AS KEY_ID
+                    ,'chekLstKey' AS KEY_ID_NM, H.APPR_ID, 'SC01' AS APPR_SE, C.SUBJECT AS SUBJECT , '' AS CREATE_ID
+                    , '체크리스트' APPR_SE_NM
+                   FROM TB_HSCHK004H H
+                   LEFT JOIN CM_APPR_LINE C ON H.APPR_ID = C.APPR_ID WHERE H.APPR_ID IS NOT NULL
+               ) B
+            ON A.APPR_ID    = B.APPR_ID
+         WHERE A.STATE   = 'P03003'
+           AND A.DEL_YN = 'N'
+           AND (B.CREATE_ID = #{userId}
+           				OR A.APPR_ID IN (
+			                             SELECT APPR_ID
+			                               FROM CM_APPR_LINE_DTL S1
+			                              WHERE S1.USE_YN       = 'Y'
+			                                AND S1.APPR_USER_ID = #{userId}
+			                            )
+               )
+           AND TO_CHAR(A.APPR_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{strDt},'0000-01-01') AND NVL(#{endDt},'9999-12-31')
+		   <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+		      <if test="choice == 'subject'.toString()">
+			  	AND B.SUBJECT LIKE '%'||#{choiceTx}||'%'
+			  </if>
+			  <if test="choice == 'apprSe'.toString()">
+				AND B.APPR_SE_NM LIKE '%'||#{choiceTx}||'%'
+			  </if>
+		  </if>
+		 ORDER BY A.APPR_ID DESC
+	</select>
+
+	<update id="ap04.deleteAppr">
+		UPDATE CM_APPR_LINE
+		   SET DEL_YN = 'Y'
+		 WHERE APPR_ID = #{apprId}
+	</update>
+
+	<update id="ap04.deleteApprDtl">
+		UPDATE CM_APPR_LINE_DTL
+		   SET USE_YN = 'N'
+		 WHERE APPR_ID = #{apprId}
+	</update>
+
+</mapper>

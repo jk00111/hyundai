@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="qa02">
+
+	<select id="qa02.selectAuint" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		  FROM (
+		        SELECT A.AUINT_IDX,
+				       A.QUEST_SUBJECT,
+				       A.QUEST_CONTENT,
+				       A.ANSWER_CONTENT,
+				       A.FILE_ID,
+				       A.MINISTRY,
+				       A.MINISTRY_CHRG,
+				       A.CREATE_ID,
+				       TO_CHAR(A.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE,
+				       (SELECT USER_NM
+				          FROM SM_USER_VIEW X1
+				         WHERE A.CREATE_ID = X1.USER_ID
+				       ) AS CREATE_NM,
+				       A.NOTI_YN,
+				       CASE WHEN TO_CHAR(A.CREATE_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD') THEN 'New' END AS TAG_NM
+				  FROM QA_AUINT A
+				 WHERE AUINT_IDX = #{auintIdx}
+		       )
+		 <where>
+		     <if test="(mainInfo != null and mainInfo != '') and 'Y'.toString()">
+		     	AND ROWNUM <![CDATA[<]]> (#{pageSize}+1)
+		  	 </if>
+		 </where>
+	</select>
+
+	<select id="qa02.selectListAuint" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		  FROM (
+				SELECT A.AUINT_IDX,
+				       A.QUEST_SUBJECT,
+				       A.QUEST_CONTENT,
+				       A.ANSWER_CONTENT,
+				       A.FILE_ID,
+				       A.MINISTRY,
+				       A.MINISTRY_CHRG,
+				       (SELECT USER_NM
+				          FROM SM_USER_VIEW X1
+				         WHERE A.CREATE_ID = X1.USER_ID
+				       ) AS CREATE_NM,
+				       TO_CHAR(A.CREATE_DATE, 'YYYY-MM-DD') AS CREATE_DATE,
+				       (SELECT USER_NM
+				          FROM SM_USER_VIEW X1
+				         WHERE A.CREATE_ID = X1.USER_ID
+				       ) AS USER_NM,
+				       CASE WHEN TO_CHAR(A.CREATE_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD') THEN 'New' END AS TAG_NM,
+				       A.NOTI_YN
+				  FROM QA_AUINT A
+				  JOIN SM_USER S ON A.CREATE_ID = S.USER_ID
+				  <where>
+				  <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+				     <if test="choice == 'questSubject'.toString()">
+					 	AND A.QUEST_SUBJECT LIKE '%'||#{choiceTx}||'%'
+					 </if>
+					 <if test="choice == 'questContent'.toString()">
+				 		AND A.QUEST_CONTENT LIKE '%'||#{choiceTx}||'%'
+				     </if>
+				     <if test="choice == 'createNm'.toString()">
+				 		AND S.USER_NM LIKE '%'||#{choiceTx}||'%'
+				     </if>
+				  </if>
+				       AND A.DEL_YN = 'N'
+				  </where>
+				  ORDER BY DECODE(A.NOTI_YN,'Y','1'), A.AUINT_IDX DESC
+		       )
+		  <where>
+		    <if test="(mainInfo != null and mainInfo != '') and 'Y'.toString()">
+			   AND ROWNUM <![CDATA[<]]> (#{pageSize}+1)
+			</if>
+		  </where>
+	</select>
+
+	<update id="qa02.saveAuint" parameterType="egovMap">
+
+		<selectKey resultType="Integer" keyProperty="auintIdxKey" order="BEFORE">
+			SELECT NVL(MAX(AUINT_IDX),0)+1 FROM QA_AUINT
+		</selectKey>
+
+		MERGE INTO QA_AUINT A
+		USING DUAL
+		   ON (AUINT_IDX = NVL(#{auintIdx}, ''))
+		WHEN NOT MATCHED THEN
+		INSERT(
+			AUINT_IDX,
+	        QUEST_SUBJECT,
+	        QUEST_CONTENT,
+	        ANSWER_CONTENT,
+	        FILE_ID,
+	        MINISTRY,
+	        MINISTRY_CHRG,
+	        CREATE_ID, CREATE_DATE,
+	        NOTI_YN
+		)VALUES(
+		    #{auintIdxKey},
+	        #{questSubject},
+	        #{questContent},
+	        #{answerContent},
+	        #{fileId},
+	        #{ministry},
+	        #{ministryChrg},
+	        #{userId},
+	        SYSDATE,
+	        #{notiYn}
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			QUEST_SUBJECT   = #{questSubject},
+	        QUEST_CONTENT   = #{questContent},
+	        ANSWER_CONTENT	= #{answerContent},
+	        FILE_ID         = #{fileId},
+	        MINISTRY        = #{ministry},
+	        MINISTRY_CHRG   = #{ministryChrg},
+	        UPDATE_ID       = #{userId},
+	        UPDATE_DATE		= SYSDATE,
+	        NOTI_YN			= #{notiYn}
+	</update>
+
+	<delete id="qa02.auintDelete" parameterType="egovMap">
+		UPDATE QA_AUINT SET DEL_YN = 'Y'
+		WHERE AUINT_IDX = #{auintIdx}
+	</delete>
+</mapper>

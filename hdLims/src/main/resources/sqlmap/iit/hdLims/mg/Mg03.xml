@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mg03">
+
+	<!--비교숙련도 목록 조회 -->
+	<select id="mg03.gmCmskSelectAppr" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			G.CMSK_IDX
+			, G.BEGIN_DT
+			, G.END_DT
+			, G.INEX_IE
+			, G.SUBJECT
+			, G.EXTR_INST_NM
+			, G.TEST_ITEM_NM
+			, G.TEST_RST
+			, G.TKAWY_STATE
+			, S.USER_NM AS CHNG_ID
+			, TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, G.FILE_ID
+			, ALD.NOWPOS
+			, ALD.APPR_ID AS APPR_ID
+		FROM GM_CMSK G
+		JOIN SM_USER S ON S.USER_ID = G.CHNG_ID
+		JOIN CML_APPR_LINE_DTL ALD ON G.APPR_ID = ALD.APPR_ID AND ALD.NOWPOS = 'Y'
+		LEFT JOIN SM_USER_VIEW S1 ON S1.USER_ID = ALD.APPR_USER_ID
+		<where>
+			(TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2})
+				<!--AND ALD.APPR_USER_ID = #{createId}-->
+				AND DECODE(S1.OUT_YN,'N',ALD.APPR_USER_ID,S1.SUBST_ID) = #{createId}
+			<if test="subject != null and subject !='' ">
+				AND G.SUBJECT = #{subject}
+			</if>
+			<if test="testItemNm != null and testItemNm !='' ">
+				AND G.testItemNm = #{testItemNm}
+			</if>
+			<if test="tkawyState != null and tkawyState !='' ">
+				AND G.TKAWY_STATE = #{tkawyState}
+			</if>
+			 <if test="inexIe != null and inexIe != '' ">
+		    	<if test="inexIe == 'E'.toString() ">
+            		AND G.INEX_IE = 'E'
+            	</if>
+            	<if test="inexIe == 'I'.toString() ">
+            		AND G.INEX_IE = 'I'
+            	</if>
+            	<if test="inexIe == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+		</where>
+		ORDER BY G.CMSK_IDX DESC
+	</select>
+
+		<!--비교숙련도 목록 조회(부재시) -->
+	<select id="mg03.gmCmskSelectApprOutY" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			G.CMSK_IDX
+			, G.BEGIN_DT
+			, G.END_DT
+			, G.INEX_IE
+			, G.SUBJECT
+			, G.EXTR_INST_NM
+			, G.TEST_ITEM_NM
+			, G.TEST_RST
+			, G.TKAWY_STATE
+			, S.USER_NM AS CHNG_ID
+			, TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, G.FILE_ID
+			, ALD.NOWPOS
+			, ALD.APPR_ID AS APPR_ID
+		FROM GM_CMSK G
+		JOIN SM_USER S ON S.USER_ID = G.CHNG_ID
+		JOIN CML_APPR_LINE_DTL ALD ON G.APPR_ID = ALD.APPR_ID AND ALD.NOWPOS = 'Y'
+		<where>
+			(TO_CHAR(G.CHNG_DATE,'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2})
+				AND ALD.APPR_USER_ID = #{substId}
+			<if test="subject != null and subject !='' ">
+				AND G.SUBJECT = #{subject}
+			</if>
+			<if test="testItemNm != null and testItemNm !='' ">
+				AND G.testItemNm = #{testItemNm}
+			</if>
+			<if test="tkawyState != null and tkawyState !='' ">
+				AND G.TKAWY_STATE = #{tkawyState}
+			</if>
+			 <if test="inexIe != null and inexIe != '' ">
+		    	<if test="inexIe == 'E'.toString() ">
+            		AND G.INEX_IE = 'E'
+            	</if>
+            	<if test="inexIe == 'I'.toString() ">
+            		AND G.INEX_IE = 'I'
+            	</if>
+            	<if test="inexIe == 'A'.toString() ">
+            		AND 1=1
+            	</if>
+		    </if>
+		</where>
+		ORDER BY G.CMSK_IDX DESC
+	</select>
+
+	<!-- 승인 -->
+	<update id="mg03.gmCmskApprUpdate1" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET PROS_STATE = 'P04001'
+		WHERE APPR_ID = #{apprId} AND NOWPOS = 'Y'
+
+	</update>
+	<update id="mg03.gmCmskApprUpdate" parameterType="egovMap">
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT *
+				  FROM (
+				        	SELECT #{apprId}    AS APPR_ID,
+				        	       #{apprSeq}   AS APPR_SEQ,
+				        	       #{apprNo}    AS APPR_NO,
+				        	       #{prosState} AS PROS_STATE,
+				        	       'N'          AS NOWPOS
+				        	FROM DUAL
+				       )
+		      ) B
+		   ON (A.APPR_ID = B.APPR_ID AND A.APPR_SEQ = B.APPR_SEQ )
+		 WHEN MATCHED THEN
+		 UPDATE SET
+
+		 	A.APPR_DT    = SYSDATE,
+		 	A.NOWPOS     = B.NOWPOS
+	</update>
+	<update id="mg03.gmCmskApprUpdateNext2" parameterType="egovMap">
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT X1.*
+				      ,(
+				        SELECT COUNT(1)
+				          FROM CML_APPR_LINE_DTL XX1
+				         WHERE XX1.APPR_ID    = X1.APPR_ID
+				           AND XX1.PROS_STATE = 'P04004'
+				           AND USE_YN = 'Y'
+				       )
+				  FROM CML_APPR_LINE_DTL X1
+				 WHERE X1.USE_YN = 'Y'
+				   AND (X1.APPR_ID, X1.APPR_NO) IN (
+											       	   (#{apprId}, #{apprNo}+1)
+								                    )
+		      ) B
+		   ON (    A.APPR_ID    = B.APPR_ID
+		       AND A.APPR_SEQ   = B.APPR_SEQ
+				)
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	A.NOWPOS     = 'Y'
+	</update>
+	<update id="mg03.gmCmskApprUpdateNext3" parameterType="egovMap">
+		UPDATE GM_CMSK SET
+			TKAWY_STATE = 'P04004'
+		WHERE APPR_ID = #{apprId}
+	</update>
+
+			<!-- 승인(대리자) -->
+	<update id="mg03.gmCmskApprUpdate1OutY" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET PROS_STATE = 'P04003', SUBST_ID = #{createId}
+		WHERE APPR_ID = #{apprId} AND NOWPOS = 'Y'
+
+	</update>
+	<update id="mg03.gmCmskApprUpdateOutY" parameterType="egovMap">
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT *
+				  FROM (
+				        	SELECT #{apprId}    AS APPR_ID,
+				        	       #{apprSeq}   AS APPR_SEQ,
+				        	       #{apprNo}    AS APPR_NO,
+				        	       #{prosState} AS PROS_STATE,
+				        	       'N'          AS NOWPOS
+				        	FROM DUAL
+				       )
+		      ) B
+		   ON (A.APPR_ID = B.APPR_ID AND A.APPR_SEQ = B.APPR_SEQ )
+		 WHEN MATCHED THEN
+		 UPDATE SET
+
+		 	A.APPR_DT    = SYSDATE,
+		 	A.NOWPOS     = B.NOWPOS
+	</update>
+	<update id="mg03.gmCmskApprUpdateNext2OutY" parameterType="egovMap">
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT X1.*
+				      ,(
+				        SELECT COUNT(1)
+				          FROM CML_APPR_LINE_DTL XX1
+				         WHERE XX1.APPR_ID    = X1.APPR_ID
+				           AND XX1.PROS_STATE = 'P04004'
+				           AND USE_YN = 'Y'
+				       )
+				  FROM CML_APPR_LINE_DTL X1
+				 WHERE X1.USE_YN = 'Y'
+				   AND (X1.APPR_ID, X1.APPR_NO) IN (
+											       	   (#{apprId}, #{apprNo}+1)
+								                    )
+		      ) B
+		   ON (    A.APPR_ID    = B.APPR_ID
+		       AND A.APPR_SEQ   = B.APPR_SEQ
+				)
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	A.NOWPOS     = 'Y'
+	</update>
+	<update id="mg03.gmCmskApprUpdateNext3OutY" parameterType="egovMap">
+		UPDATE GM_CMSK SET
+			TKAWY_STATE = 'P04004'
+		WHERE APPR_ID = #{apprId}
+	</update>
+
+		<!--승인 상태 업데이트(완결) -->
+	<update id="mg03.gmCmskApprCplUpdate" parameterType="egovMap">
+		UPDATE GM_CMSK SET
+			TKAWY_STATE = 'P04001'
+		WHERE APPR_ID = #{apprId}
+	</update>
+	<!--승인 상태 업데이트(완결) -->
+	<update id="mg03.gmCmskApprCplUpdate2" parameterType="egovMap">
+		UPDATE CML_APPR_LINE SET
+			STATE = 'P03002'
+		WHERE APPR_ID = #{apprId}
+	</update>
+
+		<!-- 반려 -->
+	<update id="mg03.gmCmskApprReas" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET
+			 RTN_REAS =   <foreach collection="updateGridData03" item="item" index="idx" separator=",">
+							#{item.rtnReas}
+						   </foreach>
+		WHERE APPR_ID = #{apprId} AND APPR_SEQ = #{apprSeq}
+	</update>
+	<update id="mg03.gmCmskStateUpdate" parameterType="egovMap">
+		UPDATE GM_CMSK SET
+			TKAWY_STATE = 'P04002'
+		WHERE APPR_ID = #{apprId}
+	</update>
+	<update id="mg03.gmCmskApprLineStateUpdate" parameterType="egovMap">
+		UPDATE CML_APPR_LINE SET
+			STATE = 'P03003'
+		WHERE APPR_ID = #{apprId}
+	</update>
+	<update id="mg03.gmCmskApprProsStateUpdate" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET
+			PROS_STATE = 'P04004', NOWPOS = 'Y'
+		WHERE APPR_ID = #{apprId} AND APPR_SEQ = #{apprSeq}-1
+	</update>
+	<update id="mg03.gmCmskApprProsStateUpdate2" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET
+			PROS_STATE = 'P04002', NOWPOS = 'Y'
+		WHERE APPR_ID = #{apprId} AND APPR_SEQ = #{apprSeq}
+	</update>
+	<update id="mg03.gmCmskApprProsStateNowposUpdate" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET
+			PROS_STATE = 'P04002', NOWPOS ='N'
+		WHERE APPR_ID = #{apprId} AND APPR_SEQ = #{apprSeq}
+	</update>
+
+</mapper>

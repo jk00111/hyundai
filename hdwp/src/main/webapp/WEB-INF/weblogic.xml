@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<weblogic-web-app xmlns="http://www.bea.com/ns/weblogic/90">
+  <session-descriptor>
+        <cookie-name>WEBPT_JSESSIONID</cookie-name>
+    <timeout-secs>1800</timeout-secs>
+    <!--
+    <persistent-store-type>replicated_if_clustered</persistent-store-type>
+    -->
+    <url-rewriting-enabled>false</url-rewriting-enabled>
+  </session-descriptor>
+  <jsp-descriptor>
+    <precompile>false</precompile>
+    <precompile-continue>false</precompile-continue>
+    <!--
+    <keepgenerated>true</keepgenerated>
+    -->
+    <page-check-seconds>1</page-check-seconds>
+  </jsp-descriptor>
+  <container-descriptor>
+    <servlet-reload-check-secs>1</servlet-reload-check-secs>
+    <resource-reload-check-secs>1</resource-reload-check-secs>
+    <!-- Application Lib Frist Read -->
+        <!-- <prefer-web-inf-classes>true</prefer-web-inf-classes> -->
+  </container-descriptor>
+  <context-root>/</context-root>
+</weblogic-web-app>

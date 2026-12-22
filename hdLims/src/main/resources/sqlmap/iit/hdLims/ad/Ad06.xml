@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ad06">
+    <select id="selectRequestListByItemCd" parameterType="egovMap" resultType="egovMap">
+        SELECT ' ' AS RDMS_ID,
+               #{itmCd} AS ITM_CD,
+               A.REQ_NO,
+               A.REQ_TITLE,
+               A.REQ_USER_ID,
+               (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE X1.USER_ID = A.REQ_USER_ID) AS REQ_USER_NM,
+               (SELECT USER_NM FROM SM_USER_VIEW X2 WHERE X2.USER_ID = A.REF_USER1_ID) AS REF_USER1_NM,
+               (SELECT USER_NM FROM SM_USER_VIEW X3 WHERE X3.USER_ID = A.REF_USER2_ID) AS REF_USER2_NM,
+               A.REF_USER1_ID,
+               A.REF_USER2_ID,
+               A.SPCL_CMT,
+               A.REQ_DEPT_CD,
+               (SELECT X2.DEPTNAME
+               FROM DRMONE_DEPT X2
+               WHERE X2.DEPTCODE = A.REQ_DEPT_CD) AS REQ_DEPT_NM,
+               A.REQ_DT,
+               A.REF_DEPT1_CD,
+               A.REF_DEPT2_CD,
+               A.ENTP_NM,
+               A.ENTP_CHRG,
+               A.ENTP_CHRG_TEL,
+               A.ENTP_ADDR,
+               A.ENTP_CEO,
+               A.ENTP_TEL,
+               A.ENTP_FAX,
+               A.ENTP_REG_NO,
+               A.REQ_OBJ_SE,
+               B.CODE_NAME AS REQ_OBJ_SE_NM ,
+               A.SAMPLE_INFO_SE,
+               A.REQ_SE1,
+               A.REQ_SE2,
+               A.REQ_SE3,
+               (SELECT CODE_NAME
+               FROM COM_CODE_DTL X3
+               WHERE X3.PRE_CODE = 'L01'
+                 AND X3.CODE = A.REQ_SE1) AS REQ_SE1_NM,
+               (SELECT CODE_NAME
+               FROM COM_CODE_DTL X3
+               WHERE X3.PRE_CODE = 'L02'
+                 AND X3.CODE = A.REQ_SE2) AS REQ_SE2_NM,
+               (SELECT CODE_NAME
+               FROM COM_CODE_DTL X3
+               WHERE X3.PRE_CODE = 'L03'
+                 AND X3.CODE = A.REQ_SE3) AS REQ_SE3_NM,
+               A.COMPLAIN_IDX,
+               A.TKAWY_IDX,
+               A.RE_REQ_IDX,
+               A.REPORT_SE,
+               (SELECT CODE_NAME
+               FROM COM_CODE_DTL X3
+               WHERE X3.PRE_CODE = 'L06'
+                 AND X3.CODE = A.REPORT_SE) AS REPORT_SE_NM,
+               A.TPRT,
+               A.TRSPT_STATE,
+               A.SAMPLE_ARIV_DT,
+               A.DEADLINE_DT,
+               A.REQ_FEE,
+               A.REQ_FEE_SE,
+               NVL(A.FILE_ID, 0) AS FILE_ID ,
+               CASE WHEN A.REQ_STATE = 'L09020'
+                             AND (SELECT COUNT(SKIL_ID)
+                             FROM AR_REQ_LAB WHERE REQ_NO = A.REQ_NO AND SKIL_ID IS NOT NULL) > 0
+                   THEN '기책항목승인중'
+                   ELSE
+                      (SELECT CODE_NAME
+                      FROM COM_CODE_DTL XX
+                      WHERE XX.PRE_CODE = 'L09' AND XX.CODE = A.REQ_STATE) END AS REQ_STATE,
+               A.REQ_STATE AS REQ_STATE_CD,
+               A.RCEPT_DATE,
+               A.RCEPT_USER_ID,
+               A.BROFC_ID,
+               A.APPR_ID,
+               A.REQ_JDG,
+               A.QULT_ID,
+               A.QULT_DT,
+               A.REQ_REAS,
+               A.REQ_VRTL_YN,
+               A.CHNG_ID,
+               A.CHNG_DATE,
+               (SELECT COUNT(1)
+               FROM AR_SMP X5
+               WHERE X5.REQ_NO = A.REQ_NO) AS SMP_TOT,
+               (SELECT COUNT(1)
+               FROM AR_SMP X5
+               WHERE X5.REQ_NO = A.REQ_NO
+                 AND X5.SMP_JDG = 'L11002') AS NOT_JDG_SMP_CNT,
+               (SELECT TO_CHAR(MAX(APPR_DATE),'YYYY-MM-DD') FROM CML_APPR_LINE WHERE APPR_ID = A.APPR_ID) AS APPR_REQ_DT,
+               (SELECT MIN (SMP_NO) || '-' || MAX (SMP_NO)
+               FROM AR_SMP X7
+               WHERE X7.REQ_NO = A.REQ_NO) AS SMP_NO_GRP,
+               (SELECT C.APPR_USER_ID
+               FROM CML_APPR_LINE_DTL C, SM_USER S, SM_RSCR_INFO I
+               WHERE C.APPR_ID = A.APPR_ID AND C.APPR_USER_ID = S.USER_ID AND I.USER_CD = S.USER_CD AND C.NOWPOS = 'Y' AND
+                     I.RSFC_SE = 'L30002' AND ROWNUM =1) AS SKILL_ID
+        FROM AR_REQ A
+            LEFT JOIN COM_CODE_DTL B ON A.REQ_OBJ_SE = B.CODE AND B.PRE_CODE = 'L04'
+            LEFT JOIN DRMONE_DEPT D ON A.REQ_DEPT_CD = D.DEPTCODE
+            LEFT JOIN (SELECT USER_ID, USER_NM FROM SM_USER WHERE 1=1 AND ROWNUM = 1) SV
+                ON SV.USER_ID = A.REQ_USER_ID
+            INNER JOIN (SELECT REQ_NO FROM AR_ITM WHERE ITM_CD = #{itmCd} GROUP BY REQ_NO) AI ON AI.REQ_NO = A.REQ_NO
+        WHERE A.REQ_NO IN (SELECT S1.REQ_NO
+        FROM AR_ITM S1
+        WHERE S1.REQ_NO = A.REQ_NO
+          AND S1.RST_ID = #{userId})
+        <if test="reqJdg != null and reqJdg != ''">
+            AND TRIM(A.REQ_JDG) = #{reqJdg}
+        </if>
+        <if test="reqState != null and reqState != ''">
+            <choose>
+                <when test="reqState == 'ALL5051'.toString()">
+                    AND A.REQ_STATE IN ('L09050', 'L09051')
+                </when>
+                <when test="reqState == 'L09091'.toString()">
+                    AND A.REQ_STATE IN ('L09010', 'L09011', 'L09020', 'L09021', 'L09030', 'L09040'
+                    , 'L09050', 'L09051', 'L09060', 'L09070', 'L09080', 'L09090')
+                </when>
+                <otherwise>
+                    AND A.REQ_STATE = #{reqState}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="reqDtStr == null or reqDtStr == ''">
+            AND REQ_DT IS NULL
+        </if>
+        <if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+            AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+        </if>
+        <if test="reqNo != null and reqNo != ''">
+            AND A.REQ_NO = #{reqNo}
+        </if>
+        <if test="reqTitle != null and reqTitle != ''">
+            AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+        </if>
+        <if test="entpNm != null and entpNm != ''">
+            AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+        </if>
+        <if test="reqDeptNm != null and reqDeptNm != ''">
+            AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+        </if>
+        <if test="reqSe1 !=null and reqSe1 != ''">
+            AND A.REQ_SE1 = #{reqSe1}
+        </if>
+        <if test="reqSe2 !=null and reqSe2 != ''">
+            AND A.REQ_SE2 = #{reqSe2}
+        </if>
+        <if test="reqSe3 !=null and reqSe3 != ''">
+            AND A.REQ_SE3 = #{reqSe3}
+        </if>
+        <if test="reqUserNm !=null and reqUserNm != ''">
+            AND SV.USER_NM LIKE '%'||#{reqUserNm}||'%'
+        </if>
+        ORDER BY A.REQ_NO DESC
+    </select>
+
+    <select id="selectListOwnTypeByUser" parameterType="egovMap" resultType="egovMap">
+        SELECT ITM_CD,
+               REPS_ITM_NM
+        FROM AR_REQ AR
+        LEFT JOIN DRMONE_DEPT D ON AR.REQ_DEPT_CD = D.DEPTCODE
+        LEFT JOIN AR_ITM AI ON AI.REQ_NO = AR.REQ_NO
+        WHERE AI.RST_ID = #{userId}
+          AND AI.LAB_CD = #{labDeptCd}
+        <if test="reqJdg != null and reqJdg != ''">
+            AND TRIM(AR.REQ_JDG) = #{reqJdg}
+        </if>
+        <if test="reqState != null and reqState != ''">
+            <choose>
+                <when test="reqState == 'ALL5051'.toString()">
+                    AND AR.REQ_STATE IN ('L09050', 'L09051')
+                </when>
+                <when test="reqState == 'L09091'.toString()">
+                    AND AR.REQ_STATE IN ('L09010', 'L09011', 'L09020', 'L09021', 'L09030', 'L09040'
+                    , 'L09050', 'L09051', 'L09060', 'L09070', 'L09080', 'L09090')
+                </when>
+                <otherwise>
+                    AND AR.REQ_STATE = #{reqState}
+                </otherwise>
+            </choose>
+        </if>
+        <if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+            AND AR.REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+        </if>
+        <if test="reqNo != null and reqNo != ''">
+            AND AR.REQ_NO = #{reqNo}
+        </if>
+        <if test="reqTitle != null and reqTitle != ''">
+            AND AR.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+        </if>
+        <if test="entpNm != null and entpNm != ''">
+            AND AR.ENTP_NM LIKE '%'||#{entpNm}||'%'
+        </if>
+        <if test="reqDeptNm != null and reqDeptNm != ''">
+            AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+        </if>
+        <if test="reqSe1 !=null and reqSe1 != ''">
+            AND AR.REQ_SE1 = #{reqSe1}
+        </if>
+        <if test="reqSe2 !=null and reqSe2 != ''">
+            AND AR.REQ_SE2 = #{reqSe2}
+        </if>
+        <if test="reqSe3 !=null and reqSe3 != ''">
+            AND AR.REQ_SE3 = #{reqSe3}
+        </if>
+        <if test="repsItmNm !=null and repsItmNm != ''">
+            AND AI.REPS_ITM_NM LIKE '%'||#{repsItmNm}||'%'
+        </if>
+        GROUP BY ITM_CD, REPS_ITM_NM
+    </select>
+
+    <select id="selectListSmpInfoByReqNoList" parameterType="egovMap" resultType="egovMap">
+        SELECT
+        I.SMP_NO
+        , I.ITM_SEQ
+        , I.REQ_NO
+        , I.ITM_CD
+        , S.SMP_NM
+        , S.PRDLST_CD
+        , S.PRDLST_NM
+        , D.MCRN_DIAR_IDX
+        , D.VERI_DT
+        , D.DSPS1_SE
+        , D.DSPS2_SE
+        , D.CUMD1_SE
+        , D.CUMD2_SE
+        , D.CLBH1_SE
+        , D.CLBH2_SE
+        , D.CULT_TPRT
+        , I.SPEC_VAL AS SPEC
+        , I.RST_VAL AS RST_VAL
+        , I.JDG_FOM_CD
+        , I.ITM_NM
+        , I.REPS_ITM_NM
+        , I.MCRN_2N
+        , I.CHOIC_FIT
+        , I.CHOIC_IMPROPT
+        , I.MCRN_CMPL_DT AS CMPL_DT
+        , D.FILE_ID
+        , DD.PASG_CD
+        , SP.STRIN_NNG_NO
+        , DD.MDUM_MAKE_IDX
+        , DD.DIAR_SEQ
+        , NVL(DD.FILE_ID, 0) AS FILE_ID_DTL
+        , DD.POS_STRIN
+        , DD.NEG_STRIN
+        , MC.MDUM_CD
+        , MC.MDUM_NM
+        , ' ' AS PASG_IMG
+        , MM.MAKE_DT
+        , DD.ETC
+        , CASE WHEN I.MCRN_DIAR_IDX IS NULL THEN 'II' ELSE
+        CASE WHEN DD.DIAR_SEQ IS NULL THEN 'UI' ELSE 'UU' END
+        END AS SAVE_TYPE,
+        BRAND.BRAND_NM AS BRAND_NM
+        , I.RST_ID
+        , UU.USER_NM
+        FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO AND SD.SMP_NO = S.SMP_NO
+        LEFT JOIN AD_MCRN_DIAR D ON D.MCRN_DIAR_IDX = I.MCRN_DIAR_IDX
+        LEFT JOIN AD_MCRN_DIAR_DTL DD ON DD.MCRN_DIAR_IDX = D.MCRN_DIAR_IDX AND DD.ANALS_DT = D.VERI_DT
+        LEFT JOIN RS_MDUM_MAKE MM ON MM.MDUM_MAKE_IDX = DD.MDUM_MAKE_IDX
+        LEFT JOIN RS_MDUM MC ON MC.MDUM_CD = MM.MDUM_CD
+        LEFT JOIN RS_STRIN_PASG SP ON SP.PASG_CD = DD.PASG_CD
+        LEFT JOIN SM_USER UU ON UU.USER_ID = I.RST_ID
+        LEFT JOIN (
+        SELECT
+        A.BRAND_MST_CD,
+        A.BROFC,
+        A.BRAND_CD,
+        C.CODE_NAME,
+        B.BRAND_NM
+        FROM SM_BRAND_MST A, SM_BRAND_INFO B , COM_CODE_DTL C
+        WHERE A.BRAND_CD = B.BRAND_CD
+        AND A.BROFC = C.CODE
+        AND C.PRE_CODE = 'P05'
+        ) BRAND ON S.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+        WHERE I.REQ_NO IN (
+        <foreach collection="reqNoList" index="index" item="item" separator=",">
+            #{item}
+        </foreach>
+        )
+        AND I.ITM_CD = #{itmCd} AND UU.USE_YN ='Y'
+        <if test='searchType != null and searchType == "AD"'>
+            AND I.LAB_CD = #{labDeptCd}
+            AND I.RST_ID = #{userId}
+        </if>
+        ORDER BY I.SMP_NO, I.ITM_SEQ
+    </select>
+
+    <select id="selectListSmpInfoByReqNoListWhenChangeDt" parameterType="egovMap" resultType="egovMap">
+        SELECT
+        I.SMP_NO
+        , I.ITM_SEQ
+        , I.REQ_NO
+        , I.ITM_CD
+        , S.SMP_NM
+        , S.PRDLST_CD
+        , S.PRDLST_NM
+        , DD.PASG_CD
+        , SP.STRIN_NNG_NO
+        , DD.MDUM_MAKE_IDX
+        , NVL(DD.FILE_ID, 0) AS FILE_ID_DTL
+        , DD.POS_STRIN
+        , DD.NEG_STRIN
+        , DD.DIAR_SEQ
+        , I.RST_VAL RST_VAL
+        , I.JDG_FOM_CD
+        , I.ITM_NM
+        , I.REPS_ITM_NM
+        , I.MCRN_2N
+        , I.CHOIC_FIT
+        , I.CHOIC_IMPROPT
+        , I.MCRN_CMPL_DT AS CMPL_DT
+        , I.SPEC_VAL AS SPEC
+        , MC.MDUM_CD
+        , MC.MDUM_NM
+        , ' ' AS PASG_IMG
+        , MM.MAKE_DT
+        , I.MCRN_DIAR_IDX
+        , DD.ETC
+        , CASE WHEN I.MCRN_DIAR_IDX IS NULL THEN 'II' ELSE
+        CASE WHEN DD.DIAR_SEQ IS NULL THEN 'UI' ELSE 'UU' END
+        END AS SAVE_TYPE
+        , BRAND.BRAND_NM AS BRAND_NM
+        , I.RST_ID
+        , UU.USER_NM
+        FROM AR_ITM I
+        LEFT JOIN AR_SMP S ON S.REQ_NO = I.REQ_NO AND S.SMP_NO = I.SMP_NO
+        LEFT JOIN AR_SMP_DSUS SD ON SD.REQ_NO = S.REQ_NO AND SD.SMP_NO = S.SMP_NO
+        LEFT JOIN AD_MCRN_DIAR_DTL DD ON DD.MCRN_DIAR_IDX = I.MCRN_DIAR_IDX AND DD.ANALS_DT = #{analsDt}
+        LEFT JOIN RS_MDUM_MAKE MM ON MM.MDUM_MAKE_IDX = DD.MDUM_MAKE_IDX
+        LEFT JOIN RS_MDUM MC ON MC.MDUM_CD = MM.MDUM_CD
+        LEFT JOIN RS_STRIN_PASG SP ON SP.PASG_CD = DD.PASG_CD
+        LEFT JOIN SM_USER UU ON UU.USER_ID = I.RST_ID
+        LEFT JOIN (
+        SELECT
+        A.BRAND_MST_CD,
+        A.BROFC,
+        A.BRAND_CD,
+        C.CODE_NAME,
+        B.BRAND_NM
+        FROM SM_BRAND_MST A, SM_BRAND_INFO B , COM_CODE_DTL C
+        WHERE A.BRAND_CD = B.BRAND_CD
+        AND A.BROFC = C.CODE
+        AND C.PRE_CODE = 'P05'
+        ) BRAND ON S.P_BRAND_MST_CD = BRAND.BRAND_MST_CD
+        WHERE I.REQ_NO IN (
+        <foreach collection="reqNoList" index="index" item="item" separator=",">
+            #{item}
+        </foreach>
+        )
+        AND I.ITM_CD = #{itmCd} AND UU.USE_YN ='Y'
+        <if test='searchType != null and searchType == "AD"'>
+            AND I.LAB_CD = #{labDeptCd}
+            AND I.RST_ID = #{userId}
+        </if>
+        ORDER BY I.SMP_NO, I.ITM_SEQ
+    </select>
+</mapper>

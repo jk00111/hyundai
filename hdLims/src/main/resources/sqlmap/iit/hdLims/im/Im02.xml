@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="im02">
+	<!-- 장비 저장 -->
+	<insert id="im02.repaSave"  parameterType="egovMap">
+		MERGE INTO IM_INTN_REPA
+		USING DUAL
+			ON(INTM_IDX = NVL(#{intmIdx},'') AND  REPA_SEQ = NVL(#{repaSeq},''))
+		WHEN NOT MATCHED THEN
+		INSERT
+		(
+			INTM_IDX
+			, REPA_SEQ
+			, REPA_INST
+			, REPA_INST_TEL
+			, REPA_DT
+			, REPA_ETC
+			, FILE_ID
+			, CHNG_ID
+			, CHNG_DATE
+		)VALUES (
+			#{intmIdx}
+			  , (SELECT NVL(MAX(REPA_SEQ),0)+1 FROM IM_INTN_REPA)
+			  , #{repaInst}
+			  , #{repaInstTel}
+			  , #{datepicker3}
+			  , #{repaEtc}
+			  , #{fileId}
+			  , #{createId}
+			  , SYSDATE
+		)
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	 REPA_INST = #{repaInst}
+			, REPA_INST_TEL = #{repaInstTel}
+			, REPA_DT = #{datepicker3}
+			, REPA_ETC = #{repaEtc}
+			, FILE_ID = #{fileId}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+		WHERE INTM_IDX = #{intmIdx} AND REPA_SEQ = #{repaSeq}
+	</insert>
+	<!-- 장비 수선목록 조회 -->
+	<select id="im02.repaSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			I.REPA_SEQ
+			, I.INTM_IDX
+			, I.REPA_INST
+			, I.REPA_INST_TEL
+			, I.REPA_DT AS DATEPICKER3
+			, I.REPA_ETC
+			, I.FILE_ID
+			, TO_CHAR(I.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, S.USER_NM AS CHNG_ID
+		FROM
+			IM_INTN_REPA I
+		JOIN SM_USER_VIEW S ON I.CHNG_ID = S.USER_ID
+		WHERE I.INTM_IDX = #{intmIdx}
+		ORDER BY I.REPA_SEQ DESC
+	</select>
+	<!-- 장비 수선목록 삭제 -->
+	<delete id="im02.repaDelete"  parameterType="egovMap">
+		DELETE FROM IM_INTN_REPA
+		WHERE REPA_SEQ = #{repaSeq}
+	</delete>
+</mapper>

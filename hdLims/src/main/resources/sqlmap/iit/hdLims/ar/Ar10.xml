@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar10">
+
+	<!-- 결과입력 항목목록(항목별결과입력) -->
+	<select id="ar10.selectListInputItmGrp" parameterType="egovMap" resultType="egovMap">
+		SELECT MAX(A.REQ_NO) AS REQ_NO , A.ITM_CD, MAX(NVL(A.ITM_NM, A.REPS_ITM_NM)) AS ITM_NM
+		  FROM AR_ITM A
+		 WHERE A.REQ_NO     = #{reqNo}
+		   AND A.LAB_CD     = #{labDeptCd}
+		   AND A.RST_ID     = #{userId}
+		   AND A.REPS_ITM_CD = A.ITM_CD
+		 GROUP BY A.ITM_CD
+	</select>
+
+	<!-- 결과입력 시험항목 목록(항목별) -->
+	<select id="ar10.selectListInputSmpItm" parameterType="egovMap" resultType="egovMap">
+		SELECT ' ' AS RDMS_ID,
+		       SMP_NO,
+		       REQ_NO,
+		       ITM_SEQ,
+		       LAB_CD,
+		       TEST_MTH_IDX,
+		       ITM_CD,
+		       NVL(FILE_ID, 0 ) AS FILE_ID,
+		       MCRN_DIAR_IDX,
+		       REPS_ITM_CD,
+		       REPS_ITM_NM,
+		       DTL_ITM_YN,
+		       ITM_NM,
+		       RST_ID,
+		       (
+		       SELECT USER_NM
+		         FROM SM_USER_VIEW X4
+		        WHERE X4.USER_ID = A.RST_ID
+		       ) AS RST_NM,
+		       RST_DATE,
+		       PIAM_KOR_NM,
+		       SORC,
+		       SPEC_VAL,
+		       JDG_FOM_CD,
+		       CHOIC_FIT,
+		       CHOIC_IMPROPT,
+		       MCRN_2M,
+		       MCRN_2N,
+		       MCRN_2C,
+		       MCRN_3M,
+		       MXMM_VAL,
+		       MXMM_SE,
+		       MIMM_VAL,
+		       MIMM_SE,
+		       VALD_MANLI,
+		       ITM_JDG,
+		       RST_VAL,
+		       MARK_VAL,
+		       UNIT_NM,
+		       UNIT_CD,
+		       CHNG_ID,
+		       CHNG_DATE,
+		       STDR_SE,
+		       ITM_FEE,
+		       INTM_CD,
+		       UNCRT,
+		       (SELECT BROFC_ID
+		         FROM AR_REQ X5
+		        WHERE X5.REQ_NO = A.REQ_NO
+		       ) AS BROFC_ID,
+		       (SELECT SMP_NM FROM AR_SMP X1 WHERE A.REQ_NO = X1.REQ_NO AND A.SMP_NO = X1.SMP_NO ) AS SMP_NM,
+		       NVL((
+		        SELECT LISTAGG(X2.TEST_MTH_IDX, ',') WITHIN GROUP (ORDER BY X2.TEST_MTH_IDX)
+		          FROM SL_TEST_MTH_ITEM X2
+		         WHERE X2.TESTITM_CD = A.ITM_CD
+		         GROUP BY X2.TESTITM_CD
+		       ), 0) AS TEST_MTHS
+		  FROM AR_ITM A
+		 WHERE A.REQ_NO = #{reqNo}
+		   AND A.ITM_CD = #{itmCd}
+		   AND A.LAB_CD = #{labDeptCd}
+		   AND A.RST_ID = #{userId}
+		 ORDER BY A.ITM_ORDER ASC
+	</select>
+</mapper>

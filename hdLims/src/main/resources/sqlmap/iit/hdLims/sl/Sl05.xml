@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sl05">
+	<!-- 시험방법저장 저장 -->
+	<insert id="sl05.saveSlTestMthItem" parameterType="egovMap">
+		<foreach collection="list" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SL_TEST_MTH_ITEM (
+				TEST_MTH_IDX
+				, TESTITM_CD
+				, CHNG_ID
+				, CHNG_DATE
+			)VALUES(	
+				#{item.testMthIdx}
+				, #{testitmCd}
+				, #{createId}
+				, SYSDATE
+			)		
+		</foreach>
+	</insert>
+
+	<!-- 시험방법 삭제 -->
+	<delete id="sl05.deleteSlTestMthItem" parameterType="egovMap">
+		DELETE FROM SL_TEST_MTH_ITEM
+		 WHERE (TESTITM_CD) IN (
+		 <foreach collection="list" item="item" index="idx" separator="," >
+		 	(#{testitmCd})
+		 </foreach>
+		 )
+	</delete>
+	
+	<!-- 항목시헝방법 조회 -->
+	<select id="sl05.slTestMthSelectItm" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			SL.TEST_MTH_IDX
+			, SL.TESTITM_CD
+			, SLT.TEST_MTH_NM AS TEST_MTH_NM
+			, SLT.TEST_MTH_IDX AS TETST_MTH_IDX
+			, SLT.QUOT_SPEC AS QUOT_SPEC			
+		FROM
+			SL_TEST_MTH_ITEM SL
+		JOIN SL_TEST_MTH SLT ON SL.TEST_MTH_IDX = SLT.TEST_MTH_IDX
+		WHERE TESTITM_CD = #{testitmCd}		
+	</select>
+</mapper>

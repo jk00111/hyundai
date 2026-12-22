@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+	<Properties>
+		<Property name="log-path">c:\limsApp\logs\lims</Property>
+	</Properties>
+	<Appenders>
+		<Console name="console" target="SYSTEM_OUT">
+			<PatternLayout pattern="%d %5p [%c] %m%n" />
+		</Console>
+		<!-- <RollingFile name="rollingFile" fileName="${log-path}/iitlims.log" filePattern="${log-path}/$${date:yyyy-MM}/iitlims-%d{yyyy-MM-dd}-%i.log">
+			<PatternLayout pattern="%d %5p [%c] %m%n" />
+			<Policies>
+				<TimeBasedTriggeringPolicy />
+				<SizeBasedTriggeringPolicy size="250 MB" />
+			</Policies>
+		</RollingFile> -->
+	</Appenders>
+	<Loggers>
+		<!-- <Root level="DEBUG"> <AppenderRef ref="console" /> <AppenderRef ref="rollingFile" /> </Root> -->
+		<Root level="TRACE">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</Root>
+		<Logger name="egovframework" level="warn" additivity="false">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</Logger>
+		<logger name="org.springframework" level="warn" additivity="false">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</logger>
+		<logger name="org.springmodules" level="warn" additivity="false">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</logger>
+		<logger name="org.apache" level="warn" additivity="false">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</logger>
+		<logger name="org.mybatis" level="error" additivity="false">
+			<AppenderRef ref="console" />
+			<!-- <AppenderRef ref="rollingFile" /> -->
+		</logger>
+		<!-- log SQL with timing information, post execution -->
+	    <Logger name="jdbc.sqltiming" level="warn" additivity="false">
+	        <AppenderRef ref="console" />
+	    </Logger>
+	    <Logger name="java.sql" level="error" additivity="false">
+            <AppenderRef ref="console" />
+        </Logger>
+	</Loggers>
+</Configuration>

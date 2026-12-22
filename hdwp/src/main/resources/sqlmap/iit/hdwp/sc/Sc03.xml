@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc03">
+	<select id="sc03.selectAcitMsrList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.ACIT_MSR_IDX
+		, M.BROFC
+		, C2.CODE_NAME AS BROFC_NM
+		, M.DIARY_CHCK_DT
+		, D.JDG_SE
+		, C.CODE_NAME AS JDG_NM
+		, D.RESULT_VAL
+		, D.CHTM
+		, D.ACIT_DESC
+		, BI.BRAND_NM
+		, M.CREATE_ID
+		, C3.CODE_NAME AS BAN_KND_NM
+		FROM SC_ACIT_MSR_DTL D
+		LEFT JOIN SC_ACIT_MSR M ON M.ACIT_MSR_IDX = D.ACIT_MSR_IDX
+		LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+		LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = D.JDG_SE
+		LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P05' AND C2.CODE = M.BROFC
+		LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+		<where>
+			<if test='brofc != null and brofc != ""'>
+        		AND M.BROFC = #{brofc}
+        	</if>
+			<if test='brandMstCd != null and brandMstCd != ""'>
+				AND D.BRAND_MST_CD = #{brandMstCd}
+			</if>
+			<if test='banKnd != null and banKnd != ""'>
+				AND K.BAN_KND = #{banKnd}
+			</if>
+			<if test='brandNm != null and brandNm != ""'>
+				AND UPPER(BI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+			</if>
+			<if test='jdgSe != null and jdgSe != ""'>
+				AND D.JDG_SE = #{jdgSe}
+			</if>
+			<if test="(searchDate1 != null and searchDate1 != '') or (searchDate2 != null and searchDate2 != '') ">
+	     		AND M.DIARY_CHCK_DT BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+	     	</if>
+
+	     	<!-- 보기권한 -->
+	     	<choose>
+				<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+				<when test="viewRole != null and viewRole == 2">
+					AND BM.DRTOPR_YN = 'Y'
+				</when>
+			</choose>
+	     	<!-- //보기권한 -->
+
+		</where>
+		ORDER BY NVL(M.UPDATE_DATE, M.CREATE_DATE) DESC, M.DIARY_CHCK_DT DESC, M.BROFC
+	</select>
+	<select id="sc03.selectSc0301IDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.ACIT_MSR_IDX
+        , M.BROFC
+        , C.CODE_NAME AS BROFC_NM
+        , M.DIARY_CHCK_DT
+        , M.DIARY_CHCK_ID
+        , U.USER_NM AS DIARY_CHCK_NM
+        , M.CREATE_ID
+        FROM SC_ACIT_MSR M
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = M.BROFC
+        LEFT JOIN SM_USER_VIEW U ON M.DIARY_CHCK_ID = U.USER_ID
+		WHERE M.ACIT_MSR_IDX = #{acitMsrIdx}
+	</select>
+	<select id="sc03.selectSc0301IDetailList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.ACIT_MSR_IDX
+		, BM.BRAND_TEAM_SE
+		, C2.CODE_NAME AS BRAND_TEAM_NM
+		, D.BRAND_MST_CD
+		, BI.BRAND_NM
+		, D.SPEC_VAL
+		, D.RESULT_VAL
+		, D.JDG_SE
+		, C.CODE_NAME AS JDG_NM
+		, D.CHTM
+		, D.ACIT_DESC
+		, C3.CODE_NAME AS BAN_KND_NM
+		FROM SC_ACIT_MSR_DTL D
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = D.JDG_SE
+		LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P06' AND C2.CODE = BM.BRAND_TEAM_SE
+		LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+		LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+		WHERE D.ACIT_MSR_IDX = #{acitMsrIdx}
+	</select>
+	<select id="sc03.selectSc0301IBrandList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.BRAND_MST_CD
+		, M.BRAND_TEAM_SE
+		, C.CODE_NAME AS BRAND_TEAM_NM
+		, M.BRAND_CD
+		, I.BRAND_NM
+		, C3.CODE_NAME AS BAN_KND_NM
+		FROM SM_BRAND_MST M
+		LEFT JOIN SM_BRAND_INFO I ON I.BRAND_CD = M.BRAND_CD
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P06' AND C.CODE = M.BRAND_TEAM_SE
+		LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = M.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+		WHERE M.BROFC = #{brofc}
+		AND M.DEL_YN = 'N'
+ 		AND I.DEL_YN = 'Y'
+		<if test='brandNm != null and brandNm != ""'>
+			AND UPPER(I.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+		</if>
+
+		<!-- 보기권한 -->
+     	<choose>
+			<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+			<when test="viewRole != null and viewRole == 2">
+				AND M.DRTOPR_YN = 'Y'
+			</when>
+		</choose>
+     	<!-- //보기권한 -->
+
+	</select>
+	<insert id="sc03.insertScAcitMsr" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="acitMsrIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ACIT_MSR_IDX)),0)+1 FROM SC_ACIT_MSR
+		</selectKey>
+		INSERT INTO SC_ACIT_MSR (
+			  ACIT_MSR_IDX
+			, BROFC
+			, DIARY_CHCK_DT
+			, DIARY_CHCK_ID
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{acitMsrIdx}
+			, #{brofc}
+			, #{diaryChckDt}
+			, #{diaryChckId}
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<update id="sc03.updateScAcitMsr" parameterType="egovMap">
+		UPDATE SC_ACIT_MSR SET
+		  BROFC = #{brofc}
+		, DIARY_CHCK_DT = #{diaryChckDt}
+		, DIARY_CHCK_ID = #{diaryChckId}
+		, UPDATE_ID = #{userId}
+		, UPDATE_DATE = SYSDATE
+		WHERE ACIT_MSR_IDX = #{acitMsrIdx}
+	</update>
+	<insert id="sc03.insertScAcitMsrDtl" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SC_ACIT_MSR_DTL (
+				  ACIT_MSR_IDX
+				, BRAND_MST_CD
+				, SPEC_VAL
+				, RESULT_VAL
+				, JDG_SE
+				, CHTM
+				, ACIT_DESC
+			) VALUES (
+			      #{acitMsrIdx}
+				, #{item.brandMstCd}
+				, #{item.specVal}
+				, #{item.resultVal}
+				, #{item.jdgSe}
+				, #{item.chtm}
+				, #{item.acitDesc}
+			)
+		</foreach>
+	</insert>
+	<update id="sc03.updateScAcitMsrDtl" parameterType="egovMap">
+		BEGIN
+		<foreach collection="updateGridList" item="item" separator=";" index="index">
+			UPDATE SC_ACIT_MSR_DTL
+			<set>
+				  SPEC_VAL = 	#{item.specVal}
+				, RESULT_VAL = 	#{item.resultVal}
+				, JDG_SE = 		#{item.jdgSe}
+				, CHTM = 		#{item.chtm}
+				, ACIT_DESC = 	#{item.acitDesc}
+			</set>
+			<where>
+				ACIT_MSR_IDX = #{acitMsrIdx} AND BRAND_MST_CD = #{item.brandMstCd}
+			</where>
+		</foreach>
+		;END;
+	</update>
+	<delete id="sc03.delScAcitMsrDtl" parameterType="egovMap">
+		DELETE SC_ACIT_MSR_DTL
+		WHERE ACIT_MSR_IDX = #{acitMsrIdx} AND BRAND_MST_CD IN (
+       	<foreach collection="delGridList" item="item" separator=",">
+        	#{item.brandMstCd}
+        </foreach>
+		)
+	</delete>
+	<delete id="sc03.deleteScAcitMsr" parameterType="egovMap">
+		DELETE SC_ACIT_MSR
+		WHERE ACIT_MSR_IDX = #{acitMsrIdx}
+	</delete>
+	<delete id="sc03.deleteScAcitMsrDtlAll" parameterType="egovMap">
+		DELETE SC_ACIT_MSR_DTL
+		WHERE ACIT_MSR_IDX = #{acitMsrIdx}
+	</delete>
+	<select id="sc03.sc0301ICheckSave" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		ACIT_MSR_IDX
+		FROM SC_ACIT_MSR
+		WHERE BROFC = #{brofc} AND DIARY_CHCK_DT = #{diaryChckDt} AND DIARY_CHCK_ID = #{diaryChckId}
+	</select>
+</mapper>

@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="po01">
+	<!-- 양식장 조회 -->
+	<select id="po01.selectFarmFishList" parameterType="egovMap" resultType="egovMap">
+         SELECT
+         	P.FARM_FISH_NM
+         	, P.FARM_FISH_AREA
+         	, P.FARM_FISH_SE
+         	, P.ADDRS
+         	, P.USE_AT
+         	, P.CREATE_ID
+         	, TO_CHAR(P.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+         	, P.FARM_FISH_CD
+         	, S.USER_NM
+         FROM
+         	PO_FARM_FISH P
+         JOIN SM_USER S ON P.CREATE_ID = S.USER_ID
+          <where>
+          	AND FARM_FISH_AREA = #{farmFishArea}
+          	AND USE_AT = #{useAt}
+          	AND DEL_YN = 'N'
+          <if test="farmFishNm != null or farmFishNm != '' ">
+          	AND FARM_FISH_NM  LIKE '%' || #{farmFishNm} || '%'
+          </if>
+          </where>
+            ORDER BY FARM_FISH_CD DESC
+	</select>
+
+	<!-- 양식장 이력 조회 -->
+	<select id="po01.selectFarmFishHistList" parameterType="egovMap" resultType="egovMap">
+         SELECT
+         	P.USE_SE
+         	, P.USE_DT
+         	, P.ETC
+         	, P.CREATE_ID
+         	, TO_CHAR(P.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+         	, P.FARM_FISH_CD
+         	, P.FARM_FISH_SEQ
+         	, S.USER_NM
+         FROM
+         	PO_FARM_FISH_HIST P
+         JOIN SM_USER S ON P.CREATE_ID = S.USER_ID
+          <where>
+          	FARM_FISH_CD = #{farmFishCd}
+          </where>
+          	ORDER BY FARM_FISH_SEQ DESC
+	</select>
+	
+	<!-- 분석 결과 -->
+	<select id="po01.parmFishResult" parameterType="egovMap" resultType="egovMap">
+       SELECT
+            A.SMP_NO
+            , A.REQ_NO
+            , A.SMP_NM
+            , A.M_FARM_FISH_CD            
+            , R.REQ_TITLE
+            , R.REQ_USER_ID
+            , R.REQ_DT
+            , (SELECT C.CODE_NAME
+                FROM COM_CODE_DTL C
+                WHERE C.PRE_CODE = 'L11'
+                    AND C.CODE = A.SMP_JDG
+              ) AS SMP_JDG
+            , (SELECT S.USER_NM
+                FROM SM_USER S 
+                WHERE S.USER_ID = R.REQ_USER_ID
+              ) AS REQ_USER_NM                         
+        FROM AR_SMP A
+        JOIN AR_REQ R ON R.REQ_NO = A.REQ_NO
+        WHERE 
+            R.REQ_STATE = 'L09090'
+            AND A.M_FARM_FISH_CD = #{farmFishCd}
+	</select>
+		
+
+	<!-- 양식장 등록 -->
+	<insert id="po01.insertFarmFish" parameterType="egovMap">
+		MERGE INTO PO_FARM_FISH
+		USING DUAL
+			ON (FARM_FISH_CD = NVL(#{farmFishCd},''))
+		WHEN NOT MATCHED THEN
+		INSERT (
+			FARM_FISH_CD
+		   , FARM_FISH_AREA
+		   , FARM_FISH_SE
+		   , FARM_FISH_NM
+		   , ADDRS
+		   , ETC
+		   , USE_AT
+		   , CREATE_ID
+		   , CREATE_DATE
+		   , DEL_YN
+	   ) VALUES (
+	        (SELECT NVL(MAX(FARM_FISH_CD),0)+1 FROM PO_FARM_FISH)
+		   , #{farmFishArea}
+		   , #{farmFishSe}
+		   , #{farmFishNm}
+		   , #{addrs}
+		   , #{etc}
+		   , #{useAt}
+		   , #{createId}
+		   , SYSDATE
+		   , 'N'
+	   )
+	    WHEN MATCHED THEN
+	    UPDATE SET
+	    	FARM_FISH_AREA = #{farmFishArea}
+	    	, FARM_FISH_SE = #{farmFishSe}
+	    	, FARM_FISH_NM = #{farmFishNm}
+	    	, ADDRS = #{addrs}
+	    	, ETC = #{etc}
+	    	, UPDATE_ID = #{createId}
+	    	, UPDATE_DATE = SYSDATE
+	    WHERE FARM_FISH_CD = #{farmFishCd}
+	</insert>
+
+	<!-- 양식장 사용 중지  -->
+	<insert id="po01.updateFarmFishHistStop" parameterType="egovMap">
+		INSERT INTO PO_FARM_FISH_HIST (
+			FARM_FISH_CD
+			, FARM_FISH_SEQ
+			, USE_SE
+			, USE_DT
+			, ETC
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			#{farmFishCd}
+			, (SELECT NVL(MAX(FARM_FISH_SEQ),0)+1 FROM PO_FARM_FISH_HIST)
+			, 'P28002'
+			, #{useDt}
+			, #{etc}
+			, #{createId}
+			, SYSDATE
+		)
+	</insert>
+
+	<!-- 양식장 사용 시작  -->
+	<insert id="po01.updateFarmFishHistStart" parameterType="egovMap">
+		INSERT INTO PO_FARM_FISH_HIST (
+			FARM_FISH_CD
+			, FARM_FISH_SEQ
+			, USE_SE
+			, USE_DT
+			, ETC
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			#{farmFishCd}
+			, (SELECT NVL(MAX(FARM_FISH_SEQ),0)+1 FROM PO_FARM_FISH_HIST)
+			, 'P28001'
+			, #{useDt}
+			, #{etc}
+			, #{createId}
+			, SYSDATE
+		)
+	</insert>
+
+	<!-- 양식장 최근이력 조회 -->
+	<select id="po01.farmFishLastHist" parameterType="egovMap" resultType="egovMap">
+         SELECT
+         	FARM_FISH_SEQ
+         	, USE_SE
+         	, FARM_FISH_CD
+         FROM
+         	(SELECT
+         		FARM_FISH_SEQ
+         		, USE_SE
+         		, FARM_FISH_CD
+         	FROM
+         		PO_FARM_FISH_HIST
+         	RIGHT OUTER JOIN DUAL ON
+         		FARM_FISH_CD = #{farmFishCd}
+         	ORDER BY FARM_FISH_SEQ DESC)
+        <![CDATA[ WHERE ROWNUM < 2]]>
+	</select>
+
+	<!-- 양식장 이력 수정  -->
+	<update id="po01.farmFishModify" parameterType="egovMap">
+		UPDATE PO_FARM_FISH_HIST SET
+			 USE_DT = #{useDt}
+			, ETC = #{etc}
+		WHERE
+			FARM_FISH_SEQ = #{farmFishSeq}
+	</update>
+
+	<!-- 양식장 이력 삭제  -->
+	<delete id="po01.farmFishDelete" parameterType="egovMap">
+		DELETE FROM PO_FARM_FISH_HIST
+		WHERE FARM_FISH_SEQ = #{farmFishSeq}
+	</delete>
+
+	<!-- 양식장 상세보기-->
+	<select id="po01.farmFishDtl" parameterType="egovMap" resultType="egovMap">
+        SELECT
+        	FARM_FISH_AREA
+        	, FARM_FISH_SE
+        	, FARM_FISH_NM
+        	, USE_AT
+        	, ADDRS
+        	, ETC
+        	, FARM_FISH_CD
+         FROM
+          	PO_FARM_FISH
+         <where>
+			FARM_FISH_CD = #{farmFishCd}
+         </where>
+	</select>
+
+	<!-- 양식장 삭제  -->
+	<update id="po01.farmDelete" parameterType="egovMap">
+		UPDATE PO_FARM_FISH SET
+            DEL_YN = 'Y'
+ 		WHERE
+ 			FARM_FISH_CD = #{farmFishCd}
+	</update>
+
+	<!-- 양식장 현황 조회-->
+	<select id="po01.selectFarmStatisticList" parameterType="egovMap" resultType="egovMap">
+         SELECT
+              G3.FARM_FISH_CD AS FARM_FISH_CD
+			, FARM_FISH_SE
+			, FARM_FISH_AREA
+			, FARM_FISH_NM
+			, SUBSTR(TERM,2,LENGTH(TERM)) AS TERM
+			, M01
+			, M02
+			, M03
+			, M04
+			, M05
+			, M06
+			, M07
+			, M08
+			, M09
+			, M10
+			, M11
+			, M12
+         FROM(
+		    SELECT
+		      G2.FARM_FISH_CD
+		    , MAX(G2.FARM_FISH_SE) AS FARM_FISH_SE
+		    , MAX(G2.FARM_FISH_AREA) AS FARM_FISH_AREA
+		    , MAX(G2.FARM_FISH_NM) AS FARM_FISH_NM
+		    , MIN(G2.UDT01) AS M01
+            , MIN(G2.UDT02) AS M02
+            , MIN(G2.UDT03) AS M03
+            , MIN(G2.UDT04) AS M04
+            , MIN(G2.UDT05) AS M05
+            , MIN(G2.UDT06) AS M06
+            , MIN(G2.UDT07) AS M07
+            , MIN(G2.UDT08) AS M08
+            , MIN(G2.UDT09) AS M09
+            , MIN(G2.UDT10) AS M10
+            , MIN(G2.UDT11) AS M11
+            , MIN(G2.UDT12) AS M12
+		    FROM (
+		        SELECT
+		          G1.FARM_FISH_CD
+		        , G1.FARM_FISH_NM
+		        , G1.UDT01, G1.UDT02, G1.UDT03, G1.UDT04, G1.UDT05, G1.UDT06, G1.UDT07, G1.UDT08, G1.UDT09, G1.UDT10, G1.UDT11, G1.UDT12
+		        , G1.FARM_FISH_AREA
+		        , G1.FARM_FISH_SE
+		        FROM(
+		            SELECT
+		              F.FARM_FISH_CD AS FARM_FISH_CD
+		            , F.FARM_FISH_NM AS FARM_FISH_NM
+		            , F.FARM_FISH_AREA AS FARM_FISH_AREA
+		            , F.FARM_FISH_SE AS FARM_FISH_SE
+		            , FH.USE_SE     AS USE_SE
+		            , DECODE(FH.USE_SE,'P28001','시작') AS USTR
+		            , DECODE(FH.USE_SE,'P28002','중지') AS UEND
+		            , SUBSTR(FH.USE_DT,6,2) AS UMM
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '01' THEN FH.USE_SE END AS UDT01
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '02' THEN FH.USE_SE END AS UDT02
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '03' THEN FH.USE_SE END AS UDT03
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '04' THEN FH.USE_SE END AS UDT04
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '05' THEN FH.USE_SE END AS UDT05
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '06' THEN FH.USE_SE END AS UDT06
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '07' THEN FH.USE_SE END AS UDT07
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '08' THEN FH.USE_SE END AS UDT08
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '09' THEN FH.USE_SE END AS UDT09
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '10' THEN FH.USE_SE END AS UDT10
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '11' THEN FH.USE_SE END AS UDT11
+		            , CASE WHEN SUBSTR(FH.USE_DT,6,2) = '12' THEN FH.USE_SE END AS UDT12
+		            , FH.USE_DT
+		            FROM PO_FARM_FISH F
+		                JOIN PO_FARM_FISH_HIST FH ON F.FARM_FISH_CD = FH.FARM_FISH_CD
+		            WHERE SUBSTR(FH.USE_DT,1,4) = #{useDt}
+		        ) G1
+		        GROUP BY
+		          G1.FARM_FISH_CD
+		        , G1.FARM_FISH_NM
+		        , G1.UDT01, G1.UDT02, G1.UDT03, G1.UDT04, G1.UDT05, G1.UDT06, G1.UDT07, G1.UDT08, G1.UDT09, G1.UDT10, G1.UDT11, G1.UDT12
+		        , G1.FARM_FISH_AREA , G1.FARM_FISH_SE
+		    )G2
+		    GROUP BY G2.FARM_FISH_CD
+		) G3 LEFT JOIN (
+		    SELECT
+		    FARM_FISH_CD,
+		    LTRIM(SYS_CONNECT_BY_PATH(USE_DT,','),'*')TERM
+		    FROM(
+		        SELECT DECODE(USE_SE,'P28001','시작일:','종료일:') || USE_DT AS USE_DT,
+		          FARM_FISH_CD,ROW_NUMBER() OVER (PARTITION BY FARM_FISH_CD ORDER BY USE_DT)RN
+		        , COUNT(*)OVER(PARTITION BY FARM_FISH_CD) CNT
+		        FROM PO_FARM_FISH_HIST
+		    )
+		    WHERE RN = CNT
+		    START WITH RN =1
+		    CONNECT BY PRIOR RN = RN -1
+		    AND PRIOR FARM_FISH_CD = FARM_FISH_CD
+		) CC ON G3.FARM_FISH_CD = CC.FARM_FISH_CD
+		WHERE 1=1
+		 <if test="farmFishArea != null and farmFishArea != '' ">
+          	AND FARM_FISH_AREA = #{farmFishArea}
+         </if>
+         <if test="farmFishSe != null and farmFishSe != '' ">
+          	AND FARM_FISH_SE = #{farmFishSe}
+         </if>
+	</select>
+</mapper>

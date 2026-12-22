@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ra03">
+	<!-- 결과조회 -->
+	<select id="ra03.resultSearchList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.REQ_VRTL_YN,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID)
+		          AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       A.REF_USER2_ID,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (SELECT X2.DEPTNAME
+		          FROM DRMONE_DEPT X2
+		         WHERE X2.DEPTCODE = A.REQ_DEPT_CD)
+		          AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       B.CODE_NAME AS REQ_OBJ_SE_NM,
+		       A.SAMPLE_INFO_SE,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       A.REQ_JDG,
+		       CASE WHEN A.REQ_STATE = 'L09090' THEN (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L11' AND X3.CODE = TRIM(A.REQ_JDG)) else '' END
+		         AS REQ_JDG_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01' AND X3.CODE = A.REQ_SE1)
+		          AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02' AND X3.CODE = A.REQ_SE2)
+		          AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03' AND X3.CODE = A.REQ_SE3)
+		          AS REQ_SE3_NM,
+		        CASE WHEN A.REQ_STATE = 'L09090' THEN '완료'
+		             ELSE CASE WHEN A.REQ_STATE = 'L09010' THEN '의뢰'
+		             ELSE '시험진행중' END
+		         END REQ_STATE
+		  FROM AR_REQ A
+		  LEFT OUTER JOIN COM_CODE_DTL B
+		    ON A.REQ_OBJ_SE = B.CODE AND B.PRE_CODE = 'L04'
+		  JOIN DRMONE_DEPT D
+		    ON A.REQ_DEPT_CD = D.DEPTCODE
+		 WHERE REQ_STATE IN (
+		                     SELECT CODE
+							   FROM COM_CODE_DTL
+							  WHERE PRE_CODE = 'L09'
+							    AND CODE NOT IN ('L09000')
+							    <if test="reqState == 'A'.toString()"> <!-- 의뢰 -->
+							    	AND CODE IN ('L09010')
+							    </if>
+							    <if test="reqState == 'B'.toString()"> <!-- 완료 -->
+							    	AND CODE IN ('L09090')
+							    </if>
+							    <if test="reqState == 'C'.toString()"> <!-- 시험진행중 -->
+							    	AND CODE NOT IN ('L09090', 'L09010')
+							    </if>
+		                    )
+		   <!-- AND ( A.REQ_SE1||A.REQ_SE2 != 'L01002L02001' )-->
+		   	    AND NOT (A.REQ_SE1 = 'L01002' AND (A.REQ_SE2 = 'L02006' OR A.REQ_SE2 = 'L02007'))
+		    <if test="labSeYn != 'Y'.toString()"> <!-- 의뢰 -->
+		   	AND (
+		         REQ_USER_ID  = #{userId} OR
+		         REF_USER1_ID = #{userId} OR
+		         REF_USER2_ID = #{userId}
+		       )
+		   </if>
+		   <!--
+		   <if test="reqDtStr == null or reqDtStr == ''">
+		      AND REQ_DT IS NULL
+	       </if>-->
+	       <if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	          AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	       </if>
+	       <if test="reqNo != null and reqNo != ''">
+		      AND A.REQ_NO = #{reqNo}
+		   </if>
+		   <if test="reqTitle != null and reqTitle != ''">
+		      AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		   </if>
+		   <if test="entpNm != null and entpNm != ''">
+		      AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		   </if>
+		   <if test="reqDeptNm != null and reqDeptNm != ''">
+		      AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+		   </if>
+		   <if test="reqSe2 !=null and reqSe2 != ''">
+		      AND A.REQ_SE2 = #{reqSe2}
+		   </if>
+		 ORDER BY A.REQ_NO DESC
+	</select>
+	<select id="ra03.resultSearchListMain" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+               A.REQ_VRTL_YN,
+               A.REQ_TITLE,
+               A.REQ_USER_ID,
+               (SELECT USER_NM
+                  FROM SM_USER_VIEW X1
+                 WHERE X1.USER_ID = A.REQ_USER_ID)
+                  AS REQ_USER_NM,
+               A.REF_USER1_ID,
+               A.REF_USER2_ID,
+               A.SPCL_CMT,
+               A.REQ_DEPT_CD,
+               (SELECT X2.DEPTNAME
+                  FROM DRMONE_DEPT X2
+                 WHERE X2.DEPTCODE = A.REQ_DEPT_CD)
+                  AS REQ_DEPT_NM,
+               A.REQ_DT,
+               A.REF_DEPT1_CD,
+               A.REF_DEPT2_CD,
+               A.ENTP_NM,
+               A.ENTP_CHRG,
+               A.ENTP_CHRG_TEL,
+               A.ENTP_ADDR,
+               A.ENTP_CEO,
+               A.ENTP_TEL,
+               A.ENTP_FAX,
+               A.ENTP_REG_NO,
+               A.REQ_OBJ_SE,
+               B.CODE_NAME AS REQ_OBJ_SE_NM,
+               A.SAMPLE_INFO_SE,
+               A.REQ_SE1,
+               A.REQ_SE2,
+               A.REQ_SE3,
+               CASE WHEN A.REQ_STATE = 'L09090' THEN (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L11' AND X3.CODE = TRIM(A.REQ_JDG)) else '' END
+		         AS REQ_JDG_NM,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X3
+                 WHERE X3.PRE_CODE = 'L01' AND X3.CODE = A.REQ_SE1)
+                  AS REQ_SE1_NM,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X3
+                 WHERE X3.PRE_CODE = 'L02' AND X3.CODE = A.REQ_SE2)
+                  AS REQ_SE2_NM,
+               (SELECT CODE_NAME
+                  FROM COM_CODE_DTL X3
+                 WHERE X3.PRE_CODE = 'L03' AND X3.CODE = A.REQ_SE3)
+                  AS REQ_SE3_NM,
+                CASE WHEN A.REQ_STATE = 'L09090' THEN '완료'
+                     ELSE '의뢰'
+                 END REQ_STATE
+          FROM AR_REQ A
+          LEFT OUTER JOIN COM_CODE_DTL B
+            ON A.REQ_OBJ_SE = B.CODE AND B.PRE_CODE = 'L04'
+          JOIN DRMONE_DEPT D
+            ON A.REQ_DEPT_CD = D.DEPTCODE
+         WHERE REQ_STATE IN (
+                             SELECT CODE
+                               FROM COM_CODE_DTL
+                              WHERE PRE_CODE = 'L09'
+                                    AND CODE IN ('L09090')
+                            )
+            AND ( A.REQ_SE1||A.REQ_SE2 != 'L01002L02001' )
+
+               AND (
+                 REQ_USER_ID  = #{userId} OR
+                 REF_USER1_ID = #{userId} OR
+                 REF_USER2_ID = #{userId}
+               )
+
+         ORDER BY A.REQ_NO DESC
+	</select>
+	<!-- 확인일자 업데이트 -->
+	<update id="ra03.reqConfmDateUpdate" parameterType="egovMap">
+		 UPDATE AR_REQ SET
+ 			REQ_CONFM_DATE = (CASE WHEN REQ_USER_ID = #{userId} THEN SYSDATE END),
+  			REF_CONFM1_DATE = (CASE WHEN REF_USER1_ID = #{userId} THEN SYSDATE END),
+   			REF_CONFM2_DATE = (CASE WHEN REF_USER2_ID = #{userId} THEN SYSDATE END)
+		 WHERE REQ_STATE = 'L09090'
+				AND (
+				  REQ_USER_ID  = #{userId} OR
+				  REF_USER1_ID = #{userId} OR
+				  REF_USER2_ID = #{userId}
+				     )
+	</update>
+</mapper>

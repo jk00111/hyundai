@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dc02">
+	<select id="selectDcJudgeLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.JUDGE_IDX
+		, D.JUDGE1_SE
+		, D.JUDGE2_SE
+		, D.JUDGE_DT
+		, D.JUDGE_INST
+		, D.SUBJECT
+		, D.SKIL_ID
+		, V.USER_NM AS SKIL_NM
+		, TO_CHAR(D.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE
+		, D.CONTENT
+		, D.FILE_ID
+		, D.CHNG_ID
+		, V2.USER_NM AS CHNG_NM
+		, TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') CHNG_DATE
+		, D.SUBST_ID
+		, V3.USER_NM AS SUBST_NM
+		, D.STATE
+		FROM DC_JUDGE D
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.SKIL_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = D.CHNG_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = D.SUBST_ID
+		<if test='searchType != null and searchType == "DC03"'>
+			LEFT JOIN (
+	            SELECT
+	              U.USER_CD
+	            , U.USER_ID
+	            , U.USER_NM
+	            , I.RSFC_SE
+	            , U.USER_ID AS CODE
+	            , U.USER_NM AS CODE_NAME
+	            , U.SUBST_START_DT
+	            , U.SUBST_END_DT
+	            , U.SUBST_ID
+	            , U.OUT_YN
+	            FROM SM_USER U
+	            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+	            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+	        ) U ON U.USER_ID = D.SKIL_ID
+		</if>
+		<where>
+			<if test='judgeInst != null and judgeInst != ""'>
+				AND UPPER(D.JUDGE_INST) LIKE '%' || UPPER(#{judgeInst}) || '%'
+			</if>
+			<if test='subject != null and subject != ""'>
+				AND UPPER(D.SUBJECT) LIKE '%' || UPPER(#{subject}) || '%'
+			</if>
+			<if test='judge1Se != null and judge1Se != ""'>
+				AND D.JUDGE1_SE = #{judge1Se}
+			</if>
+			<if test='judge2Se != null and judge2Se != ""'>
+				AND D.JUDGE2_SE = #{judge2Se}
+			</if>
+			<if test='(chngDt1 != null and chngDt1 != "") or (chngDt2 != null and chngDt2 != "") '>
+	     		AND TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{chngDt1},'0000-01-01') AND NVL(#{chngDt2},'9999-12-31')
+	     	</if>
+	     	<if test='searchType != null and searchType == "DC03"'>
+	     		<!-- 대리시작일시, 대리 종료일시 SYSDATE 대리자 조건 -->
+	             AND DECODE(U.OUT_YN, 'Y', U.SUBST_ID, D.SKIL_ID) = #{userId}
+	             AND SKIL_CNFM_DATE IS NULL
+	             AND STATE = #{state}
+	     	</if>
+		</where>
+		ORDER BY D.CHNG_DATE DESC
+	</select>
+	<update id="updateDcJudge" parameterType="egovMap">
+		UPDATE DC_JUDGE SET
+		  JUDGE1_SE = #{judge1Se}
+		, JUDGE2_SE = #{judge2Se}
+		, JUDGE_DT = #{judgeDt}
+		, JUDGE_INST = #{judgeInst}
+		, SUBJECT = #{subject}
+		, SKIL_ID = #{skilId}
+		, CONTENT = #{content}
+		, FILE_ID = #{fileId}
+		, CHNG_ID = #{chngId}
+		, CHNG_DATE = SYSDATE
+		WHERE JUDGE_IDX = #{judgeIdx}
+	</update>
+	<insert id="insertDcJudge" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="judgeIdx" order="BEFORE">
+			SELECT NVL(MAX(JUDGE_IDX),0)+1 FROM DC_JUDGE
+		</selectKey>
+		INSERT INTO DC_JUDGE (
+		  JUDGE_IDX
+		, JUDGE1_SE
+		, JUDGE2_SE
+		, JUDGE_DT
+		, JUDGE_INST
+		, SUBJECT
+		, SKIL_ID
+		, CONTENT
+		, FILE_ID
+		, CHNG_ID
+		, CHNG_DATE
+		) VALUES (
+		  #{judgeIdx}
+		, #{judge1Se}
+		, #{judge2Se}
+		, #{judgeDt}
+		, #{judgeInst}
+		, #{subject}
+		, #{skilId}
+		, #{content}
+		, #{fileId}
+		, #{chngId}
+		, SYSDATE
+		)
+	</insert>
+	<delete id="deleteDcJudge" parameterType="egovMap">
+		DELETE DC_JUDGE
+		WHERE JUDGE_IDX = #{judgeIdx}
+	</delete>
+	<update id="dc0201Mconfirm" parameterType="egovMap">
+		UPDATE DC_JUDGE SET
+			STATE = 'L33001'
+		WHERE JUDGE_IDX = #{judgeIdx}
+	</update>
+</mapper>

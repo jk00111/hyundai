@@ -1,0 +1,1852 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc01">
+	<select id="sc01.selectCheckListDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+              H.CHEK_TY_CD                    				<!-- 점검유형코드 -->
+            , H.CHEK_REG_SEQ                   				<!-- 점검등록순번 -->
+            , TO_CHAR(TO_DATE(H.CHEK_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_DT
+            , H.CHEK_OBJ_CD                    				<!-- 점검대상코드(브랜드코드) -->
+            , H.CHEK_OBJ_SEQ                     			<!-- 점검대상순번 -->
+            , CHEK_ST_HHMI                   				<!-- 점검시작시분(시분 HH24MI) -->
+            , CHEK_END_HHMI                  				<!-- 점검종료시분(시분 HH24MI) -->
+            , CHEK_PERFM_CNFMER_DEPT_NM       				<!-- 점검수행확인자부서명 -->
+            , CHEK_PERFM_CNFMER_DEPT_NM AS DEPT_NM
+            , CHEK_PERFM_CNFMER_POSIT_NM      				<!-- 점검수행확인자직책명 -->
+            , CHEK_PERFM_CNFMER_NM           				<!-- 점검수행확인자명 -->
+            , CHEK_TOTSC_VAL
+            , H.CRT_TM
+            , H.CHGER_ID
+            , H.CHG_TM
+            , H.CRTER_ID AS CHECK_ID
+            , H.FILE_ID <!-- 첨부파일 -->
+            <choose>
+	        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+	        		, S1M.SUPPL_NM AS CHEK_OBJ_NM
+	        		, U.USERNAME AS CHECK_NM
+	        	</when>
+	        	<otherwise>
+	        		, SMI.BRAND_CD
+		            , SMI.BRAND_NM
+		            , SBM.BROFC
+		            , C.CODE_NAME AS BROFC_NM
+		            , U.USER_NM AS CHECK_NM
+		            , CT.CODE_NAME AS BRAND_TEAM_NM
+	        	</otherwise>
+        	</choose>
+            , DECODE(H.APPR_ID, null, D.CHEK_PROGS_STEP_CD, 'P03003', 'C', 'D') AS CHEK_PROGS_STEP_CD  <!-- 상신이후는 D, 반려일때는 C -->
+            , D.CHEK_PROGS_SEQ
+            , H.APPR_ID
+            , H.SMS_ID
+            , H.LIMS_ID
+            , H.LIMS_NM
+<!--             , U2.USER_NM AS LIMS_NM -->
+            , M.COM_CD_NM AS CHEK_TY_NM
+            , DD.DEPTNAME AS LIMS_DEPT_NM
+            , SBM.DRTOPR_YN
+        FROM TB_HSCHK004H H
+        <choose>
+        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+        		LEFT JOIN GFAPP.MDPTN_COOP_CO_M S1M ON S1M.COOP_CO_CD = H.CHEK_OBJ_CD
+        		LEFT JOIN DRMONE_USER U ON U.USERID = H.CRTER_ID
+        	</when>
+        	<otherwise>
+		        LEFT JOIN SM_BRAND_MST SBM ON SBM.BRAND_MST_CD = TO_NUMBER(H.CHEK_OBJ_CD)
+		        LEFT JOIN SM_BRAND_INFO SMI ON SMI.BRAND_CD = SBM.BRAND_CD
+		        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = SBM.BROFC
+		        LEFT JOIN COM_CODE_DTL CT ON CT.PRE_CODE = 'P06' AND CT.CODE = SBM.BRAND_TEAM_SE
+		        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = H.CRTER_ID
+	        </otherwise>
+        </choose>
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = (CASE WHEN H.LIMS_ID LIKE '%,%'
+                                                                            THEN (SUBSTR(H.LIMS_ID, 1, INSTR(H.LIMS_ID , ',')-1))
+                                                                            ELSE (H.LIMS_ID)
+                                                                            END)
+        LEFT OUTER JOIN DRMONE_DEPT DD ON DD.DEPTCODE = U2.DEPT_CD
+        LEFT JOIN
+        (SELECT MAX(CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ, MAX(CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD
+            , CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+            FROM TB_HSCHK008D
+            GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+         ) D ON D.CHEK_TY_CD = H.CHEK_TY_CD AND D.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+           AND D.CHEK_DT = H.CHEK_DT AND D.CHEK_OBJ_CD = H.CHEK_OBJ_CD AND D.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+        LEFT JOIN (
+            SELECT MAX(NSTD_CD_NM) AS COM_CD_NM, NSTD_CD AS COM_CD
+            FROM GFAPP.SYCOM_NSTD_COMM_CD_M WHERE NSTD_FHIGH_CD = 'HS106'
+            GROUP BY NSTD_CD
+        ) M ON M.COM_CD = H.CHEK_TY_CD
+        WHERE H.CHEK_TY_CD = #{chekTyCd}
+        AND H.CHEK_REG_SEQ = #{chekRegSeq}
+        AND H.CHEK_DT = REPLACE(#{chekDt}, '-', '')
+        AND H.CHEK_OBJ_CD = #{chekObjCd}
+        AND H.CHEK_OBJ_SEQ = #{chekObjSeq}
+	</select>
+	<select id="sc01.selectCheckListItems" parameterType="egovMap" resultType="egovMap">
+		SELECT
+	          A.CHEK_TY_CD
+	        , ' ' AS ADD_IMG
+	        , LEVEL
+	        , SUBSTR(SUBSTR(SYS_CONNECT_BY_PATH(A.CHEK_ITM_NM, ' > '), 4), 0, INSTR(SUBSTR(SYS_CONNECT_BY_PATH(A.CHEK_ITM_NM, ' > '), 4), ' > ', -1)-1) AS DEPTH
+	        , A.CHEK_ITM_NM
+	        , A.LRANK_LVL_YN
+	        , A.CHEK_REG_SEQ
+	        , A.CHEK_ITM_J1_LVL_CD
+	        , A.CHEK_ITM_J2_LVL_CD
+	        , A.CHEK_ITM_J3_LVL_CD
+	        , A.CHEK_ITM_J4_LVL_CD
+	        , A.CHEK_ITM_J5_LVL_CD
+	        , A.CHEK_MNG_BASE_DESC
+	        , A.CHEK_RMK_DESC
+	        , A.CHEK_EVAL_FG_CD
+	        , A.CHEK_ITM_DMARK_VAL   			<!-- 점검항목 배점값 -->
+	        , 0 AS CHEK_RESULT_SCORE
+	        , A.CHEK_IMPTP_MNG_YN
+                    , A.CHEK_STAR_ITM_YN2        AS HIGH_RISK_YN
+	        , A.CHEK_INSTANT_REWARD_YN
+	        , A.CHEK_ITM_TOTL_DMARK_VAL
+	        , A.MICROBE_CHEK_ITM_YN
+	        , A.CHEK_ITM_SORT_SEQ
+	        , A.CHEK_ITM_LVL_VAL
+	        , A.CHEK_ITM_CD_VAL
+	        , A.UPPER_CHEK_ITM_CD_VAL
+	        , ' ' AS CHEK_POINT_DESC
+	        , A.CHEK_TY_CD || A.CHEK_REG_SEQ || A.CHEK_ITM_J1_LVL_CD || A.CHEK_ITM_J2_LVL_CD || A.CHEK_ITM_J3_LVL_CD || A.CHEK_ITM_J4_LVL_CD || A.CHEK_ITM_J5_LVL_CD || A.CHEK_EVAL_FG_CD AS KEY_VALUE
+		FROM (
+		        SELECT    CHEK_TY_CD
+		                , CHEK_REG_SEQ
+		                , CHEK_ITM_J1_LVL_CD
+		                , CHEK_ITM_J2_LVL_CD
+		                , CHEK_ITM_J3_LVL_CD
+		                , CHEK_ITM_J4_LVL_CD
+		                , CHEK_ITM_J5_LVL_CD
+		                , CHEK_ITM_NM
+		                , CHEK_MNG_BASE_DESC
+		                , CHEK_RMK_DESC
+		                , CHEK_EVAL_FG_CD
+		                , CHEK_ITM_DMARK_VAL
+		                , DECODE(NVL(CHEK_IMPTP_MNG_YN, 'N'), 'Y', 1, 'N', 0) AS CHEK_IMPTP_MNG_YN
+		                , DECODE(NVL(CHEK_INSTANT_REWARD_YN, 'N'), 'Y', 1, 'N', 0) AS CHEK_INSTANT_REWARD_YN
+		                , CHEK_ITM_TOTL_DMARK_VAL
+		                , DECODE(NVL(MICROBE_CHEK_ITM_YN, 'N'), 'Y', 1, 'N', 0) AS MICROBE_CHEK_ITM_YN
+		                , CHEK_ITM_SORT_SEQ
+		                , LRANK_LVL_YN
+		                , CHEK_ITM_LVL_VAL
+		                , CHEK_ITM_CD_VAL
+		                , UPPER_CHEK_ITM_CD_VAL
+		                , CRTER_ID
+		                , CRT_TM
+		                , CHGER_ID
+		                , CHG_TM
+		                , CHEK_STAR_ITM_YN
+                                        , CHEK_STAR_ITM_YN2
+		                , DECODE(CHEK_ITM_LVL_VAL, 1, CHEK_TY_CD||CHEK_REG_SEQ||'000'||'000'||'000'||'000'||'000'
+		                                        , 2, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||'000'||'000'||'000'||'000'
+		                                        , 3, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||'000'||'000'||'000'
+		                                        , 4, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||'000'||'000'
+		                                        , 5, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||CHEK_ITM_J4_LVL_CD||'000'
+		                                        , null) AS UPPER_ITEM_CD
+		                , CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||CHEK_ITM_J4_LVL_CD||CHEK_ITM_J5_LVL_CD AS ITEM_CD
+		        FROM TB_HSCHK001M
+		         WHERE CHEK_TY_CD       = #{chekTyCd}
+		            AND CHEK_REG_SEQ    = (SELECT MAX(CHEK_REG_SEQ) FROM TB_HSCHK001M WHERE CHEK_TY_CD = #{chekTyCd})) A
+		<if test='viewType == null or viewType == ""'>
+			WHERE A.LRANK_LVL_YN  = 'Y'
+		</if>
+		START WITH A.CHEK_ITM_LVL_VAL = 1  <!-- 0 이 최상위 -->
+ 		CONNECT BY PRIOR A.ITEM_CD = A.UPPER_ITEM_CD
+		ORDER SIBLINGS BY A.CHEK_ITM_CD_VAL ASC
+	</select>
+	<select id="sc01.selectChekTyCdCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  NSTD_CD AS CODE
+		, NSTD_CD_NM AS CODE_NAME
+		FROM GFAPP.SYCOM_NSTD_COMM_CD_M WHERE REGEXP_LIKE(NSTD_CD , #{comCd})
+		AND NSTD_FHIGH_CD = 'HS106'
+		ORDER BY NSTD_CD, NSTD_CD_NM
+	</select>
+
+	<select id="sc01.babyselectChekTyCdCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT NSTD_CD AS CODE , NSTD_CD_NM AS CODE_NAME FROM GFAPP.SYCOM_NSTD_COMM_CD_M
+         WHERE REGEXP_LIKE(NSTD_CD , #{comCd}) AND NSTD_PARNT_CD = 'HS106' AND NSTD_CD = 'H15' ORDER BY NSTD_CD, NSTD_CD_NM
+	</select>
+
+	<select id="sc01.nobabyselectChekTyCdCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT NSTD_CD AS CODE , NSTD_CD_NM AS CODE_NAME FROM GFAPP.SYCOM_NSTD_COMM_CD_M
+         WHERE REGEXP_LIKE(NSTD_CD , #{comCd}) AND NSTD_PARNT_CD = 'HS106' AND NSTD_CD != 'H15' ORDER BY NSTD_CD, NSTD_CD_NM
+	</select>
+
+	<select id="sc01.selectChekItmScoreCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          B.NSTD_CD AS CODE
+        , B.NSTD_CD_NM AS CODE_NAME
+        , A.CHEK_TY_CD || A.CHEK_REG_SEQ || A.CHEK_ITM_J1_LVL_CD || A.CHEK_ITM_J2_LVL_CD || A.CHEK_ITM_J3_LVL_CD || A.CHEK_ITM_J4_LVL_CD || A.CHEK_ITM_J5_LVL_CD || A.CHEK_EVAL_FG_CD AS KEY_VALUE
+        , A.CHEK_ITM_SCORE
+        , B.NSTD_CD || 'ㅹ' || A.CHEK_ITM_SCORE AS KEY_CODE
+        FROM TB_HSCHK002M  A
+        LEFT JOIN GFAPP.SYCOM_NSTD_COMM_CD_M B ON A.CHEK_EVAL_FG_CD = B.NSTD_PARNT_CD AND B.NSTD_CD = A.CHEK_EVAL_FG_DTL_CD
+        WHERE A.CHEK_TY_CD = #{chekTyCd}
+        <choose>
+			<when test='chekRegSeq != null and chekRegSeq == "max"'>
+				AND A.CHEK_REG_SEQ = (SELECT MAX(CHEK_REG_SEQ) FROM TB_HSCHK001M WHERE CHEK_TY_CD = #{chekTyCd})
+			</when>
+			<otherwise>
+				AND A.CHEK_REG_SEQ = #{chekRegSeq}
+			</otherwise>
+		</choose>
+        AND B.NSTD_FHIGH_CD = 'HS124'
+        ORDER BY B.NSTD_CD DESC
+	</select>
+	<insert id="sc01.insertChekLstFile" parameterType="sc01ImgVO">
+		INSERT INTO TB_HSCHK012D (
+			  CHEK_TY_CD
+			, CHEK_REG_SEQ
+			, CHEK_DT
+			, CHEK_OBJ_CD
+			, CHEK_OBJ_SEQ
+			, CHEK_PROGS_SEQ
+			, CHEK_ITM_J1_LVL_CD
+			, CHEK_ITM_J2_LVL_CD
+			, CHEK_ITM_J3_LVL_CD
+			, CHEK_ITM_J4_LVL_CD
+			, CHEK_ITM_J5_LVL_CD
+			, ITM_SEQ
+			, CHEK_IMG_OGN_FILE_NM
+			, CHEK_IMG_SAVE_FILE_NM
+			, CHEK_IMG_PATH_NM
+			, CHEK_IMG_EXPLN_DESC
+			, CRTER_ID, CRT_TM
+			, CHGER_ID
+			, CHG_TM
+		) VALUES (
+			  #{chekTyCd}
+			, #{chekRegSeq}
+			, REPLACE(#{chekDt}, '-', '')
+			, #{chekObjCd}
+			, #{chekObjSeq}
+			, #{chekProgsSeq}
+			, #{chekItmJ1LvlCd}
+			, #{chekItmJ2LvlCd}
+			, #{chekItmJ3LvlCd}
+			, #{chekItmJ4LvlCd}
+			, #{chekItmJ5LvlCd}
+			, #{itmSeq}
+			, #{chekImgOgnFileNm}
+			, #{chekImgSaveFileNm}
+			, #{chekImgPathNm}
+			, #{chekImgExplnDesc}
+			, #{userId}
+			, SYSDATE
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<!-- 파일조회(img render) -->
+	<select id="sc01.selectChekLstFile" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  CHEK_TY_CD
+		, CHEK_REG_SEQ
+		, CHEK_DT
+		, CHEK_OBJ_CD
+		, CHEK_OBJ_SEQ
+		, CHEK_PROGS_SEQ
+		, CHEK_ITM_J1_LVL_CD
+		, CHEK_ITM_J2_LVL_CD
+		, CHEK_ITM_J3_LVL_CD
+		, CHEK_ITM_J4_LVL_CD
+		, CHEK_ITM_J5_LVL_CD
+		, ITM_SEQ
+		, CHEK_IMG_OGN_FILE_NM
+		, CHEK_IMG_SAVE_FILE_NM
+		, CHEK_IMG_PATH_NM
+		, CHEK_IMG_EXPLN_DESC
+		FROM TB_HSCHK012D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		AND CHEK_PROGS_SEQ = #{chekProgsSeq}
+		AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+		AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+		AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+		AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+		AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+		AND ITM_SEQ = #{itmSeq}
+	</select>
+	<delete id="sc01.deleteChekLstFile" parameterType="egovMap">
+		DELETE TB_HSCHK012D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		AND CHEK_PROGS_SEQ = #{chekProgsSeq}
+		AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+		AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+		AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+		AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+		AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+		AND ITM_SEQ = #{itmSeq}
+	</delete>
+	<select id="sc01.sc0101ICheckInsert" parameterType="egovMap" resultType="String">
+		SELECT
+		COUNT(*)
+		FROM TB_HSCHK004H
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		<choose>
+			<when test='chekRegSeq != null and chekRegSeq == "max"'>
+				AND CHEK_REG_SEQ = (SELECT MAX(CHEK_REG_SEQ) FROM TB_HSCHK001M WHERE CHEK_TY_CD = #{chekTyCd})
+			</when>
+			<otherwise>
+				AND CHEK_REG_SEQ = #{chekRegSeq}
+			</otherwise>
+		</choose>
+	</select>
+	<!-- TB_HSCHK004H -->
+	<insert id="sc01.tbHschk004HInsert" parameterType="egovMap">
+		INSERT INTO TB_HSCHK004H (
+			  CHEK_TY_CD
+			, CHEK_REG_SEQ
+			, CHEK_DT
+			, CHEK_OBJ_CD					<!-- 점검대상코드(브랜드코드) -->
+			, CHEK_OBJ_SEQ
+			, CHEK_TP_FG_CD
+			, CHEK_ST_HHMI
+			, CHEK_END_HHMI
+			, CHEK_PERFM_CNFMER_DEPT_NM
+			, CHEK_PERFM_CNFMER_POSIT_NM
+			, CHEK_PERFM_CNFMER_NM
+			, CHEK_TOTSC_VAL
+			, CRTER_ID
+			, CRT_TM
+			, CHGER_ID
+			, CHG_TM
+			, SMS_ID
+			, LIMS_ID
+			, LIMS_NM
+			, FILE_ID <!-- 첨부파일 -->
+		) VALUES (
+			  #{chekTyCd}
+			, #{chekRegSeq}
+			, REPLACE(#{chekDt}, '-', '')
+			, #{chekObjCd}
+			, #{chekObjSeq}
+			, #{chekTpFgCd}
+			, TO_CHAR(SYSDATE, 'HH24MI')
+			, TO_CHAR(SYSDATE, 'HH24MI')
+			, #{chekPerfmCnfmerDeptNm}
+			, #{chekPerfmCnfmerPositNm}
+			, #{userNm}
+			, #{chekTotscVal}
+			, #{userId}
+			, SYSDATE
+			, #{userId}
+			, SYSDATE
+			, #{smsId}
+			, #{limsId}
+			, #{limsNm}
+			, #{fileId}
+		)
+	</insert>
+	<insert id="sc01.tbHschk009DInsert" parameterType="egovMap">
+		<foreach collection="saveSc01VOLst" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO TB_HSCHK009D (
+				  CHEK_TY_CD
+				, CHEK_REG_SEQ
+				, CHEK_DT
+				, CHEK_OBJ_CD
+				, CHEK_OBJ_SEQ
+				, CHEK_PROGS_SEQ
+				, CHEK_ITM_J1_LVL_CD
+				, CHEK_ITM_J2_LVL_CD
+				, CHEK_ITM_J3_LVL_CD
+				, CHEK_ITM_J4_LVL_CD
+				, CHEK_ITM_J5_LVL_CD
+				, CHEK_ITM_SEQ
+				, CHEK_EVAL_FG_CD
+				, CHEK_EVAL_FG_DTL_CD
+				, CHEK_RESULT_SCORE
+				, CHEK_STEPPER_DESC
+				, CRTER_ID
+				, CRT_TM
+				, CHGER_ID
+				, CHG_TM
+			) VALUES (
+				  #{item.chekTyCd}
+				, #{item.chekRegSeq}
+				, REPLACE(#{chekDt}, '-', '')
+				, #{chekObjCd}
+				, #{chekObjSeq}
+				, #{chekProgsSeq}
+				, #{item.chekItmJ1LvlCd}
+				, #{item.chekItmJ2LvlCd}
+				, #{item.chekItmJ3LvlCd}
+				, #{item.chekItmJ4LvlCd}
+				, #{item.chekItmJ5LvlCd}
+				, (${index}+1)
+				, #{item.chekEvalFgCd}
+				, #{item.chekEvalFgDtlCd}
+				, #{item.chekResultScore}
+				, #{item.chekPointDesc}
+				, #{userId}
+				, SYSDATE
+				, #{userId}
+				, SYSDATE
+			)
+		</foreach>
+	</insert>
+
+	<select id="sc01.selectChekLstList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			  H.CHEK_TY_CD
+            , M.NSTD_CD_NM AS CHEK_TY_NM 				<!-- 점검유형명 -->
+            , H.CHEK_REG_SEQ
+            , TO_CHAR(TO_DATE(H.CHEK_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_DT
+            , H.CHEK_OBJ_CD                    			<!-- 점검대상코드(브랜드코드, 협력사 코드) -->
+            , H.CHEK_OBJ_SEQ
+            , CHEK_ST_HHMI
+            , CHEK_END_HHMI
+            , CHEK_PERFM_CNFMER_DEPT_NM
+            , CHEK_PERFM_CNFMER_POSIT_NM
+            , CHEK_PERFM_CNFMER_NM
+            , CASE WHEN M.ATTR_VAL2 = 'Y' AND (SELECT COUNT(1)
+                                                FROM TB_HSCHK009D
+                                                WHERE CHEK_TY_CD = H.CHEK_TY_CD
+                                                  AND CHEK_REG_SEQ =H.CHEK_REG_SEQ
+                                                  AND CHEK_DT = H.CHEK_DT
+                                                  AND CHEK_OBJ_CD = H.CHEK_OBJ_CD
+                                                  AND CHEK_EVAL_FG_DTL_CD = 2) = 0
+                THEN '적합'
+                WHEN M.ATTR_VAL2 = 'Y' AND (SELECT COUNT(1)
+                                            FROM TB_HSCHK009D
+                                            WHERE CHEK_TY_CD = H.CHEK_TY_CD
+                                              AND CHEK_REG_SEQ =H.CHEK_REG_SEQ
+                                              AND CHEK_DT = H.CHEK_DT
+                                              AND CHEK_OBJ_CD = H.CHEK_OBJ_CD
+                                              AND CHEK_EVAL_FG_DTL_CD = 2 ) != 0
+                    THEN '부적합'
+                ELSE TO_CHAR(CHEK_TOTSC_VAL)
+                END AS CHEK_TOTSC_VAL
+            , H.CRT_TM
+            , H.CHGER_ID
+            , H.CHG_TM
+            , H.LIMS_ID
+            , H.LIMS_NM
+<!--             , U2.USER_NM AS LIMS_NM -->
+            , H.CRTER_ID
+			<choose>
+	        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+	        		, S1M.SUPPL_NM AS CHEK_OBJ_NM
+	        		, U.USERNAME AS USER_NM
+	        	</when>
+	        	<otherwise>
+	        		, SMI.BRAND_CD
+		            , SMI.BRAND_NM
+		            , SBM.BROFC
+		            , C.CODE_NAME AS BROFC_NM
+		            , U.USER_NM
+		            , CT.CODE_NAME AS BRAND_TEAM_NM
+		            , SBM.DRTOPR_YN
+		            , SBK.BAN_KND <!-- 영업의 종류 -->
+            		, CCD.CODE_NAME AS BAN_KND_NM <!-- 영업의 종류 -->
+		       		, SBM.HIGH_RISK_YN
+	        	</otherwise>
+        	</choose>
+            , CD.CODE_NAME AS APP_STATE
+            <!-- , DECODE(D.CHEK_PROGS_STEP_CD, 'A', '등록', '확정') AS CHEK_PROGS_STEP_CD -->
+            , CASE WHEN D.CHEK_PROGS_STEP_CD = 'A' THEN '점검 등록중'
+              WHEN D.CHEK_PROGS_STEP_CD = 'D' THEN '결과 결재중'
+              ELSE CASE WHEN H.APPR_ID IS NOT NULL THEN CD.CODE_NAME ELSE '즉시 개선' END
+              END AS CHEK_PROGS_STEP_CD
+            , (
+                SELECT
+                  SUM(DECODE(NVL(MIN(CHEK_RESULT_SCORE)KEEP(DENSE_RANK FIRST ORDER BY CHEK_PROGS_SEQ),0), 0, 0, 1))
+                FROM TB_HSCHK009D
+                WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+                GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+            ) AS CNT1
+            , (
+                SELECT
+                  SUM(CASE WHEN MAX(CHEK_PROGS_SEQ) <![CDATA[>]]> 1 THEN CASE WHEN TRIM(MAX(CHEK_STEPPER_DESC)) IS NOT NULL THEN 1 ELSE 0 END ELSE 0 END)
+                FROM TB_HSCHK009D
+                WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+                GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+            ) AS CNT2,
+       (SELECT FD_GET_STEPPER_DT( H.CHEK_TY_CD, H.CHEK_DT, H.CHEK_OBJ_CD, H.CHEK_REG_SEQ, H.CHEK_OBJ_SEQ) FROM DUAL) AS  STEPPER_DT,
+          TO_CHAR (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_PERFM_CFM_DT,
+	         CASE WHEN((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE)) > 0 THEN 'D-'
+	         ||((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE))||'일'
+	         WHEN ((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE)) = 0 THEN
+	         'D-0일'
+	         WHEN (D.CHEK_PERFM_CFM_DT IS NULL OR D.CHEK_PERFM_CFM_DT = '') THEN ' '
+	         ELSE REPLACE(((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE)),'-','+')||'일'
+	         END
+           AS DDAY,
+           CASE
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3) - TRUNC (SYSDATE)) between 0 and 3
+            THEN
+                  'my-cell-style4'
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3) - TRUNC (SYSDATE)) >3
+            THEN
+                  ''
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3)  - TRUNC (SYSDATE)) = 0
+            THEN
+               'my-cell-style4"'
+            WHEN (D.CHEK_PERFM_CFM_DT IS NULL OR D.CHEK_PERFM_CFM_DT = '')
+            THEN
+               ' '
+            ELSE
+                  'my-cell-style1'
+         END
+            AS DDAYSTYLE
+            ,  (SELECT DECODE(COUNT(B.CHEK_TY_CD), 0, 'Y','N')
+				   FROM TB_HSCHK001M A, TB_HSCHK009D B
+				  WHERE 1=1
+				    AND A.CHEK_TY_CD = B.CHEK_TY_CD
+				    AND A.CHEK_REG_SEQ = B.CHEK_REG_SEQ
+				    AND A.CHEK_ITM_J1_LVL_CD = B.CHEK_ITM_J1_LVL_CD
+				    AND A.CHEK_ITM_J2_LVL_CD = B.CHEK_ITM_J2_LVL_CD
+				    AND A.CHEK_ITM_J3_LVL_CD = B.CHEK_ITM_J3_LVL_CD
+				    AND A.CHEK_ITM_J4_LVL_CD = B.CHEK_ITM_J4_LVL_CD
+				    AND A.CHEK_ITM_J5_LVL_CD = B.CHEK_ITM_J5_LVL_CD
+				    AND A.CHEK_STAR_ITM_YN = 'Y'
+				    AND B.CHEK_TY_CD= H.CHEK_TY_CD
+				    AND B.CHEK_DT = H.CHEK_DT
+				    AND CHEK_RESULT_SCORE > 0
+				    AND B.CHEK_OBJ_CD = H.CHEK_OBJ_CD
+				    AND B.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+				    AND B.CHEK_PROGS_SEQ = '1') AS SUBJECT
+	                <!-- 2022.08.24. 부적합 항목추가 및 부적합 항목을 선택할 경우 항목에 부적합인 것만  -->
+			       <if test="itemNum != null and itemNum != '' ">
+		     , TI.CHEK_EVAL_FG_CD
+		     , TI.CHEK_ITM_CD_VAL
+		     , TI.CHEK_ITM_NM
+		     , TI.CHEK_RESULT_SCORE
+		     , TI.CHEK_IMPRO_DESC
+		     , TI.CHEK_POINT_DESC
+		     , TI.CHEK_EVAL_FG_DTL_NM
+		</if>
+    FROM TB_HSCHK004H H
+        LEFT JOIN GFAPP.SYCOM_NSTD_COMM_CD_M M ON M.NSTD_CD = H.CHEK_TY_CD AND NSTD_FHIGH_CD = 'HS106' <!-- 점검유형명 -->
+        <choose>
+        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+        		LEFT JOIN GFAPP.MDPTN_COOP_CO_M S1M ON S1M.COOP_CO_CD = H.CHEK_OBJ_CD
+        		LEFT JOIN DRMONE_USER U ON U.USERID = H.CRTER_ID
+        	</when>
+        	<otherwise>
+		        LEFT JOIN SM_BRAND_MST SBM ON SBM.BRAND_MST_CD = TO_NUMBER(H.CHEK_OBJ_CD)
+		        LEFT JOIN SM_BRAND_INFO SMI ON SMI.BRAND_CD = SBM.BRAND_CD
+		        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = SBM.BROFC
+		        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = H.CRTER_ID
+		        LEFT JOIN COM_CODE_DTL CT ON CT.PRE_CODE = 'P06' AND CT.CODE = SBM.BRAND_TEAM_SE
+		        LEFT JOIN SM_BAN_KND SBK ON SBK.BRAND_MST_CD = SBM.BRAND_MST_CD<!-- 영업의 종류 -->
+		        LEFT JOIN COM_CODE_DTL CCD ON CCD.PRE_CODE = 'P07' AND CCD.CODE = SBK.BAN_KND<!-- 영업의 종류 -->
+	        </otherwise>
+        </choose>
+        LEFT JOIN CM_APPR_LINE AL ON AL.APPR_ID = H.APPR_ID
+        LEFT JOIN COM_CODE_DTL CD ON CD.PRE_CODE = 'P03' AND CD.CODE = AL.STATE
+        LEFT JOIN
+        (SELECT MAX(CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ, MAX(CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD,
+        	MAX(CHEK_PERFM_CFM_DT) AS CHEK_PERFM_CFM_DT
+            , CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+            FROM TB_HSCHK008D
+            GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+         ) D ON D.CHEK_TY_CD = H.CHEK_TY_CD AND D.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+           AND D.CHEK_DT = H.CHEK_DT AND D.CHEK_OBJ_CD = H.CHEK_OBJ_CD AND D.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+        <if test="itemNum != null and itemNum != '' ">
+        	LEFT JOIN (SELECT TBH.CHEK_TY_CD,
+        	                  TBH.CHEK_REG_SEQ,
+        	                  TBH.CHEK_ITM_NM,
+        	                  TBH.CHEK_EVAL_FG_CD,
+        	                  TBH.CHEK_ITM_CD_VAL,
+        	                  TB.CHEK_OBJ_CD,
+        	                  TB.CHEK_OBJ_SEQ,
+        	                  TB.CHEK_RESULT_SCORE,
+        	                  TB.CHEK_IMPRO_DESC,
+        	                  TB.CHEK_POINT_DESC,
+        	                  TB.CHEK_DT,
+        	                  TB.JLVL,
+        	                  TB.CHEK_EVAL_FG_DTL_NM
+       					FROM TB_HSCHK001M TBH
+      					LEFT JOIN(SELECT T9.CHEK_REG_SEQ,
+      					                 T9.CHEK_TY_CD,
+      					                 T9.CHEK_DT,
+      					                 MAX(T9.CHEK_RESULT_SCORE) AS CHEK_RESULT_SCORE,
+      					                 T9.CHEK_OBJ_CD,
+      					                 T9.CHEK_OBJ_SEQ,
+      					                 DECODE(T9.CHEK_ITM_J5_LVL_CD, '000' ,DECODE(T9.CHEK_ITM_J4_LVL_CD, '000', DECODE(T9.CHEK_ITM_J3_LVL_CD, '000', DECODE(T9.CHEK_ITM_J2_LVL_CD, '000', DECODE(T9.CHEK_ITM_J1_LVL_CD, '000', T9.CHEK_ITM_J1_LVL_CD), T9.CHEK_ITM_J2_LVL_CD), T9.CHEK_ITM_J3_LVL_CD), T9.CHEK_ITM_J4_LVL_CD), T9.CHEK_ITM_J5_LVL_CD) AS JLVL,
+      					                 NVL(MAX(DECODE(T8.CHEK_PROGS_STEP_CD, 'A', T9.CHEK_STEPPER_DESC)), ' ') AS CHEK_IMPRO_DESC,
+      					                 NVL(MAX(DECODE(T8.CHEK_PROGS_STEP_CD, 'C', T9.CHEK_STEPPER_DESC)), ' ') AS CHEK_POINT_DESC,
+      					                 MAX(T9.CHEK_EVAL_FG_DTL_CD) AS CHEK_EVAL_FG_DTL_CD,
+      					                 SCD.NSTD_CD_NM AS CHEK_EVAL_FG_DTL_NM
+      					          FROM  TB_HSCHK009D  T9
+      					              LEFT JOIN TB_HSCHK008D T8
+      					                  ON T9.CHEK_REG_SEQ = T8.CHEK_REG_SEQ
+      					                         AND T9.CHEK_TY_CD = T8.CHEK_TY_CD
+      					                         AND T9.CHEK_OBJ_CD = T8.CHEK_OBJ_CD
+      					                         AND T9.CHEK_OBJ_SEQ = T8.CHEK_OBJ_SEQ
+      					                         AND T9.CHEK_DT = T8.CHEK_DT
+      					                         AND T9.CHEK_PROGS_SEQ = T8.CHEK_PROGS_SEQ
+      					            LEFT JOIN GFAPP.SYCOM_NSTD_COMM_CD_M SCD
+      					                ON SCD.NSTD_FHIGH_CD = 'HS124'
+      					                       AND SCD.NSTD_PARNT_CD = '002' AND SCD.NSTD_CD = T9.CHEK_EVAL_FG_DTL_CD
+      					          GROUP BY T9.CHEK_REG_SEQ,
+      					                   T9.CHEK_TY_CD,
+      					                   T9.CHEK_DT,
+      					                   T9.CHEK_OBJ_CD,
+      					                   T9.CHEK_OBJ_SEQ,
+      					                   T9.CHEK_ITM_J5_LVL_CD,
+      					                   T9.CHEK_ITM_J4_LVL_CD,
+      					                   T9.CHEK_ITM_J3_LVL_CD,
+      					                   T9.CHEK_ITM_J2_LVL_CD,
+      					                   T9.CHEK_ITM_J1_LVL_CD,
+      					                   T9.CHEK_EVAL_FG_DTL_CD,
+      					                   SCD.NSTD_CD_NM) TB
+      					    ON TB.CHEK_TY_CD = TBH.CHEK_TY_CD
+      					           AND TB.CHEK_REG_SEQ = TBH.CHEK_REG_SEQ
+      					           AND TB.JLVL = TBH.CHEK_ITM_CD_VAL
+       					WHERE TBH.CHEK_TY_CD = #{chekTyCd}
+       					  AND TBH.CHEK_EVAL_FG_CD IS NOT NULL
+       					  AND TBH.CHEK_ITM_LVL_VAL = (SELECT MAX (CHEK_ITM_LVL_VAL)
+       					                              FROM TB_HSCHK001M
+       					                              WHERE CHEK_TY_CD = #{chekTyCd})) TI ON TI.CHEK_TY_CD = H.CHEK_TY_CD
+       					                                                                         AND TI.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+       					                                                                         AND TI.CHEK_OBJ_CD = H.CHEK_OBJ_CD
+       					                                                                         AND TI.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+       					                                                                         AND TI.CHEK_DT = H.CHEK_DT
+        </if>
+        <choose>
+        	<when test='chekTyCd != null and chekTyCd == "G01"'>
+        		WHERE D.CHEK_PROGS_STEP_CD != 'A'
+        	    AND (SELECT CHEK_PROGS_STAT_CD FROM TB_HSCHK008D
+		        	WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ
+		            AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD
+		            AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ AND CHEK_PROGS_SEQ = '1'
+		        ) = 11
+        	</when>
+        	<otherwise>
+        		WHERE REGEXP_LIKE(H.CHEK_TY_CD, '^[H][0-9]{2}') <!-- 웹포탈 림스에 관한것만 -->
+       	<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+                  AND H.CHEK_DT >= SUBSTR(TO_CHAR(SYSDATE - 60, 'YYYYMMDD'),1,6)||'01'
+		</if>
+ 	    <if test=' brandTeam != null and brandTeam != ""'>
+      			AND CT.CODE = #{brandTeam}
+		</if>
+	        </otherwise>
+        </choose>
+        <!-- 2022.08.24. 부적합 항목추가 및 부적합 항목을 선택할 경우 항목에 부적합인 것만  -->
+        <if test="itemNum != null and itemNum != '' ">
+	         AND TI.CHEK_RESULT_SCORE > 0
+	         AND TI.JLVL = #{itemNum}
+         </if>
+        <if test='brofc != null and brofc != ""'>
+        	AND SBM.BROFC = #{brofc}
+        </if>
+        <if test='chekTyCd != null and chekTyCd != ""'>
+        	AND H.CHEK_TY_CD = #{chekTyCd}
+        </if>
+        <if test='brandNm != null and brandNm != ""'>
+        	AND UPPER(SMI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+        </if>
+        <!-- 영업의 종류 조건 -->
+        <if test='banKnd != null and banKnd != ""'>
+        	AND SBK.BAN_KND = #{banKnd}
+        </if>
+        <!-- 그린푸드직영 -->
+		<if test="drtoprYn != null and drtoprYn != '' ">
+           	<if test="drtoprYn == 'Y'.toString() ">
+           		AND SBM.DRTOPR_YN = #{drtoprYn}
+           	</if>
+           	<if test="drtoprYn == 'N'.toString() ">
+           		AND (SBM.DRTOPR_YN IS NULL OR SBM.DRTOPR_YN = 'N')
+           	</if>
+           	<if test="drtoprYn == 'A'.toString() ">
+           		AND 1=1
+           	</if>
+        </if>
+        <!-- 고위험군구분 -->
+		<if test="highRiskYn != null and highRiskYn != '' ">
+           	<if test="highRiskYn == 'Y'.toString() ">
+           		AND SBM.HIGH_RISK_YN = #{highRiskYn}
+           	</if>
+           	<if test="highRiskYn == 'N'.toString() ">
+           		AND (SBM.HIGH_RISK_YN IS NULL OR SBM.HIGH_RISK_YN = 'N')
+           	</if>
+           	<if test="highRiskYn == 'A'.toString() ">
+           		AND 1=1
+           	</if>
+           	<if test="highRiskCd != null and highRiskCd.size() > 0">
+                       AND EXISTS (SELECT 1
+                                         FROM SM_PRDLST_CL P
+                                         WHERE P.BRAND_MST_CD = SBM.BRAND_MST_CD
+	                                AND P.PRDLST_CD IN
+	        	<foreach item="item" collection="highRiskCd" index="index" open="(" separator="," close=")">
+	        		#{item}
+	        	</foreach>
+                                      )
+	        </if>
+        </if>
+        <!-- 점검일자 조건 -->
+        <if test="(chekDt1 != null and chekDt1 != '') or (chekDt2 != null and chekDt2 != '') ">
+     		AND H.CHEK_DT BETWEEN NVL(REPLACE(#{chekDt1},'-',''),'00000101') AND NVL(REPLACE(#{chekDt2},'-',''),'99991231')
+     	</if>
+ 			<!-- 수검자는 여러명 , 구분하여 들어갈 수 있기 때문에 1명일경우와 , 여러명일 경우 ,로 앞뒤 포함여부에 따라 조회함. 23.03.23 요구사항 반영 (이인준) -->
+		<if test='countAlertYn != null and countAlertYn == "Y".toString()'>
+			AND (H.LIMS_ID = #{userId}
+			OR H.LIMS_ID LIKE '%'||#{userId}||',%' OR H.LIMS_ID LIKE '%,'||#{userId}||'%')
+			AND D.CHEK_PROGS_STEP_CD != 'A' AND H.APPR_ID IS NULL
+			<!-- 개선조치가 달리지 않은것! 카운트 조회로 들어올 경우에 -->
+			AND (
+				SELECT
+				  SUM(DECODE(NVL(MIN(CHEK_RESULT_SCORE)KEEP(DENSE_RANK FIRST ORDER BY CHEK_PROGS_SEQ),0), 0, 0, 1)) -
+				  SUM(CASE WHEN MAX(CHEK_PROGS_SEQ) <![CDATA[>]]> 1 THEN CASE WHEN TRIM(MAX(CHEK_STEPPER_DESC)) IS NOT NULL THEN 1 ELSE 0 END ELSE 0 END)
+				FROM TB_HSCHK009D
+				WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+				GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+			) <![CDATA[>]]> 0
+		</if>
+		<!-- 보기권한 -->
+		<choose>
+			<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+			<when test="viewRole != null and viewRole == 2">
+				AND SBM.DRTOPR_YN = 'Y'
+			</when>
+			<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번 이상일 경우-->
+			<when test="viewRole != null and viewRole > 9">
+				<!-- 작성자, 수검자(확정후), 완료된 상태 또는 자기점일 경우 -->
+				AND (H.CRTER_ID = #{userId} OR AL.STATE = 'P03002'
+				     OR ((H.LIMS_ID = #{userId}
+							OR H.LIMS_ID LIKE '%'||#{userId}||',%' OR H.LIMS_ID LIKE '%,'||#{userId}||'%') AND D.CHEK_PROGS_STEP_CD != 'A')
+				     OR SBM.BROFC = (SELECT BROFC FROM SM_USER_VIEW WHERE USER_ID = #{userId}))
+			</when>
+		</choose>
+		<!-- //보기권한 -->
+        ORDER BY H.CHEK_DT desc ,NVL(H.CHG_TM, H.CRT_TM) DESC
+	</select>
+
+	<select id="sc01.nochdSelectChekLstList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+              H.CHEK_TY_CD
+            , M.NSTD_CD_NM AS CHEK_TY_NM 				<!-- 점검유형명 -->
+            , H.CHEK_REG_SEQ
+            , TO_CHAR(TO_DATE(H.CHEK_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_DT
+            , H.CHEK_OBJ_CD                    			<!-- 점검대상코드(브랜드코드, 협력사 코드) -->
+            , H.CHEK_OBJ_SEQ
+            , CHEK_ST_HHMI
+            , CHEK_END_HHMI
+            , CHEK_PERFM_CNFMER_DEPT_NM
+            , CHEK_PERFM_CNFMER_POSIT_NM
+            , CHEK_PERFM_CNFMER_NM
+            , CHEK_TOTSC_VAL
+            , H.CRT_TM
+            , H.CHGER_ID
+            , H.CHG_TM
+            , H.LIMS_ID
+            , H.LIMS_NM
+<!--             , U2.USER_NM AS LIMS_NM -->
+            , H.CRTER_ID
+			<choose>
+	        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+	        		, S1M.SUPPL_NM AS CHEK_OBJ_NM
+	        		, U.USERNAME AS USER_NM
+	        	</when>
+	        	<otherwise>
+	        		, SMI.BRAND_CD
+		            , SMI.BRAND_NM
+		            , SBM.BROFC
+		            , C.CODE_NAME AS BROFC_NM
+		            , U.USER_NM
+		            , CT.CODE_NAME AS BRAND_TEAM_NM
+		            , SBM.DRTOPR_YN
+		            , SBK.BAN_KND <!-- 영업의 종류 -->
+            		, CCD.CODE_NAME AS BAN_KND_NM <!-- 영업의 종류 -->
+	        	</otherwise>
+        	</choose>
+            , CD.CODE_NAME AS APP_STATE
+            <!-- , DECODE(D.CHEK_PROGS_STEP_CD, 'A', '등록', '확정') AS CHEK_PROGS_STEP_CD -->
+            , CASE WHEN D.CHEK_PROGS_STEP_CD = 'A' THEN '점검 등록중'
+              WHEN D.CHEK_PROGS_STEP_CD = 'D' THEN '결과 결재중'
+              ELSE CASE WHEN H.APPR_ID IS NOT NULL THEN CD.CODE_NAME ELSE '즉시 개선' END
+              END AS CHEK_PROGS_STEP_CD
+            , (
+                SELECT
+                  SUM(DECODE(NVL(MIN(CHEK_RESULT_SCORE)KEEP(DENSE_RANK FIRST ORDER BY CHEK_PROGS_SEQ),0), 0, 0, 1))
+                FROM TB_HSCHK009D
+                WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+                GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+            ) AS CNT1
+            , (
+                SELECT
+                  SUM(CASE WHEN MAX(CHEK_PROGS_SEQ) <![CDATA[>]]> 1 THEN CASE WHEN TRIM(MAX(CHEK_STEPPER_DESC)) IS NOT NULL THEN 1 ELSE 0 END ELSE 0 END)
+                FROM TB_HSCHK009D
+                WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+                GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+            ) AS CNT2,
+       (SELECT TO_CHAR(MAX(CHG_TM),'YYYY-MM-DD')
+          FROM TB_HSCHK009D
+         WHERE CHEK_TY_CD = H.CHEK_TY_CD
+           AND CHEK_DT = H.CHEK_DT
+           AND CHEK_OBJ_CD = H.CHEK_OBJ_CD
+           AND CHEK_REG_SEQ = H.CHEK_REG_SEQ
+           AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+           AND CHEK_STEPPER_DESC IS NOT NULL
+           AND CHEK_PROGS_SEQ > 1) AS STEPPER_DT,
+          TO_CHAR (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_PERFM_CFM_DT,
+	         CASE WHEN((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE)) > 0 THEN 'D-'
+	         ||((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE))||'일'
+	         WHEN ((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE))=0 THEN
+	         'D-0일'
+	         WHEN (D.CHEK_PERFM_CFM_DT IS NULL OR D.CHEK_PERFM_CFM_DT = '') THEN ' '
+	         ELSE REPLACE(((TO_DATE(D.CHEK_PERFM_CFM_DT,'YYYY-MM-DD')+3)-TRUNC(SYSDATE)),'-','+')||'일'
+	         END
+           AS DDAY,
+           CASE
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3) - TRUNC (SYSDATE)) between 0 and 3
+            THEN
+                  'my-cell-style4'
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3) - TRUNC (SYSDATE)) >3
+            THEN
+                  ''
+            WHEN (  (TO_DATE (D.CHEK_PERFM_CFM_DT, 'YYYY-MM-DD') + 3)  - TRUNC (SYSDATE)) = 0
+            THEN
+               'my-cell-style4"'
+            WHEN (D.CHEK_PERFM_CFM_DT IS NULL OR D.CHEK_PERFM_CFM_DT = '')
+            THEN
+               ' '
+            ELSE
+                  'my-cell-style1'
+         END
+            AS DDAYSTYLE
+            ,  (SELECT DECODE(COUNT(B.CHEK_TY_CD), 0, 'Y','N')
+				   FROM TB_HSCHK001M A, TB_HSCHK009D B
+				  WHERE 1=1
+				    AND A.CHEK_TY_CD = B.CHEK_TY_CD
+				    AND A.CHEK_REG_SEQ = B.CHEK_REG_SEQ
+				    AND A.CHEK_ITM_J1_LVL_CD = B.CHEK_ITM_J1_LVL_CD
+				    AND A.CHEK_ITM_J2_LVL_CD = B.CHEK_ITM_J2_LVL_CD
+				    AND A.CHEK_ITM_J3_LVL_CD = B.CHEK_ITM_J3_LVL_CD
+				    AND A.CHEK_ITM_J4_LVL_CD = B.CHEK_ITM_J4_LVL_CD
+				    AND A.CHEK_ITM_J5_LVL_CD = B.CHEK_ITM_J5_LVL_CD
+				    AND A.CHEK_STAR_ITM_YN = 'Y'
+				    AND B.CHEK_TY_CD= H.CHEK_TY_CD
+				    AND B.CHEK_DT = H.CHEK_DT
+				    AND CHEK_RESULT_SCORE > 0
+				    AND B.CHEK_OBJ_CD = H.CHEK_OBJ_CD
+				    AND B.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+				    AND B.CHEK_PROGS_SEQ = '1') AS SUBJECT
+        FROM TB_HSCHK004H H
+        LEFT JOIN GFAPP.SYCOM_NSTD_COMM_CD_M M ON M.NSTD_CD = H.CHEK_TY_CD AND NSTD_PARNT_CD = 'HS106' <!-- 점검유형명 -->
+        <choose>
+        	<when test="chekTyCd != null and chekTyCd == 'G01'">
+        		LEFT JOIN GFAPP.MDPTN_COOP_CO_M S1M ON S1M.COOP_CO_CD = H.CHEK_OBJ_CD
+        		LEFT JOIN DRMONE_USER U ON U.USERID = H.CRTER_ID
+        	</when>
+        	<otherwise>
+		        LEFT JOIN SM_BRAND_MST SBM ON SBM.BRAND_MST_CD = TO_NUMBER(H.CHEK_OBJ_CD)
+		        LEFT JOIN SM_BRAND_INFO SMI ON SMI.BRAND_CD = SBM.BRAND_CD
+		        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = SBM.BROFC
+		        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = H.CRTER_ID
+		        LEFT JOIN COM_CODE_DTL CT ON CT.PRE_CODE = 'P06' AND CT.CODE = SBM.BRAND_TEAM_SE
+		        LEFT JOIN SM_BAN_KND SBK ON SBK.BRAND_MST_CD = SBM.BRAND_MST_CD<!-- 영업의 종류 -->
+		        LEFT JOIN COM_CODE_DTL CCD ON CCD.PRE_CODE = 'P07' AND CCD.CODE = SBK.BAN_KND<!-- 영업의 종류 -->
+	        </otherwise>
+        </choose>
+<!--         LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = H.LIMS_ID -->
+        LEFT JOIN CM_APPR_LINE AL ON AL.APPR_ID = H.APPR_ID
+        LEFT JOIN COM_CODE_DTL CD ON CD.PRE_CODE = 'P03' AND CD.CODE = AL.STATE
+        LEFT JOIN
+        (SELECT MAX(CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ, MAX(CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD,
+        	MAX(CHEK_PERFM_CFM_DT) AS CHEK_PERFM_CFM_DT
+            , CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+            FROM TB_HSCHK008D
+            GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+         ) D ON D.CHEK_TY_CD = H.CHEK_TY_CD AND D.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+           AND D.CHEK_DT = H.CHEK_DT AND D.CHEK_OBJ_CD = H.CHEK_OBJ_CD AND D.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+        <choose>
+        	<when test='chekTyCd != null and chekTyCd == "G01"'>
+        		WHERE D.CHEK_PROGS_STEP_CD != 'A'
+        	    AND (SELECT CHEK_PROGS_STAT_CD FROM TB_HSCHK008D
+		        	WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ
+		            AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD
+		            AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ AND CHEK_PROGS_SEQ = '1'
+		        ) = 11
+        	</when>
+        	<otherwise>
+        		WHERE REGEXP_LIKE(H.CHEK_TY_CD, '^[H][0-9]{2}') <!-- 웹포탈 림스에 관한것만 -->
+        	    AND H.chek_ty_cd !='H15'
+       	<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+                  AND H.CHEK_DT >= SUBSTR(TO_CHAR(SYSDATE - 60, 'YYYYMMDD'),1,6)||'01'
+		</if>
+
+ 	    <if test=' brandTeam != null and brandTeam != ""'>
+      			AND CT.CODE = #{brandTeam}
+		</if>
+		<if test='roleNo = "17" and (brandTeam == null or brandTeam == "")'>
+				AND CT.CODE NOT IN ('P06017')
+		</if>
+	        </otherwise>
+        </choose>
+        <if test='brofc != null and brofc != ""'>
+        	AND SBM.BROFC = #{brofc}
+        </if>
+        <if test='chekTyCd != null and chekTyCd != ""'>
+        	AND H.CHEK_TY_CD = #{chekTyCd}
+        </if>
+        <if test='brandNm != null and brandNm != ""'>
+        	AND UPPER(SMI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+        </if>
+        <!-- 영업의 종류 조건 -->
+        <if test='banKnd != null and banKnd != ""'>
+        	AND SBK.BAN_KND = #{banKnd}
+        </if>
+        <!-- 점검일자 조건 -->
+        <if test="(chekDt1 != null and chekDt1 != '') or (chekDt2 != null and chekDt2 != '') ">
+     		AND H.CHEK_DT BETWEEN NVL(REPLACE(#{chekDt1},'-',''),'00000101') AND NVL(REPLACE(#{chekDt2},'-',''),'99991231')
+     	</if>
+		<if test='countAlertYn != null and countAlertYn == "Y".toString()'>
+			AND (H.LIMS_ID = #{userId}
+			OR H.LIMS_ID LIKE '%'||#{userId}||',%' OR H.LIMS_ID LIKE '%,'||#{userId}||'%') AND D.CHEK_PROGS_STEP_CD != 'A' AND H.APPR_ID IS NULL
+			<!-- 개선조치가 달리지 않은것! 카운트 조회로 들어올 경우에 -->
+			AND (
+				SELECT
+				  SUM(DECODE(NVL(MIN(CHEK_RESULT_SCORE)KEEP(DENSE_RANK FIRST ORDER BY CHEK_PROGS_SEQ),0), 0, 0, 1)) -
+				  SUM(CASE WHEN MAX(CHEK_PROGS_SEQ) <![CDATA[>]]> 1 THEN CASE WHEN TRIM(MAX(CHEK_STEPPER_DESC)) IS NOT NULL THEN 1 ELSE 0 END ELSE 0 END)
+				FROM TB_HSCHK009D
+				WHERE CHEK_TY_CD = H.CHEK_TY_CD AND CHEK_DT = H.CHEK_DT AND CHEK_OBJ_CD = H.CHEK_OBJ_CD AND CHEK_REG_SEQ = H.CHEK_REG_SEQ AND CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+				GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ, CHEK_ITM_J1_LVL_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_J5_LVL_CD
+			) <![CDATA[>]]> 0
+		</if>
+		<!-- 보기권한 -->
+		<choose>
+			<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+			<when test="viewRole != null and viewRole == 2">
+				AND SBM.DRTOPR_YN = 'Y'
+			</when>
+			<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번 이상일 경우-->
+			<when test="viewRole != null and viewRole > 9">
+				<!-- 작성자, 수검자(확정후), 완료된 상태 또는 자기점일 경우 -->
+				AND (H.CRTER_ID = #{userId} OR AL.STATE = 'P03002'
+				     OR ((H.LIMS_ID = #{userId}
+							OR H.LIMS_ID LIKE '%'||#{userId}||',%' OR H.LIMS_ID LIKE '%,'||#{userId}||'%') AND D.CHEK_PROGS_STEP_CD != 'A')
+				     OR SBM.BROFC = (SELECT BROFC FROM SM_USER_VIEW WHERE USER_ID = #{userId}))
+			</when>
+		</choose>
+		<!-- //보기권한 -->
+        ORDER BY H.CHEK_DT desc ,NVL(H.CHG_TM, H.CRT_TM) DESC
+	</select>
+
+	<insert id="sc01.tbHschk008DInsert" parameterType="egovMap">
+		<!-- 점검수행진행단계정보 -->
+		INSERT INTO TB_HSCHK008D (
+			  CHEK_TY_CD
+			, CHEK_REG_SEQ
+			, CHEK_DT
+			, CHEK_OBJ_CD
+			, CHEK_OBJ_SEQ
+			, CHEK_PROGS_SEQ
+			, CHEK_PROGS_STEP_CD
+			, CHEK_PROGS_STAT_CD
+			, CHEK_RESULT_REG_YN
+			, CHEK_PERFM_CFM_DT
+			, CHEK_PERFM_CFMER_ID
+			, CHEK_PERFM_CFMER_NM
+			, CRTER_ID
+			, CRT_TM
+			, CHGER_ID
+			, CHG_TM
+		) VALUES (
+			  #{chekTyCd}
+			, #{chekRegSeq}
+			, REPLACE(#{chekDt}, '-', '')
+			, #{chekObjCd}
+			, #{chekObjSeq}
+			, 1
+			, 'A'
+			, '21'							<!-- 점검진행상태코드  21:수정가능 11:수정불가 -->
+			, #{chekResultRegYn}
+			, #{chekPerfmCfmDt}
+			, #{chekPerfmCfmerId}
+			, #{chekPerfmCfmerNm}
+			, #{userId}
+			, SYSDATE
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<select id="sc01.selectTbHschk004HList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		      A.CHEK_TY_CD
+            , DECODE(D.ROW_NUM, null, ' ', 'Y') AS ADD_IMG
+            , A.CHEK_TY_CD || A.CHEK_REG_SEQ || A.CHEK_ITM_J1_LVL_CD || A.CHEK_ITM_J2_LVL_CD || A.CHEK_ITM_J3_LVL_CD || A.CHEK_ITM_J4_LVL_CD || A.CHEK_ITM_J5_LVL_CD || A.CHEK_EVAL_FG_CD AS KEY_VALUE
+            , A.CHEK_REG_SEQ
+            , B.CHEK_DT
+            , B.CHEK_OBJ_CD
+            , B.CHEK_OBJ_SEQ
+            , B.CHEK_PROGS_SEQ
+            , A.CHEK_ITM_J1_LVL_CD
+            , A.CHEK_ITM_J2_LVL_CD
+            , A.CHEK_ITM_J3_LVL_CD
+            , A.CHEK_ITM_J4_LVL_CD
+            , A.CHEK_ITM_J5_LVL_CD
+            , B.CHEK_PROGS_STEP_CD
+            , A.DEPTH
+            , A.CHEK_ITM_NM
+            , A.CHEK_ITM_DMARK_VAL
+            , A.CHEK_EVAL_FG_CD
+            , B.CHEK_EVAL_FG_DTL_CD
+            , NVL(B.CHEK_RESULT_SCORE, 0) AS CHEK_RESULT_SCORE
+            , B.CHEK_POINT_DESC
+            , B.CHEK_IMPRO_DESC
+            , A.CHEK_RMK_DESC
+            , D.ROW_NUM AS IMG_YN
+            , A.LRANK_LVL_YN
+            , A.R_NUM
+            , A.CHEK_ITM_LVL_VAL
+            , A.HIGH_RISK_YN
+		FROM
+		 (SELECT
+              A.CHEK_TY_CD
+            , ' ' AS ADD_IMG
+            , LEVEL AS LVL
+            , ROWNUM AS R_NUM
+            , SUBSTR(SUBSTR(SYS_CONNECT_BY_PATH(A.CHEK_ITM_NM, ' > '), 4), 0, INSTR(SUBSTR(SYS_CONNECT_BY_PATH(A.CHEK_ITM_NM, ' > '), 4), ' > ', -1)-1) AS DEPTH
+            , A.CHEK_ITM_NM
+            , A.LRANK_LVL_YN
+            , A.CHEK_REG_SEQ
+            , A.CHEK_ITM_J1_LVL_CD
+            , A.CHEK_ITM_J2_LVL_CD
+            , A.CHEK_ITM_J3_LVL_CD
+            , A.CHEK_ITM_J4_LVL_CD
+            , A.CHEK_ITM_J5_LVL_CD
+            , A.CHEK_MNG_BASE_DESC
+            , A.CHEK_RMK_DESC
+            , A.CHEK_EVAL_FG_CD
+            , A.CHEK_ITM_DMARK_VAL
+            , A.CHEK_ITM_DMARK_VAL AS CHEK_RESULT_SCORE
+            , A.CHEK_IMPTP_MNG_YN
+            , A.CHEK_INSTANT_REWARD_YN
+            , A.CHEK_ITM_TOTL_DMARK_VAL
+            , A.MICROBE_CHEK_ITM_YN
+            , A.CHEK_ITM_SORT_SEQ
+            , A.CHEK_ITM_LVL_VAL
+            , A.CHEK_ITM_CD_VAL
+            , A.UPPER_CHEK_ITM_CD_VAL
+            , A.CHEK_STAR_ITM_YN2 AS HIGH_RISK_YN
+        FROM (
+                SELECT    CHEK_TY_CD
+                        , CHEK_REG_SEQ
+                        , CHEK_ITM_J1_LVL_CD
+                        , CHEK_ITM_J2_LVL_CD
+                        , CHEK_ITM_J3_LVL_CD
+                        , CHEK_ITM_J4_LVL_CD
+                        , CHEK_ITM_J5_LVL_CD
+                        , CHEK_ITM_NM
+                        , CHEK_MNG_BASE_DESC
+                        , CHEK_RMK_DESC
+                        , CHEK_EVAL_FG_CD
+                        , CHEK_ITM_DMARK_VAL
+                        , DECODE(NVL(CHEK_IMPTP_MNG_YN, 'N'), 'Y', 1, 'N', 0) AS CHEK_IMPTP_MNG_YN
+                        , DECODE(NVL(CHEK_INSTANT_REWARD_YN, 'N'), 'Y', 1, 'N', 0) AS CHEK_INSTANT_REWARD_YN
+                        , CHEK_ITM_TOTL_DMARK_VAL
+                        , DECODE(NVL(MICROBE_CHEK_ITM_YN, 'N'), 'Y', 1, 'N', 0) AS MICROBE_CHEK_ITM_YN
+                        , CHEK_ITM_SORT_SEQ
+                        , LRANK_LVL_YN
+                        , CHEK_ITM_LVL_VAL
+                        , CHEK_ITM_CD_VAL
+                        , UPPER_CHEK_ITM_CD_VAL
+                        , CRTER_ID
+                        , CRT_TM
+                        , CHGER_ID
+                        , CHG_TM
+                        , CHEK_STAR_ITM_YN
+                        , CHEK_STAR_ITM_YN2
+                        , DECODE(CHEK_ITM_LVL_VAL, 1, CHEK_TY_CD||CHEK_REG_SEQ||'000'||'000'||'000'||'000'||'000'
+                                                , 2, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||'000'||'000'||'000'||'000'
+                                                , 3, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||'000'||'000'||'000'
+                                                , 4, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||'000'||'000'
+                                                , 5, CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||CHEK_ITM_J4_LVL_CD||'000'
+                                                , null) AS UPPER_ITEM_CD
+                        , CHEK_TY_CD||CHEK_REG_SEQ||CHEK_ITM_J1_LVL_CD||CHEK_ITM_J2_LVL_CD||CHEK_ITM_J3_LVL_CD||CHEK_ITM_J4_LVL_CD||CHEK_ITM_J5_LVL_CD AS ITEM_CD
+                FROM TB_HSCHK001M
+                WHERE CHEK_TY_CD       = #{chekTyCd}
+                AND CHEK_REG_SEQ       = #{chekRegSeq}
+                   ) A
+        <if test='viewType == null or viewType == ""'>
+        	WHERE A.LRANK_LVL_YN  = 'Y'
+        </if>
+        START WITH A.CHEK_ITM_LVL_VAL = 1 <!-- 0 : 최상위 -->
+        CONNECT BY PRIOR A.ITEM_CD = A.UPPER_ITEM_CD
+        ORDER SIBLINGS BY A.CHEK_ITM_CD_VAL ASC) A
+
+        LEFT JOIN (
+
+	    	SELECT C.CHEK_TY_CD AS CHEK_TY_CD
+	            ,C.CHEK_REG_SEQ
+	             ,C.CHEK_DT
+	            ,C.CHEK_OBJ_CD
+	            ,C.CHEK_OBJ_SEQ
+	            ,MAX(C.CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ
+	            ,MAX(B.CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD
+	            ,C.CHEK_ITM_J1_LVL_CD
+	            ,C.CHEK_ITM_J2_LVL_CD
+	            ,C.CHEK_ITM_J3_LVL_CD
+	            ,C.CHEK_ITM_J4_LVL_CD
+	            ,C.CHEK_ITM_J5_LVL_CD
+
+	             ,MAX(C.CHEK_RESULT_IMPV_YN) AS CHEK_RESULT_IMPV_YN
+	             ,MAX(C.CHEK_RESULT_IMPV_YN_FG_CD) AS CHEK_RESULT_IMPV_YN_FG_CD
+	             ,MAX(C.CHEK_RESULT_SCORE) AS CHEK_RESULT_SCORE  --점검결과점수
+	             ,NVL(MAX(DECODE(B.CHEK_PROGS_STEP_CD,'A',C.CHEK_STEPPER_DESC)), ' ') AS CHEK_POINT_DESC
+	             ,NVL(MAX(DECODE(B.CHEK_PROGS_STEP_CD,'C',C.CHEK_STEPPER_DESC)), ' ') AS CHEK_IMPRO_DESC
+	             ,MAX(C.CHEK_STEPPER_DESC) AS CHEK_STEPPER_DESC
+	             ,MAX(C.CHEK_EVAL_FG_CD) AS CHEK_EVAL_FG_CD
+	             ,MAX(C.CHEK_EVAL_FG_DTL_CD) AS CHEK_EVAL_FG_DTL_CD
+	            ,MAX(C.CHEK_RESULT_UFITNS_YN) AS CHEK_RESULT_UFITNS_YN
+	            ,MAX(C.CHEK_RESULT_UFITNS_RSN_DESC) AS CHEK_RESULT_UFITNS_RSN_DESC
+
+	         FROM TB_HSCHK004H A
+	             ,TB_HSCHK008D B
+	             ,TB_HSCHK009D C
+
+	        WHERE A.CHEK_TY_CD = B.CHEK_TY_CD
+	              AND A.CHEK_REG_SEQ = B.CHEK_REG_SEQ
+	              AND A.CHEK_DT = B.CHEK_DT
+	              AND A.CHEK_OBJ_CD = B.CHEK_OBJ_CD
+	              AND A.CHEK_OBJ_SEQ = B.CHEK_OBJ_SEQ
+	              AND B.CHEK_TY_CD = C.CHEK_TY_CD
+	              AND B.CHEK_REG_SEQ = C.CHEK_REG_SEQ
+	              AND B.CHEK_DT = C.CHEK_DT
+	              AND B.CHEK_OBJ_CD = C.CHEK_OBJ_CD
+	              AND B.CHEK_OBJ_SEQ = C.CHEK_OBJ_SEQ
+	              AND B.CHEK_PROGS_SEQ = C.CHEK_PROGS_SEQ
+
+	              AND A.CHEK_TY_CD = #{chekTyCd}
+	              AND A.CHEK_REG_SEQ = #{chekRegSeq}
+	              AND A.CHEK_DT = REPLACE(#{chekDt}, '-', '')
+	              AND A.CHEK_OBJ_CD = #{chekObjCd}
+	              AND A.CHEK_OBJ_SEQ = #{chekObjSeq}
+
+	          GROUP BY C.CHEK_TY_CD, C.CHEK_REG_SEQ, C.CHEK_DT, C.CHEK_OBJ_CD, C.CHEK_OBJ_SEQ
+	               ,C.CHEK_ITM_J1_LVL_CD, C.CHEK_ITM_J2_LVL_CD, C.CHEK_ITM_J3_LVL_CD, C.CHEK_ITM_J4_LVL_CD, C.CHEK_ITM_J5_LVL_CD
+	               ) B
+	              ON A.CHEK_TY_CD = B.CHEK_TY_CD
+	              AND A.CHEK_REG_SEQ = B.CHEK_REG_SEQ
+	              AND A.CHEK_ITM_J1_LVL_CD = B.CHEK_ITM_J1_LVL_CD
+	              AND A.CHEK_ITM_J2_LVL_CD = B.CHEK_ITM_J2_LVL_CD
+	              AND A.CHEK_ITM_J3_LVL_CD = B.CHEK_ITM_J3_LVL_CD
+	              AND A.CHEK_ITM_J4_LVL_CD = B.CHEK_ITM_J4_LVL_CD
+	              AND A.CHEK_ITM_J5_LVL_CD = B.CHEK_ITM_J5_LVL_CD
+
+	         LEFT JOIN  (
+	            SELECT MAX(ROWNUM) AS ROW_NUM
+	            , CHEK_TY_CD
+	            , CHEK_REG_SEQ
+	            , CHEK_DT
+	            , CHEK_OBJ_CD
+	            , CHEK_OBJ_SEQ
+	            , CHEK_ITM_J1_LVL_CD
+	            , CHEK_ITM_J2_LVL_CD
+	            , CHEK_ITM_J3_LVL_CD
+	            , CHEK_ITM_J4_LVL_CD
+	            , CHEK_ITM_J5_LVL_CD
+	            FROM TB_HSCHK012D 			<!-- 이미지 -->
+	            GROUP BY
+	              CHEK_TY_CD
+	            , CHEK_REG_SEQ
+	            , CHEK_DT
+	            , CHEK_ITM_J1_LVL_CD
+	            , CHEK_ITM_J2_LVL_CD
+	            , CHEK_ITM_J3_LVL_CD
+	            , CHEK_ITM_J4_LVL_CD
+	            , CHEK_ITM_J5_LVL_CD
+	            , CHEK_OBJ_CD
+	            , CHEK_OBJ_SEQ
+	        ) D
+	              ON A.CHEK_TY_CD = D.CHEK_TY_CD
+	              AND A.CHEK_REG_SEQ = D.CHEK_REG_SEQ
+	              AND D.CHEK_DT = REPLACE(#{chekDt}, '-', '')
+	              AND D.CHEK_OBJ_CD = #{chekObjCd}
+	              AND D.CHEK_OBJ_SEQ = #{chekObjSeq}
+	              AND A.CHEK_ITM_J1_LVL_CD = D.CHEK_ITM_J1_LVL_CD
+	              AND A.CHEK_ITM_J2_LVL_CD = D.CHEK_ITM_J2_LVL_CD
+	              AND A.CHEK_ITM_J3_LVL_CD = D.CHEK_ITM_J3_LVL_CD
+	              AND A.CHEK_ITM_J4_LVL_CD = D.CHEK_ITM_J4_LVL_CD
+	              AND A.CHEK_ITM_J5_LVL_CD = D.CHEK_ITM_J5_LVL_CD
+
+	     <if test='viewType != null and viewType == "MP"'>
+			WHERE B.CHEK_RESULT_SCORE > 0 OR LRANK_LVL_YN != 'Y' OR TRIM(B.CHEK_POINT_DESC) IS NOT NULL
+		</if>
+        ORDER BY R_NUM
+	</select>
+
+	<insert id="sc01.insertTbHschk008DConfirm" parameterType="egovMap">
+		MERGE INTO TB_HSCHK008D D
+		USING (
+			SELECT TB.*
+			FROM (
+				SELECT
+				  #{chekTyCd} AS CHEK_TY_CD
+				, #{chekRegSeq} AS CHEK_REG_SEQ
+				, REPLACE(#{chekDt}, '-', '') AS CHEK_DT
+				, #{chekObjCd} AS CHEK_OBJ_CD
+				, #{chekObjSeq} AS CHEK_OBJ_SEQ
+				, '1' AS CHEK_PROGS_SEQ
+				, 'A' AS CHEK_PROGS_STEP_CD
+				, 11 AS CHEK_PROGS_STAT_CD
+				, '1' AS CHEK_RESULT_REG_YN
+				, TO_CHAR(SYSDATE, 'YYYYMMDD') AS CHEK_PERFM_CFM_DT
+				FROM DUAL
+
+				UNION ALL
+
+				SELECT
+				  #{chekTyCd} AS CHEK_TY_CD
+				, #{chekRegSeq} AS CHEK_REG_SEQ
+				, REPLACE(#{chekDt}, '-', '') AS CHEK_DT
+				, #{chekObjCd} AS CHEK_OBJ_CD
+				, #{chekObjSeq} AS CHEK_OBJ_SEQ
+				, '2' AS CHEK_PROGS_SEQ
+				, 'C' AS CHEK_PROGS_STEP_CD
+				, 11 AS CHEK_PROGS_STAT_CD
+				, '1' AS CHEK_RESULT_REG_YN
+				, TO_CHAR(SYSDATE, 'YYYYMMDD') AS CHEK_PERFM_CFM_DT
+				FROM DUAL
+			) TB
+		) B
+		ON (
+				D.CHEK_TY_CD 		= B.CHEK_TY_CD
+			AND D.CHEK_REG_SEQ 		= B.CHEK_REG_SEQ
+			AND D.CHEK_DT 			= B.CHEK_DT
+			AND D.CHEK_OBJ_CD 		= B.CHEK_OBJ_CD
+			AND D.CHEK_OBJ_SEQ 		= B.CHEK_OBJ_SEQ
+			AND D.CHEK_PROGS_SEQ 	= B.CHEK_PROGS_SEQ
+		)
+		WHEN MATCHED THEN
+			UPDATE SET
+			  D.CHEK_PROGS_STAT_CD = B.CHEK_PROGS_STAT_CD
+			, D.CHEK_RESULT_REG_YN = B.CHEK_RESULT_REG_YN
+			, D.CHEK_PERFM_CFM_DT = B.CHEK_PERFM_CFM_DT
+			, D.CHEK_PERFM_CFMER_ID = #{userId}
+			, D.CHEK_PERFM_CFMER_NM = #{userNm}
+			, D.CHGER_ID = #{userId}
+			, D.CHG_TM = SYSDATE
+		WHEN NOT MATCHED THEN
+			INSERT (
+				  CHEK_TY_CD
+				, CHEK_REG_SEQ
+				, CHEK_DT
+				, CHEK_OBJ_CD
+				, CHEK_OBJ_SEQ
+				, CHEK_PROGS_SEQ
+				, CHEK_PROGS_STEP_CD
+				, CHEK_PROGS_STAT_CD
+				, CHEK_RESULT_REG_YN
+				, CHEK_PERFM_CFM_DT
+				, CHEK_PERFM_CFMER_ID
+				, CHEK_PERFM_CFMER_NM
+				, CRTER_ID
+				, CRT_TM
+				, CHGER_ID
+				, CHG_TM
+			) VALUES (
+				  B.CHEK_TY_CD
+				, B.CHEK_REG_SEQ
+				, B.CHEK_DT
+				, B.CHEK_OBJ_CD
+				, B.CHEK_OBJ_SEQ
+				, B.CHEK_PROGS_SEQ
+				, B.CHEK_PROGS_STEP_CD
+				, B.CHEK_PROGS_STAT_CD		<!-- 점검진행상태코드  21:수정가능 11:수정불가 -->
+				, B.CHEK_RESULT_REG_YN
+				, B.CHEK_PERFM_CFM_DT
+				, #{userId}
+				, #{userNm}
+				, #{userId}
+				, SYSDATE
+				, #{userId}
+				, SYSDATE
+			)
+	</insert>
+	<update id="sc01.tbHschk004HApprIdUpdate" parameterType="egovMap">
+		UPDATE TB_HSCHK004H SET
+		    APPR_ID = #{apprId}
+		  , SMS_ID = #{smsId}
+		  <if test='limsId != null and limsId != ""'>
+		  , LIMS_ID = #{limsId}
+		  , LIMS_NM = #{limsNm}
+		  </if>
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+	</update>
+	<update id="sc01.updateTbHschk004HConfirm" parameterType="egovMap">
+		UPDATE TB_HSCHK004H SET
+			  LIMS_ID = #{limsId}
+	  		, LIMS_NM = #{limsNm}
+			, SMS_ID = #{smsId}
+			, CHEK_TOTSC_VAL = #{chekTotscVal}
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+	</update>
+	<update id="sc01.tbHschk009DUpdate" parameterType="egovMap">
+			MERGE INTO TB_HSCHK009D D
+			USING (
+				SELECT TB.*
+					FROM (
+						<foreach collection="saveSc01VOLst" item="item" index="index" separator="UNION ALL">
+							SELECT
+							  #{item.chekTyCd} 	 					AS CHEK_TY_CD
+							, TO_NUMBER(#{item.chekRegSeq})			AS CHEK_REG_SEQ
+							, REPLACE(#{chekDt}, '-', '')			AS CHEK_DT
+							, #{chekObjCd} 							AS CHEK_OBJ_CD
+							, TO_NUMBER(#{chekObjSeq})				AS CHEK_OBJ_SEQ
+							, #{chekProgsSeq}						AS CHEK_PROGS_SEQ
+							, #{item.chekItmJ1LvlCd}				AS CHEK_ITM_J1_LVL_CD
+							, #{item.chekItmJ2LvlCd}				AS CHEK_ITM_J2_LVL_CD
+							, #{item.chekItmJ3LvlCd}				AS CHEK_ITM_J3_LVL_CD
+							, #{item.chekItmJ4LvlCd}				AS CHEK_ITM_J4_LVL_CD
+							, #{item.chekItmJ5LvlCd}				AS CHEK_ITM_J5_LVL_CD
+							, (${index}+1)	  						AS CHEK_ITM_SEQ
+							, #{item.chekEvalFgCd}     				AS CHEK_EVAL_FG_CD
+							, #{item.chekEvalFgDtlCd} 				AS CHEK_EVAL_FG_DTL_CD
+							, TO_NUMBER(#{item.chekResultScore})	AS CHEK_RESULT_SCORE
+							, DECODE(#{chekProgsSeq}, 1, #{item.chekPointDesc}, #{item.chekImproDesc}) 	 AS CHEK_STEPPER_DESC
+							, #{userId}								AS CRTER_ID
+							, #{userId}								AS CHGER_ID
+							FROM DUAL
+						</foreach>
+					) TB
+			) B
+			ON (
+					D.CHEK_TY_CD 		= B.CHEK_TY_CD
+			    AND D.CHEK_REG_SEQ 		= B.CHEK_REG_SEQ
+			    AND D.CHEK_DT 			= B.CHEK_DT
+			    AND D.CHEK_OBJ_CD 		= B.CHEK_OBJ_CD
+			    AND D.CHEK_OBJ_SEQ 		= B.CHEK_OBJ_SEQ
+			    AND D.CHEK_PROGS_SEQ 	= B.CHEK_PROGS_SEQ
+			    AND D.CHEK_ITM_J1_LVL_CD = B.CHEK_ITM_J1_LVL_CD
+			    AND D.CHEK_ITM_J2_LVL_CD = B.CHEK_ITM_J2_LVL_CD
+			    AND D.CHEK_ITM_J3_LVL_CD = B.CHEK_ITM_J3_LVL_CD
+			    AND D.CHEK_ITM_J4_LVL_CD = B.CHEK_ITM_J4_LVL_CD
+			    AND D.CHEK_ITM_J5_LVL_CD = B.CHEK_ITM_J5_LVL_CD
+			)
+		    WHEN MATCHED THEN
+		    	UPDATE SET
+		    		  D.CHEK_STEPPER_DESC = B.CHEK_STEPPER_DESC
+		    		, D.CHEK_EVAL_FG_DTL_CD = B.CHEK_EVAL_FG_DTL_CD
+		    		, D.CHEK_RESULT_SCORE = B.CHEK_RESULT_SCORE
+		    		<!-- 연구소는 날짜, 아이디 업데이트 안되도록 2017-02-01 -->
+		    		<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+		    			, D.CHGER_ID = B.CHGER_ID
+		    			<!-- , D.CHG_TM = SYSDATE 일자 업데이트 안되게. -->
+		    		</if>
+		    		<if test="labSeYn != null and labSeYn == 'Y'.toString()">
+		    			, D.CHGER_ID = (CASE WHEN D.CHEK_PROGS_SEQ <![CDATA[>]]> 1 THEN D.CHGER_ID ELSE B.CHGER_ID END)
+		    			<!-- , D.CHG_TM = (CASE WHEN D.CHEK_PROGS_SEQ <![CDATA[>]]> 1 THEN D.CHG_TM ELSE SYSDATE END)  일자 업데이트 안되게. -->
+		    		</if>
+		    		<!-- //연구소는 날짜, 아이디 업데이트 안되도록 2017-02-01 -->
+		   	WHEN NOT MATCHED THEN
+		   		INSERT (
+                      CHEK_TY_CD
+                    , CHEK_REG_SEQ
+                    , CHEK_DT
+                    , CHEK_OBJ_CD
+                    , CHEK_OBJ_SEQ
+                    , CHEK_PROGS_SEQ
+                    , CHEK_ITM_J1_LVL_CD
+                    , CHEK_ITM_J2_LVL_CD
+                    , CHEK_ITM_J3_LVL_CD
+                    , CHEK_ITM_J4_LVL_CD
+                    , CHEK_ITM_J5_LVL_CD
+                    , CHEK_ITM_SEQ
+                    , CHEK_EVAL_FG_CD
+                    , CHEK_EVAL_FG_DTL_CD
+                    , CHEK_RESULT_SCORE
+                    , CHEK_STEPPER_DESC
+                    , CRTER_ID
+                    , CRT_TM
+                    , CHGER_ID
+                    , CHG_TM
+                ) VALUES (
+                      B.CHEK_TY_CD
+                    , B.CHEK_REG_SEQ
+                    , B.CHEK_DT
+                    , B.CHEK_OBJ_CD
+                    , B.CHEK_OBJ_SEQ
+                    , B.CHEK_PROGS_SEQ
+                    , B.CHEK_ITM_J1_LVL_CD
+                    , B.CHEK_ITM_J2_LVL_CD
+                    , B.CHEK_ITM_J3_LVL_CD
+                    , B.CHEK_ITM_J4_LVL_CD
+                    , B.CHEK_ITM_J5_LVL_CD
+                    , B.CHEK_ITM_SEQ
+                    , B.CHEK_EVAL_FG_CD
+                    , B.CHEK_EVAL_FG_DTL_CD
+                    , B.CHEK_RESULT_SCORE
+                    , B.CHEK_STEPPER_DESC
+                    , B.CRTER_ID
+                    , SYSDATE
+                    , B.CHGER_ID
+                    , SYSDATE
+                )
+	</update>
+	<select id="sc01.selectChekUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  USER_ID
+		, USER_NM
+		FROM SM_USER
+		WHERE USE_YN = 'Y'
+			<if test='brofc != null and brofc != ""'>
+				AND BROFC = #{brofc}
+			</if>
+			<if test='userNm != null and userNm != ""'>
+				AND USER_NM LIKE '%' || #{userNm} || '%'
+			</if>
+
+	</select>
+	<select id="selectGchekUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  USER_ID
+		, USER_NM
+		FROM SM_USER
+		<where>
+			<if test='userNm != null and userNm != ""'>
+				AND USER_NM LIKE '%' || #{userNm} || '%'
+			</if>
+		</where>
+	</select>
+	<select id="sc01.selectChekLstFileList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  CHEK_TY_CD
+		, CHEK_REG_SEQ
+		, CHEK_DT
+		, CHEK_OBJ_CD
+		, CHEK_OBJ_SEQ
+		, CHEK_PROGS_SEQ
+		, CHEK_ITM_J1_LVL_CD
+		, CHEK_ITM_J2_LVL_CD
+		, CHEK_ITM_J3_LVL_CD
+		, CHEK_ITM_J4_LVL_CD
+		, CHEK_ITM_J5_LVL_CD
+		, ITM_SEQ
+		, CHEK_IMG_OGN_FILE_NM
+		, CHEK_IMG_SAVE_FILE_NM
+		, CHEK_IMG_PATH_NM
+		, CHEK_IMG_EXPLN_DESC
+		FROM TB_HSCHK012D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		AND CHEK_PROGS_SEQ IN (
+			SELECT MAX(CHEK_PROGS_SEQ) FROM TB_HSCHK012D
+			WHERE CHEK_TY_CD = #{chekTyCd}
+			AND CHEK_REG_SEQ = #{chekRegSeq}
+			AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+			AND CHEK_OBJ_CD = #{chekObjCd}
+			AND CHEK_OBJ_SEQ = #{chekObjSeq}
+			AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+			AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+			AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+			AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+			AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+			GROUP BY
+              CHEK_TY_CD
+            , CHEK_REG_SEQ
+            , CHEK_DT
+            , CHEK_OBJ_CD
+            , CHEK_OBJ_SEQ
+            , CHEK_ITM_J1_LVL_CD
+            , CHEK_ITM_J2_LVL_CD
+            , CHEK_ITM_J3_LVL_CD
+            , CHEK_ITM_J4_LVL_CD
+            , CHEK_ITM_J5_LVL_CD
+            , CHEK_PROGS_SEQ
+		)
+		AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+		AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+		AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+		AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+		AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+	</select>
+	<insert id="sc01.insertTbHschk008DCompl" parameterType="egovMap">
+		MERGE INTO TB_HSCHK008D D
+		USING (
+			SELECT TB.*
+				FROM (
+					<foreach collection="list" item="item" index="index" separator="UNION ALL">
+						SELECT
+                          H.CHEK_TY_CD
+                        , H.CHEK_REG_SEQ
+                        , H.CHEK_DT
+                        , H.CHEK_OBJ_CD
+                        , H.CHEK_OBJ_SEQ
+                        , #{userId} AS USER_ID
+                        , #{userNm} AS USER_NM
+	                    FROM TB_HSCHK004H H
+	                    LEFT JOIN CM_APPR_LINE L ON H.APPR_ID = L.APPR_ID
+	                    LEFT JOIN SM_USER_VIEW V ON V.USER_ID = L.APPR_REQ_ID
+	                    WHERE H.APPR_ID = TO_NUMBER(#{item.apprId})
+					</foreach>
+				) TB
+		) H
+		ON (
+				D.CHEK_TY_CD = H.CHEK_TY_CD
+	        AND D.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+	        AND D.CHEK_DT = H.CHEK_DT
+	        AND D.CHEK_OBJ_CD = H.CHEK_OBJ_CD
+	        AND D.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+	        AND D.CHEK_PROGS_SEQ = 3
+		)
+		WHEN MATCHED THEN
+			UPDATE SET
+             D.CHEK_PROGS_STAT_CD = 11
+           , D.CHEK_RESULT_REG_YN = '1'
+           , D.CHEK_PERFM_CFM_DT = TO_CHAR(SYSDATE, 'YYYYMMDD')
+           , D.CHEK_PERFM_CFMER_ID = H.USER_ID
+           , D.CHEK_PERFM_CFMER_NM = H.USER_NM
+           , D.CHGER_ID = H.USER_ID
+           , D.CHG_TM = SYSDATE
+        WHEN NOT MATCHED THEN
+        	INSERT (
+                   CHEK_TY_CD
+                 , CHEK_REG_SEQ
+                 , CHEK_DT
+                 , CHEK_OBJ_CD
+                 , CHEK_OBJ_SEQ
+                 , CHEK_PROGS_SEQ
+                 , CHEK_PROGS_STEP_CD
+                 , CHEK_PROGS_STAT_CD
+                 , CHEK_RESULT_REG_YN
+                 , CHEK_PERFM_CFM_DT
+                 , CHEK_PERFM_CFMER_ID
+                 , CHEK_PERFM_CFMER_NM
+                 , CRTER_ID
+                 , CRT_TM
+                 , CHGER_ID
+                 , CHG_TM
+             ) VALUES (
+                   H.CHEK_TY_CD
+                 , H.CHEK_REG_SEQ
+                 , H.CHEK_DT
+                 , H.CHEK_OBJ_CD
+                 , H.CHEK_OBJ_SEQ
+                 , 3
+                 , 'D'
+                 , 11
+                 , '1'
+                 , TO_CHAR(SYSDATE, 'YYYYMMDD')
+                 , H.USER_ID
+                 , H.USER_NM
+                 , H.USER_ID
+                 , SYSDATE
+                 , H.USER_ID
+                 , SYSDATE
+             )
+	</insert>
+	<!-- 모바일 기본정보 조회 -->
+	<select id="sc01.selectMbChekLstInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+         C.CODE_NAME AS BROFC_NM
+        , SMI.BRAND_CD
+        , SMI.BRAND_NM
+        , M.COM_CD_NM AS CHEK_TY_NM
+        , U.USER_NM AS LIMS_NM
+        , SBM.BRAND_MST_CD AS CHEK_OBJ_CD
+        FROM SM_BRAND_MST SBM
+        LEFT JOIN SM_BRAND_INFO SMI ON SMI.BRAND_CD = SBM.BRAND_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = SBM.BROFC
+        LEFT JOIN (
+        	SELECT NSTD_CD_NM AS COM_CD_NM, ROWNUM AS ROW_NUM
+	        FROM GFAPP.SYCOM_NSTD_COMM_CD_M WHERE NSTD_CD = #{chekTyCd} AND NSTD_PARNT_CD = 'HS106'
+	   	) M ON  M.ROW_NUM = 1
+        <!-- LEFT JOIN (
+            SELECT COM_CD_NM, COM_CD, ROWNUM AS ROW_NUM
+            FROM TB_SYSIM100M WHERE UPPER_COM_CD = 'HS106'
+        ) M ON  M.COM_CD = H.CHEK_TY_CD AND M.ROW_NUM = 1 -->
+        LEFT JOIN (
+        SELECT USER_NM, ROWNUM AS ROW_NUM
+        FROM SM_USER_VIEW WHERE USER_ID = #{limsId}) U ON  U.ROW_NUM = 1
+        WHERE SBM.BRAND_MST_CD = #{brandMstCd}
+	</select>
+	<insert id="sc01.insertChekLstFile2" parameterType="egovMap">
+	<foreach collection="saveSc01VOLst" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+		INSERT INTO TB_HSCHK012D (
+				  CHEK_TY_CD
+				, CHEK_REG_SEQ
+				, CHEK_DT
+				, CHEK_OBJ_CD
+				, CHEK_OBJ_SEQ
+				, CHEK_PROGS_SEQ
+				, CHEK_ITM_J1_LVL_CD
+				, CHEK_ITM_J2_LVL_CD
+				, CHEK_ITM_J3_LVL_CD
+				, CHEK_ITM_J4_LVL_CD
+				, CHEK_ITM_J5_LVL_CD
+				, ITM_SEQ
+				, CHEK_IMG_EXPLN_DESC
+				, CRTER_ID
+				, CRT_TM
+				, CHGER_ID
+				, CHG_TM
+			) SELECT
+				  #{chekTyCd}
+				, #{chekRegSeq}
+				, REPLACE(#{chekDt}, '-', '')
+				, #{chekObjCd}
+				, #{chekObjSeq}
+				, DECODE(#{item.itmSeq},1,1,2,1,3,1,2)   -- <!--#{chekProgsSeq}-->
+				, #{chekItmJ1LvlCd}
+				, #{chekItmJ2LvlCd}
+				, #{chekItmJ3LvlCd}
+				, #{chekItmJ4LvlCd}
+				, #{chekItmJ5LvlCd}
+				, #{item.itmSeq}
+				, #{item.chekImgExplnDesc}
+				, #{userId}
+				, SYSDATE
+				, #{userId}
+				, SYSDATE
+				FROM DUAL WHERE NOT EXISTS (
+						SELECT
+							CHEK_TY_CD
+						FROM TB_HSCHK012D
+						WHERE CHEK_TY_CD = #{chekTyCd}
+						AND CHEK_REG_SEQ = #{chekRegSeq}
+						AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+						AND CHEK_OBJ_CD = #{chekObjCd}
+						AND CHEK_OBJ_SEQ = #{chekObjSeq}
+						AND CHEK_PROGS_SEQ = DECODE(#{item.itmSeq},1,1,2,1,3,1,2)
+						AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+						AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+						AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+						AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+						AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+						AND ITM_SEQ = #{item.itmSeq}
+				)
+	</foreach>
+	</insert>
+	<update id="sc01.saveChekImgExplnDesc" parameterType="egovMap">
+		<foreach collection="saveSc01VOLst" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE TB_HSCHK012D SET
+			  CHEK_IMG_EXPLN_DESC = #{item.chekImgExplnDesc}
+			, CHGER_ID = #{userId}
+			, CHG_TM = SYSDATE
+			WHERE CHEK_TY_CD = #{chekTyCd}
+			AND CHEK_REG_SEQ = #{chekRegSeq}
+			AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+			AND CHEK_OBJ_CD = #{chekObjCd}
+			AND CHEK_OBJ_SEQ = #{chekObjSeq}
+			AND CHEK_PROGS_SEQ = DECODE(#{item.itmSeq},1,1,2,1,3,1,2)
+			AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+			AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+			AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+			AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+			AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+			AND ITM_SEQ = #{item.itmSeq}
+			AND EXISTS (
+						SELECT
+							CHEK_TY_CD
+						FROM TB_HSCHK012D
+						WHERE CHEK_TY_CD = #{chekTyCd}
+						AND CHEK_REG_SEQ = #{chekRegSeq}
+						AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+						AND CHEK_OBJ_CD = #{chekObjCd}
+						AND CHEK_OBJ_SEQ = #{chekObjSeq}
+						AND CHEK_PROGS_SEQ = DECODE(#{item.itmSeq},1,1,2,1,3,1,2)
+						AND CHEK_ITM_J1_LVL_CD = #{chekItmJ1LvlCd}
+						AND CHEK_ITM_J2_LVL_CD = #{chekItmJ2LvlCd}
+						AND CHEK_ITM_J3_LVL_CD = #{chekItmJ3LvlCd}
+						AND CHEK_ITM_J4_LVL_CD = #{chekItmJ4LvlCd}
+						AND CHEK_ITM_J5_LVL_CD = #{chekItmJ5LvlCd}
+						AND ITM_SEQ = #{item.itmSeq}
+				)
+		</foreach>
+	</update>
+	<select id="sc01.selectTbHschkAppr" parameterType="egovMap" resultType="egovMap">
+		SELECT
+              H.CHEK_TY_CD
+            , H.CHEK_REG_SEQ
+            , TO_CHAR(TO_DATE(H.CHEK_DT, 'YYYYMMDD'), 'YYYY-MM-DD') AS CHEK_DT
+            , H.CHEK_OBJ_CD
+            , H.CHEK_OBJ_SEQ
+            , CHEK_ST_HHMI
+            , CHEK_END_HHMI
+            , CHEK_PERFM_CNFMER_DEPT_NM
+            , CHEK_PERFM_CNFMER_DEPT_NM AS DEPT_NM
+            , CHEK_PERFM_CNFMER_POSIT_NM
+            , CHEK_PERFM_CNFMER_NM
+            , CHEK_TOTSC_VAL
+            , H.CRT_TM
+            , H.CHGER_ID
+            , H.CHG_TM
+            , H.CRTER_ID AS CHECK_ID
+            , SMI.BRAND_CD
+            , SMI.BRAND_NM
+            , SBM.BROFC
+            , C.CODE_NAME AS BROFC_NM
+            , U.USER_NM AS CHECK_NM
+            , DECODE(H.APPR_ID, null, D.CHEK_PROGS_STEP_CD, 'P03003', 'C', 'D') AS CHEK_PROGS_STEP_CD  --상신이후는 D, 반려일때는 C
+            , D.CHEK_PROGS_SEQ
+            , H.APPR_ID
+            , H.SMS_ID
+            , H.LIMS_ID
+            , H.LIMS_NM
+<!--             , U2.USER_NM AS LIMS_NM -->
+            , M.COM_CD_NM AS CHEK_TY_NM
+            , DD.DEPTNAME AS LIMS_DEPT_NM
+            , C.SUBJECT
+        FROM TB_HSCHK004H H
+        LEFT JOIN SM_BRAND_MST SBM ON SBM.BRAND_MST_CD = TO_NUMBER(H.CHEK_OBJ_CD)
+        LEFT JOIN SM_BRAND_INFO SMI ON SMI.BRAND_CD = SBM.BRAND_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = SBM.BROFC
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = H.CRTER_ID
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = (CASE WHEN H.LIMS_ID LIKE '%,%'
+                                                                            THEN (SUBSTR(H.LIMS_ID, 1, INSTR(H.LIMS_ID , ',')-1))
+                                                                            ELSE (H.LIMS_ID)
+                                                                            END)
+        LEFT OUTER JOIN DRMONE_DEPT DD ON DD.DEPTCODE = U2.DEPT_CD
+        LEFT JOIN CM_APPR_LINE C ON H.APPR_ID = C.APPR_ID
+        LEFT JOIN
+        (SELECT MAX(CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ, MAX(CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD
+            , CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+            FROM TB_HSCHK008D
+            GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+         ) D ON D.CHEK_TY_CD = H.CHEK_TY_CD AND D.CHEK_REG_SEQ = H.CHEK_REG_SEQ
+           AND D.CHEK_DT = H.CHEK_DT AND D.CHEK_OBJ_CD = H.CHEK_OBJ_CD AND D.CHEK_OBJ_SEQ = H.CHEK_OBJ_SEQ
+           LEFT JOIN (
+            SELECT MAX(NSTD_CD_NM) AS COM_CD_NM, NSTD_CD AS COM_CD
+            FROM GFAPP.SYCOM_NSTD_COMM_CD_M WHERE NSTD_PARNT_CD = 'HS106'
+            GROUP BY NSTD_CD
+        ) M ON  M.NSTD_CD = H.CHEK_TY_CD
+        WHERE H.APPR_ID = #{apprId}
+	</select>
+	<select id="sc0101ICheckCcnfm" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  MAX(CHEK_PROGS_SEQ) AS CHEK_PROGS_SEQ
+		, MAX(CHEK_PROGS_STEP_CD) AS CHEK_PROGS_STEP_CD
+        FROM TB_HSCHK008D
+        WHERE CHEK_TY_CD = #{chekTyCd}
+	        AND CHEK_REG_SEQ = #{chekRegSeq}
+	        AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+	        AND CHEK_OBJ_CD = #{chekObjCd}
+	        AND CHEK_OBJ_SEQ = #{chekObjSeq}
+        GROUP BY CHEK_TY_CD, CHEK_REG_SEQ, CHEK_DT, CHEK_OBJ_CD, CHEK_OBJ_SEQ
+	</select>
+	<select id="selectChekLstFileTotalList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  CHEK_TY_CD
+		, CHEK_REG_SEQ
+		, CHEK_DT
+		, CHEK_OBJ_CD
+		, CHEK_OBJ_SEQ
+		, CHEK_PROGS_SEQ
+		, CHEK_ITM_J1_LVL_CD
+		, CHEK_ITM_J2_LVL_CD
+		, CHEK_ITM_J3_LVL_CD
+		, CHEK_ITM_J4_LVL_CD
+		, CHEK_ITM_J5_LVL_CD
+		, ITM_SEQ
+		, CHEK_IMG_OGN_FILE_NM
+		, CHEK_IMG_SAVE_FILE_NM
+		, CHEK_IMG_PATH_NM
+		, CHEK_IMG_EXPLN_DESC
+		FROM TB_HSCHK012D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+	</select>
+	<delete id="deleteCheckList" parameterType="egovMap">
+		BEGIN
+		DELETE TB_HSCHK012D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		DELETE TB_HSCHK008D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		DELETE TB_HSCHK009D
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		DELETE TB_HSCHK004H
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		; END ;
+	</delete>
+	<select id="sc01.checkListCount" parameterType="egovMap" resultType="egovMap">
+		SELECT BROFC
+		     , CODE_NAME
+		     , DISP_ORDER
+		     , DECODE(CHEK_M, '01', AVG_VAL ,0 ) CNT1
+		     , DECODE(CHEK_M, '02', AVG_VAL, 0) CNT2
+		     , DECODE(CHEK_M, '03', AVG_VAL, 0) CNT3
+		     , DECODE(CHEK_M, '04', AVG_VAL, 0) CNT4
+		     , DECODE(CHEK_M, '05', AVG_VAL, 0) CNT5
+		     , DECODE(CHEK_M, '06', AVG_VAL, 0) CNT6
+		     , DECODE(CHEK_M, '07', AVG_VAL, 0) CNT7
+		     , DECODE(CHEK_M, '08', AVG_VAL, 0) CNT8
+		     , DECODE(CHEK_M, '09', AVG_VAL, 0) CNT9
+		     , DECODE(CHEK_M, '10', AVG_VAL, 0) CNT10
+		     , DECODE(CHEK_M, '11', AVG_VAL, 0) CNT11
+		     , DECODE(CHEK_M, '12', AVG_VAL, 0) CNT12
+		FROM (
+
+			SELECT B.BROFC , C.CODE_NAME, SUBSTR(A.CHEK_DT,5,2) CHEK_M , AVG(CHEK_TOTSC_VAL) AVG_VAL, C.DISP_ORDER
+			FROM   TB_HSCHK004H A,  SM_BRAND_MST B, COM_CODE_DTL C
+			WHERE  A.CHEK_OBJ_CD(+) = B.BRAND_MST_CD
+			AND    B.BROFC  = C.CODE
+			AND    A.CHEK_TY_CD(+) = 'H12'
+			AND    C.USE_FLAG ='Y'
+			AND    SUBSTR(A.CHEK_DT(+),1,4)=#{year}
+			GROUP BY SUBSTR(A.CHEK_DT,5,2) ,B.BROFC, C.CODE_NAME, C.DISP_ORDER
+
+		) AA
+		ORDER BY DISP_ORDER
+	</select>
+
+	<!-- 페이지별 fileId 기본정보 조회 -->
+	<update id="sc01.updateFileInfo" parameterType="egovMap">
+		UPDATE TB_HSCHK004H SET
+			FILE_ID = #{fileId}
+		WHERE CHEK_TY_CD = #{chekTyCd}
+        AND CHEK_REG_SEQ = #{chekRegSeq}
+        AND CHEK_DT = REPLACE(#{chekDt}, '-', '')
+        AND CHEK_OBJ_CD = #{chekObjCd}
+        AND CHEK_OBJ_SEQ = #{chekObjSeq}
+	</update>
+
+	<!-- 항목(수) -->
+	<select id="sc01.getItemNumBychekTyCd" parameterType="egovMap" resultType="egovMap">
+        SELECT DECODE(CHEK_ITM_J3_LVL_CD, '000', CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD) AS CODE, TO_CHAR(DECODE(CHEK_ITM_J3_LVL_CD, '000', CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD), '99')||' '||CHEK_ITM_NM AS CODE_NAME
+        FROM TB_HSCHK001M TH
+        JOIN (SELECT CHEK_TY_CD, MAX(CHEK_REG_SEQ) AS CHEK_REG_SEQ FROM TB_HSCHK001M GROUP BY CHEK_TY_CD) MAXRSEQ ON MAXRSEQ.CHEK_TY_CD = TH.CHEK_TY_CD AND MAXRSEQ.CHEK_REG_SEQ = TH.CHEK_REG_SEQ
+        WHERE TH.CHEK_TY_CD = #{comCd} AND CHEK_ITM_J2_LVL_CD NOT IN ('000') AND LRANK_LVL_YN = 'Y'
+        GROUP BY TH.CHEK_TY_CD, CHEK_ITM_J2_LVL_CD, CHEK_ITM_J3_LVL_CD, CHEK_ITM_J4_LVL_CD, CHEK_ITM_NM
+        ORDER BY CODE_NAME
+	</select>
+</mapper>

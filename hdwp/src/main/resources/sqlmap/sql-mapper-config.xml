@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-config.dtd">
+
+<configuration>
+	<settings>
+		<setting name="callSettersOnNulls" value="true"/>
+		<setting name="jdbcTypeForNull" value="VARCHAR"/>
+	</settings>
+	<typeAliases>
+		<typeAlias alias="egovMap" type="egovframework.rte.psl.dataaccess.util.EgovMap"/>
+		<!-- checkListImg -->
+		<typeAlias alias="sc01ImgVO" type="iit.hdwp.sc.vo.Sc01ImgVO" />
+		<typeAlias alias="sc01VO" type="iit.hdwp.sc.vo.Sc01VO"/>
+		<!-- COMMON -->
+		<typeAlias alias="FileVO" type="iit.hdwp.util.egov.file.EgovFormBasedFileVO" />
+		<!-- SYSTEM -->
+		<typeAlias alias="codeVO" type="iit.hdwp.cm.vo.CodeVO" />
+		<typeAlias alias="userInfoVO" type="iit.hdwp.mn.vo.UserInfoVO" />
+		<typeAlias alias="MenuVO" type="iit.hdwp.sm.vo.MenuVO" />
+	</typeAliases>
+</configuration>

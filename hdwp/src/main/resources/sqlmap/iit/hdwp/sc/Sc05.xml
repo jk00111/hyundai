@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc05">
+	<select id="sc05.selectSpecVal" parameterType="egovMap" resultType="egovMap">
+		SELECT
+	 	  SPEC_VAL
+	 	, MIMM_VAL_SE
+	 	FROM SC_ATP_SPEC
+	 	WHERE TEAM_SE = #{teamSe} AND KND_SE = #{kndSe} AND MRRQLT_SE = #{mrrqltSe}
+	 	AND USE_YN = 'Y'
+	</select>
+	<delete id="sc05.deleteScAtpMsrDtlAll" parameterType="egovMap">
+		DELETE SC_ATP_MSR_DTL
+		WHERE ATP_MSR_IDX = #{atpMsrIdx}
+	</delete>
+	<delete id="sc05.deleteScAtpMsr" parameterType="egovMap">
+		DELETE SC_ATP_MSR
+		WHERE ATP_MSR_IDX = #{atpMsrIdx}
+	</delete>
+	<insert id="sc05.insertScAtpMsr" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="atpMsrIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ATP_MSR_IDX)),0)+1 FROM SC_ATP_MSR
+		</selectKey>
+		INSERT INTO SC_ATP_MSR (
+			  ATP_MSR_IDX
+			, BROFC
+			, DIARY_CHCK_DT
+			, DIARY_CHCK_ID
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{atpMsrIdx}
+			, #{brofc}
+			, #{diaryChckDt}
+			, #{diaryChckId}
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<delete id="sc05.deleteScAtpMsrDtl" parameterType="egovMap">
+		DELETE SC_ATP_MSR_DTL
+		WHERE ATP_MSR_IDX = #{atpMsrIdx} AND ATP_MSR_SEQ IN (
+       	<foreach collection="delGridList" item="item" separator=",">
+        	#{item.atpMsrSeq}
+        </foreach>
+        )
+	</delete>
+	<insert id="sc05.insertScAtpMsrDtl" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SC_ATP_MSR_DTL (
+				  ATP_MSR_IDX
+				, ATP_MSR_SEQ
+				, BRAND_MST_CD
+				, PRD_NM
+				, TEAM_SE
+				, KND_SE
+				, MRRQLT_SE
+				, SPEC_VAL
+				, MIMM_VAL_SE
+				, RESULT_VAL
+				, JDG_SE
+			) VALUES (
+			      #{atpMsrIdx}
+			    , (SELECT NVL(MAX(TO_NUMBER(ATP_MSR_SEQ)), 0) + (${index}+1) FROM SC_ATP_MSR_DTL WHERE ATP_MSR_IDX = #{atpMsrIdx})
+				, #{item.brandMstCd}
+				, #{item.prdNm}
+				, #{item.teamSe}
+				, #{item.kndSe}
+				, #{item.mrrqltSe}
+				, #{item.specVal}
+				, #{item.mimmValSe}
+				, #{item.resultVal}
+				, #{item.jdgSe}
+			)
+		</foreach>
+	</insert>
+	<update id="sc05.updateScAtpMsrDtl" parameterType="egovMap">
+		<foreach collection="updateGridList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE SC_ATP_MSR_DTL
+			<set>
+				  PRD_NM = #{item.prdNm}
+				, TEAM_SE = #{item.teamSe}
+				, KND_SE = #{item.kndSe}
+				, MRRQLT_SE = #{item.mrrqltSe}
+				, SPEC_VAL = #{item.specVal}
+				, MIMM_VAL_SE = #{item.mimmValSe}
+				, RESULT_VAL = #{item.resultVal}
+				, JDG_SE = #{item.jdgSe}
+			</set>
+			<where>
+				ATP_MSR_IDX = #{atpMsrIdx} AND ATP_MSR_SEQ = #{item.atpMsrSeq}
+			</where>
+		</foreach>
+	</update>
+	<select id="sc05.selectSc0501IDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          M.ATP_MSR_IDX
+        , M.BROFC
+        , M.DIARY_CHCK_DT
+        , M.DIARY_CHCK_ID
+        , U.USER_NM AS DIARY_CHCK_NM
+        , M.CREATE_ID
+        FROM SC_ATP_MSR M
+        LEFT JOIN SM_USER_VIEW U ON M.DIARY_CHCK_ID = U.USER_ID
+        WHERE M.ATP_MSR_IDX = #{atpMsrIdx}
+	</select>
+	<select id="sc05.selectAtpMsrList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          D.ATP_MSR_IDX
+        , D.ATP_MSR_SEQ
+        , M.BROFC
+        , M.DIARY_CHCK_DT
+        , BI.BRAND_NM
+        , D.TEAM_SE
+        , D.KND_SE
+        , D.MRRQLT_SE
+        , D.SPEC_VAL
+        , D.MIMM_VAL_SE
+        , D.PRD_NM
+        , D.RESULT_VAL
+        , D.JDG_SE
+        , C3.CODE_NAME AS BAN_KND_NM
+        FROM SC_ATP_MSR_DTL D
+        LEFT JOIN SC_ATP_MSR M ON M.ATP_MSR_IDX = D.ATP_MSR_IDX
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+        <where>
+			<if test='brofc != null and brofc != ""'>
+        		AND M.BROFC = #{brofc}
+        	</if>
+			<if test='brandMstCd != null and brandMstCd != ""'>
+				AND D.BRAND_MST_CD = #{brandMstCd}
+			</if>
+			<if test='banKnd != null and banKnd != ""'>
+				AND K.BAN_KND = #{banKnd}
+			</if>
+			<if test='brandNm != null and brandNm != ""'>
+				AND UPPER(BI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+			</if>
+			<if test='jdgSe != null and jdgSe != ""'>
+				AND D.JDG_SE = #{jdgSe}
+			</if>
+			<if test='(searchDate1 != null and searchDate1 != "") or (searchDate2 != null and searchDate2 != "")'>
+	     		AND M.DIARY_CHCK_DT BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+	     	</if>
+
+	     	<!-- 보기권한 -->
+	     	<choose>
+				<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+				<when test="viewRole != null and viewRole == 2">
+					AND BM.DRTOPR_YN = 'Y'
+				</when>
+			</choose>
+	     	<!-- //보기권한 -->
+
+		</where>
+		ORDER BY NVL(M.UPDATE_DATE, M.CREATE_DATE) DESC, M.DIARY_CHCK_DT DESC, M.BROFC
+	</select>
+	<select id="sc05.selectSc0501IDetailList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          D.ATP_MSR_IDX
+        , D.ATP_MSR_SEQ
+        , M.BROFC
+        , BI.BRAND_NM
+        , BM.BRAND_TEAM_SE
+		, C.CODE_NAME AS BRAND_TEAM_NM
+		, D.BRAND_MST_CD
+        , D.TEAM_SE
+        , D.KND_SE
+        , D.MRRQLT_SE
+        , D.SPEC_VAL
+        , D.MIMM_VAL_SE
+        , D.PRD_NM
+        , D.RESULT_VAL
+        , D.JDG_SE
+        , M.CREATE_ID
+        , C3.CODE_NAME AS BAN_KND_NM
+        FROM SC_ATP_MSR_DTL D
+        LEFT JOIN SC_ATP_MSR M ON M.ATP_MSR_IDX = D.ATP_MSR_IDX
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P06' AND C.CODE = BM.BRAND_TEAM_SE
+        LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+        WHERE M.ATP_MSR_IDX = #{atpMsrIdx}
+        ORDER BY D.BRAND_MST_CD, D.TEAM_SE, D.KND_SE, D.MRRQLT_SE, D.PRD_NM
+	</select>
+	<select id="sc05.sc0501ICheckSave" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		ATP_MSR_IDX
+		FROM SC_ATP_MSR
+		WHERE BROFC = #{brofc} AND DIARY_CHCK_DT = #{diaryChckDt} AND DIARY_CHCK_ID = #{diaryChckId}
+	</select>
+</mapper>

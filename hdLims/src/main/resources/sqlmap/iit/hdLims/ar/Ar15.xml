@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar15">
+
+	<update id="ar15.reqCopy" statementType="CALLABLE" parameterType="egovMap">
+		{  call REQ_COPY( #{reqNo, jdbcType=VARCHAR})  }
+	</update>
+
+		<!-- 결재회수(1) -->
+	<update id="ar15.skillApprReturnLine" parameterType="egovMap">
+		UPDATE CML_APPR_LINE SET STATE = 'P03003', DEL_YN = 'Y' WHERE APPR_ID = #{apprId}
+	</update>
+
+		<!-- 결재회수(2) -->
+	<update id="ar15.skillApprReturnLineDtl" parameterType="egovMap">
+		UPDATE CML_APPR_LINE_DTL SET PROS_STATE = 'P04002', USE_YN = 'N' WHERE APPR_ID = #{apprId}
+	</update>
+
+		<!-- 결재회수(3) -->
+	<update id="ar15.skillApprReturnReq" parameterType="egovMap">
+		UPDATE AR_REQ SET REQ_STATE = 'L09050',REQ_JDG='',APPR_ID='' WHERE REQ_NO =#{reqNo}
+	</update>
+
+	<!-- 결재상신일자 상세조회 220411 -->
+	<select id="ar15.selectListApprRgtDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT A.RST_ID, B.USER_NM AS RST_NM, A.RST_CNFM_YN, TO_CHAR(A.APPR_RGT_DATE, 'YYYY-MM-DD') AS APPR_RGT_DATE
+		  FROM (
+		         SELECT A.RST_ID
+		         			, MIN(A.RST_CNFM_YN) AS RST_CNFM_YN
+		         			, APPR_RGT_DATE
+		           FROM AR_ITM A
+		          WHERE REQ_NO = #{reqNo}
+		          GROUP BY RST_ID, APPR_RGT_DATE
+		       ) A
+		  LEFT OUTER JOIN SM_USER_VIEW B
+		    ON B.USER_ID = A.RST_ID
+            ORDER BY  APPR_RGT_DATE ASC
+	</select>
+</mapper>

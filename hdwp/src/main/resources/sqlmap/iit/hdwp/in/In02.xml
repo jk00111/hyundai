@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in02">
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+	<!-- 법령정보 조회 -->
+	<select id="in02.selectLawordList" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		  FROM (
+		        SELECT  I.MINISTRY
+		         	  , I.MINISTRY_DEPT_NM
+		         	  , I.NTFC_NO
+		         	  , I.NTFC_DATE
+		         	  , I.SUBJECT
+		         	  , S.USER_NM AS USER_NM
+		         	  , I.FILE_ID
+		         	  , I.LAW_INFO_IDX
+		         	  , I.SMS_ID
+		         	  , I.ALERT_ID
+		         	  , I.CREATE_ID AS CREATE_ID
+		         	  , I.TEMP_YN
+		         	  , I.NOTI_YN
+		         	  , TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+		         	  , CASE WHEN TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD') THEN 'New' END AS TAG_NM
+		         FROM IN_LAWORD I
+		         JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+		         <where>
+		          	I.DEL_YN = 'N'
+		           	<if test="check == 'NTFC_NO'.toString() ">
+		          		AND ${check} = #{checkText}
+		          	</if>
+		          	<if test="check == 'SUBJECT'.toString() ">
+		          		AND ${check} LIKE '%' || #{checkText} || '%'
+		          	</if>
+		          	<if test="check == 'MINISTRY'.toString() ">
+		          		AND ${check} LIKE '%' || #{checkText} || '%'
+		          	</if>
+		          	<if test="check == 'SUBCON'.toString() ">
+		          		AND (SUBJECT LIKE '%' || #{checkText} || '%') OR (CONTENT LIKE '%' || #{checkText} || '%')
+		          	</if>
+		          	<if test="createDate != null and createDate != '' ">
+		          		AND (TO_CHAR(CREATE_DATE, 'YYYY-MM-DD') BETWEEN #{createDate1} AND #{createDate2})
+		          	</if>
+		          	<if test="ntfcDate != null and ntfcDate != '' ">
+		          		AND NTFC_DATE BETWEEN #{ntfcDate1} AND #{ntfcDate2}
+		          	</if>
+		          	<if test="ntfcDate != null and ntfcDate != '' ">
+		          		AND NTFC_DATE BETWEEN #{ntfcDate1} AND #{ntfcDate2}
+		          	</if>
+		          	<if test="exeDate != null and exeDate != '' ">
+		          		AND ((EXE_DATE1 BETWEEN #{exeDate1} AND #{exeDate2}) OR (EXE_DATE2 BETWEEN #{exeDate1} AND #{exeDate2})
+		          		OR (EXE_DATE3 BETWEEN #{exeDate1} AND #{exeDate2}) OR (EXE_DATE4 BETWEEN #{exeDate1} AND #{exeDate2})
+		          		OR (EXE_DATE5 BETWEEN #{exeDate1} AND #{exeDate2}))
+		          	</if>
+		          	<if test="(lawSe1 != null and lawSe1 != '') or (lawSe2 != null and lawSe2 != '')
+		          		or (lawSe3 != null and lawSe3 != '')">
+		          		AND (LAW_SE = #{lawSe1} or LAW_SE = #{lawSe2} or LAW_SE = #{lawSe3})
+		          	</if>
+		          	<if test="keywords != null and keywords != '' ">
+		          		AND (
+			          	<foreach collection="keywords" item="item" index="idx" separator="OR">
+							KEYWORD LIKE '%'||#{item}||'%'
+						</foreach>
+						)
+		          	</if>
+		          	AND (I.TEMP_YN = 'N' OR (I.TEMP_YN = 'Y' AND I.CREATE_ID = #{sessionId}))
+		          </where>
+		          ORDER BY DECODE(I.NOTI_YN,'Y','1'), I.LAW_INFO_IDX DESC
+		       )
+		  <where>
+		     <if test="(mainInfo != null and mainInfo != '') and 'Y'.toString()">
+		     	AND ROWNUM <![CDATA[<]]> (#{pageSize}+1)
+		  	 </if>
+		  </where>
+	</select>
+
+	<!-- 법령정보 등록 -->
+	<insert id="in02.insertLaword" parameterType="egovMap">
+		INSERT INTO IN_LAWORD
+		(
+			  LAW_INFO_IDX
+			, SUBJECT
+			, KEYWORD
+			, NTFC_NO
+			, NTFC_DATE
+			, MINISTRY
+			, MINISTRY_DEPT_NM
+			, MINISTRY_CHRG
+			, CREATE_DATE
+			, CREATE_ID
+			, LAW_SE
+			, POP_BEGIN_DATE
+			, POP_END_DATE
+			, POP_YN
+			, LGRF_SE
+			, LGRF_REASON
+			, CONTENT
+			, FILE_ID
+			, TEMP_YN
+			, DEL_YN
+			, ALERT_ID
+			, SMS_ID
+			, NOTI_YN
+			, EXE_DATE1
+			, EXE_DATE2
+			, EXE_DATE3
+			, EXE_DATE4
+			, EXE_DATE5
+			, ETC1
+			, ETC2
+			, ETC3
+			, ETC4
+			, ETC5
+			, CAL1
+			, CAL2
+			, CAL3
+			, CAL4
+			, CAL5
+		) values (
+	        (SELECT NVL(MAX(LAW_INFO_IDX),0)+1 FROM IN_LAWORD)
+		   , #{subject}
+		   , #{keyword}
+		   , #{ntfcNo}
+		   , #{ntfcDate}
+		   , #{ministry}
+		   , #{ministryDeptNm}
+		   , #{ministryChrg}
+		   , sysdate
+		   , #{createId}
+		   , #{lawSe}
+		   , #{popBeginDate}
+		   , #{popEndDate}
+		   , #{popYn}
+		   , #{lgrfSe}
+		   , #{lgrfReason}
+		   , #{content}
+		   , #{fileId}
+		   , 'N'
+		   , 'N'
+		   , #{alertId}
+		   , #{smsId}
+		   , #{notiYn}
+		    , #{exeDate1}
+		   , #{exeDate2}
+		   , #{exeDate3}
+		   , #{exeDate4}
+		   , #{exeDate5}
+		   , #{etc1}
+		   , #{etc2}
+		   , #{etc3}
+		   , #{etc4}
+		   , #{etc5}
+		   , #{cal1}
+		   , #{cal2}
+		   , #{cal3}
+		   , #{cal4}
+		   , #{cal5}
+		)
+	</insert>
+
+	<!-- 법령정보 수정 -->
+	<update id="in02.updateLaword" parameterType="egovMap">
+		UPDATE IN_LAWORD
+		   SET  SUBJECT = #{subject}
+        	  , KEYWORD = #{keyword}
+        	  , LAW_SE = #{lawSe}
+        	  , NTFC_NO = #{ntfcNo}
+        	  , NTFC_DATE = #{ntfcDate}
+        	  , MINISTRY = #{ministry}
+        	  , MINISTRY_DEPT_NM = #{ministryDeptNm}
+			  , MINISTRY_CHRG = #{ministryChrg}
+			  , POP_BEGIN_DATE = #{popBeginDate}
+			  , POP_END_DATE = #{popEndDate}
+			  , POP_YN = #{popYn}
+			  , LGRF_SE = #{lgrfSe}
+			  , LGRF_REASON = #{lgrfReason}
+			  , CONTENT = #{content}
+			  , FILE_ID = #{fileId}
+		 	  , SMS_ID = #{smsId}
+			  , ALERT_ID = #{alertId}
+			  , UPDATE_ID = #{createId}
+			  , UPDATE_DATE = SYSDATE
+			  , NOTI_YN = #{notiYn}
+			  , TEMP_YN = 'N'
+			  , EXE_DATE1 = #{exeDate1}
+			  , EXE_DATE2 = #{exeDate2}
+			  , EXE_DATE3 = #{exeDate3}
+			  , EXE_DATE4 = #{exeDate4}
+			  , EXE_DATE5 = #{exeDate5}
+			  , ETC1 = #{etc1}
+			  , ETC2 = #{etc2}
+			  , ETC3 = #{etc3}
+			  , ETC4 = #{etc4}
+			  , ETC5 = #{etc5}
+	     	  , CAL1 = #{cal1}
+			  , CAL2 = #{cal2}
+			  , CAL3 = #{cal3}
+			  , CAL4 = #{cal4}
+			  , CAL5 = #{cal5}
+	   	 WHERE LAW_INFO_IDX = #{lawInfoIdx}
+	</update>
+
+	<!-- 법령정보 임시저장 -->
+	<insert id="in02.insertLawordTemp" parameterType="egovMap">
+		INSERT INTO IN_LAWORD
+		(
+			  LAW_INFO_IDX
+			, SUBJECT
+			, KEYWORD
+			, NTFC_NO
+			, NTFC_DATE
+			, MINISTRY
+			, MINISTRY_DEPT_NM
+			, MINISTRY_CHRG
+			, CREATE_DATE
+			, CREATE_ID
+			, LAW_SE
+			, POP_BEGIN_DATE
+			, POP_END_DATE
+			, POP_YN
+			, LGRF_SE
+			, LGRF_REASON
+			, CONTENT
+			, FILE_ID
+			, TEMP_YN
+			, DEL_YN
+			, ALERT_ID
+			, SMS_ID
+			, NOTI_YN
+			, EXE_DATE1
+			, EXE_DATE2
+			, EXE_DATE3
+			, EXE_DATE4
+			, EXE_DATE5
+			, ETC1
+			, ETC2
+			, ETC3
+			, ETC4
+			, ETC5
+			, CAL1
+			, CAL2
+			, CAL3
+			, CAL4
+			, CAL5
+
+	   ) VALUES (
+	        (SELECT NVL(MAX(LAW_INFO_IDX),0)+1 FROM IN_LAWORD)
+		   , #{subject}
+		   , #{keyword}
+		   , #{ntfcNo}
+		   , #{ntfcDate}
+		   , #{ministry}
+		   , #{ministryDeptNm}
+		   , #{ministryChrg}
+		   , sysdate
+		   , #{createId}
+		   , #{lawSe}
+		   , #{popBeginDate}
+		   , #{popEndDate}
+		   , #{popYn}
+		   , #{lgrfSe}
+		   , #{lgrfReason}
+		   , #{content}
+		   , #{fileId}
+		   , 'Y'
+		   , 'N'
+		   , #{alertId}
+		   , #{smsId}
+		   , #{notiYn}
+		    , #{exeDate1}
+		   , #{exeDate2}
+		   , #{exeDate3}
+		   , #{exeDate4}
+		   , #{exeDate5}
+		   , #{etc1}
+		   , #{etc2}
+		   , #{etc3}
+		   , #{etc4}
+		   , #{etc5}
+		   , #{cal1}
+		   , #{cal2}
+		   , #{cal3}
+		   , #{cal4}
+		   , #{cal5}
+		)
+	</insert>
+
+	<!-- 법령정보 임시저장수정 -->
+	<update id="in02.updateLawordTemp" parameterType="egovMap">
+		UPDATE IN_LAWORD
+		   SET SUBJECT = #{subject}
+        	  , KEYWORD = #{keyword}
+        	  , LAW_SE = #{lawSe}
+        	  , NTFC_NO = #{ntfcNo}
+        	  , NTFC_DATE = #{ntfcDate}
+        	  , MINISTRY = #{ministry}
+        	  , MINISTRY_DEPT_NM = #{ministryDeptNm}
+			  , MINISTRY_CHRG = #{ministryChrg}
+			  , POP_BEGIN_DATE = #{popBeginDate}
+			  , POP_END_DATE = #{popEndDate}
+			  , POP_YN = #{popYn}
+			  , LGRF_SE = #{lgrfSe}
+			  , LGRF_REASON = #{lgrfReason}
+			  , CONTENT = #{content}
+			  , FILE_ID = #{fileId}
+			  , SMS_ID = #{smsId}
+			  , ALERT_ID = #{alertId}
+			  , UPDATE_ID = #{createId}
+			  , UPDATE_DATE = SYSDATE
+			  , NOTI_YN = #{notiYn}
+			   , EXE_DATE1 = #{exeDate1}
+			  , EXE_DATE2 = #{exeDate2}
+			  , EXE_DATE3 = #{exeDate3}
+			  , EXE_DATE4 = #{exeDate4}
+			  , EXE_DATE5 = #{exeDate5}
+			  , ETC1 = #{etc1}
+			  , ETC2 = #{etc2}
+			  , ETC3 = #{etc3}
+			  , ETC4 = #{etc4}
+			  , ETC5 = #{etc5}
+			  , CAL1 = #{cal1}
+			  , CAL2 = #{cal2}
+			  , CAL3 = #{cal3}
+			  , CAL4 = #{cal4}
+			  , CAL5 = #{cal5}
+	   	 WHERE LAW_INFO_IDX = #{lawInfoIdx}
+	</update>
+
+   	<!-- 법령정보 상세조회 -->
+	<select id="in02.selectLawordDtl" parameterType="egovMap" resultMap="clobMap">
+        SELECT
+        	SUBJECT
+        	, KEYWORD
+        	, LAW_SE
+        	, (SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P01' AND CODE= IL.LAW_SE) AS LAW_NM
+        	, NTFC_NO
+        	, NTFC_DATE
+        	, MINISTRY
+        	, MINISTRY_DEPT_NM
+			, MINISTRY_CHRG
+			, POP_BEGIN_DATE
+			, POP_END_DATE
+			, POP_YN
+			, LGRF_SE
+			, DECODE(LGRF_SE,'L','제정','개정') AS  LGRF_NM
+			, LGRF_REASON
+			, CONTENT
+			, FILE_ID
+			, SMS_ID
+			, ALERT_ID
+			, LAW_INFO_IDX
+			, NOTI_YN
+			, TEMP_YN
+			, EXE_DATE1
+			, EXE_DATE2
+			, EXE_DATE3
+			, EXE_DATE4
+			, EXE_DATE5
+			, ETC1
+			, ETC2
+			, ETC3
+			, ETC4
+			, ETC5
+			, CAL1
+			, CAL2
+			, CAL3
+			, CAL4
+			, CAL5
+         FROM
+         	IN_LAWORD IL
+         <where>
+			LAW_INFO_IDX = #{lawInfoIdx}
+         </where>
+	</select>
+
+	<!-- 법령정보 삭제 -->
+	<select id="in02.lawordDelete" parameterType="egovMap" resultMap="clobMap">
+		UPDATE IN_LAWORD SET
+			DEL_YN = 'Y'
+		<where>
+			LAW_INFO_IDX = #{lawInfoIdx}
+         </where>
+	</select>
+</mapper>

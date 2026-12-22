@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm01">
+
+	<!-- 공통코드 콤보 조회 -->
+	<select id="cm01.selectCodeComboList" parameterType="egovMap" resultType="egovMap">
+		SELECT CODE, CODE_NAME, PRE_CODE
+		  FROM COM_CODE_DTL
+		 WHERE PRE_CODE = #{code}
+		   AND USE_FLAG = 'Y'
+		   ORDER BY DISP_ORDER
+	</select>
+
+	<select id="cm01.selectCodeComboPopList" parameterType="egovMap" resultType="egovMap">
+		SELECT COM.CODE, COM.CODE_NAME || ' ' ||ETC_NM AS CODE_NAME, COM.PRE_CODE
+		FROM COM_CODE_DTL COM
+		LEFT JOIN CP_COMPLAIN_CHCK_BOX CP ON COM.CODE = CP.COM_CODE
+		WHERE COM.PRE_CODE = 'P15'
+		    AND COM.USE_FLAG = 'Y'
+		    AND CP.COMPLAIN_IDX = #{complainIdx}
+	    GROUP BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	    ORDER BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	</select>
+
+	<select id="cm01.selectCodeComboPopList2" parameterType="egovMap" resultType="egovMap">
+		SELECT COM.CODE, COM.CODE_NAME || ' ' ||ETC_NM AS CODE_NAME, COM.PRE_CODE
+		FROM COM_CODE_DTL COM
+		LEFT JOIN CP_COMPLAIN_CHCK_BOX CP ON COM.CODE = CP.COM_CODE
+		WHERE COM.PRE_CODE = 'P16'
+		    AND COM.USE_FLAG = 'Y'
+		    AND CP.COMPLAIN_IDX = #{complainIdx}
+	    GROUP BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	    ORDER BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	</select>
+
+
+	<!-- 지도,수거,분석 -->
+	<select id="cm01.selectCodeComboPopTk" parameterType="egovMap" resultType="egovMap">
+		SELECT COM.CODE, COM.CODE_NAME || ' ' ||ETC_NM AS CODE_NAME, COM.PRE_CODE
+        FROM COM_CODE_DTL COM
+        LEFT JOIN IO_TKAWY_CHCK_BOX IO ON COM.CODE = IO.COM_CODE
+        WHERE COM.PRE_CODE = 'P10'
+            AND COM.USE_FLAG = 'Y'
+            AND IO.TKAWY_IDX = #{tkawyIdx}
+        GROUP BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+        ORDER BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	</select>
+	<select id="cm01.selectCodeComboPopTk2" parameterType="egovMap" resultType="egovMap">
+		SELECT COM.CODE, COM.CODE_NAME || ' ' ||ETC_NM AS CODE_NAME, COM.PRE_CODE
+        FROM COM_CODE_DTL COM
+        LEFT JOIN IO_TKAWY_CHCK_BOX IO ON COM.CODE = IO.COM_CODE
+        WHERE COM.PRE_CODE = 'P11'
+            AND COM.USE_FLAG = 'Y'
+            AND IO.TKAWY_IDX = #{tkawyIdx}
+        GROUP BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+        ORDER BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	</select>
+	<select id="cm01.selectCodeComboPopTk3" parameterType="egovMap" resultType="egovMap">
+		SELECT COM.CODE, COM.CODE_NAME || ' ' ||ETC_NM AS CODE_NAME, COM.PRE_CODE
+        FROM COM_CODE_DTL COM
+        LEFT JOIN IO_TKAWY_CHCK_BOX IO ON COM.CODE = IO.COM_CODE
+        WHERE COM.PRE_CODE = 'P12'
+            AND COM.USE_FLAG = 'Y'
+            AND IO.TKAWY_IDX = #{tkawyIdx}
+        GROUP BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+        ORDER BY CODE, CODE_NAME, PRE_CODE, ETC_NM
+	</select>
+
+
+	<!-- 공통코드 콤보 조회 - 부서 -->
+	<select id="cm01.selectCommonCodeDept" resultType="egovMap">
+		SELECT DEPT_CD AS CODE
+		      ,DEPT_NM AS CODE_NAME
+		FROM DEPART
+		WHERE USE_FLAG = 'Y'
+		AND BASE_FLAG != 'Y'
+		<if test='sortName != null and sortName != "" '>
+			ORDER BY ${sortName} ${sortType}
+		</if>
+		<if test='sortName == null or sortName == "" '>
+			ORDER BY DEPT_CD
+		</if>
+	</select>
+
+	<!-- 공통코드 콤보 조회 - 모든부서 -->
+	<select id="cm01.selectCommonCodePreDept" resultType="egovMap">
+		SELECT DEPT_CD AS CODE
+		,DEPT_NM AS CODE_NAME
+		FROM DEPART
+	</select>
+
+	<!-- 공통코드 상위 메뉴 -->
+	<select id="cm01.selectUpMenuList" parameterType="egovMap" resultType="egovMap">
+		SELECT  MN.MENU_CD AS CODE
+		      , LPAD('-',4*(LEVEL - 1)) ||MN.MENU_NM AS CODE_NAME
+		  FROM SMWP_MENU MN
+		 WHERE MN.MENU_DESC IN (1, 2)
+		 START WITH MN.MENU_DESC = 1
+	   CONNECT BY PRIOR MN.MENU_CD = MN.UPPER_MENU_CD
+         ORDER SIBLINGS BY MN.UPPER_MENU_CD, MN.MENU_DESC,MN.DISP_ORDER
+	</select>
+
+	<!-- 공통코드 브랜드 -->
+	<select id="cm01.selectbrand" parameterType="egovMap" resultType="egovMap">
+		SELECT BRAND_CD AS CODE ,
+	       	   BRAND_NM AS CODE_NAME
+	      FROM SM_BRAND_INFO
+	     WHERE (DEL_YN = 'N' OR DEL_YN IS NULL)
+	</select>
+
+	<select id="cm01.selectSysim" parameterType="egovMap" resultType="egovMap">
+		SELECT COM_CD_NO AS CODE ,COM_CD_NM AS CODE_NAME FROM TB_SYSIM100M WHERE UPPER_COM_CD = 'HS103'
+	</select>
+
+	<!-- 공통코드 상위 부서 -->
+	<select id="cm01.selectParentDept" parameterType="egovMap" resultType="egovMap">
+		SELECT DEPTCODE AS CODE , MAX(DEPTNAME) AS CODE_NAME
+		  FROM DRMONE_DEPT
+		 WHERE PARENTCODE = 'ORGROOT'
+		 GROUP BY DEPTCODE
+	</select>
+
+	<!-- 공통코드 부서 -->
+	<select id="cm01.selectDept" parameterType="egovMap" resultType="egovMap">
+		SELECT DEPTCODE AS CODE , MAX(DEPTNAME) AS CODE_NAME
+		  FROM DRMONE_DEPT
+		 WHERE PARENTCODE = #{code}
+		 GROUP BY DEPTCODE
+	</select>
+
+	<!-- 공통코드 연구소 -->
+	<select id="cm01.selectLabDept" parameterType="egovMap" resultType="egovMap">
+		SELECT LAB_DEPT_CD AS CODE,
+		       LAB_DEPT_NM AS CODE_NAME,
+		       TEST_YN     AS EX_CODE1
+		  FROM SM_LAB_DEPT
+	</select>
+
+	<!-- 공통코드 List 조회 -->
+	<select id="cm01.selectCodeList" parameterType="egovMap" resultType="egovMap">
+		SELECT CODE, CODE_NAME, PRE_CODE
+		  FROM COM_CODE_DTL
+		 WHERE PRE_CODE IN (
+							<foreach collection="list" item="item" separator=",">
+								#{item.preCode}
+							</foreach>
+							)
+		   AND USE_FLAG = 'Y'
+	</select>
+
+</mapper>

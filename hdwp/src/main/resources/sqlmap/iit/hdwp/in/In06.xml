@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in06">
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+	<!-- 관리지침 조회 -->
+	<select id="in06.selectGudlList" parameterType="egovMap" resultType="egovMap">
+         SELECT
+		   I.SUBJECT
+		    , TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+		    , S.USER_NM
+		    , I.MNG_GUDL_IDX
+		    , I.FILE_ID
+		    , I.ALERT_ID
+		    <!-- , I.APPR_ID -->
+		    , I.CREATE_ID AS CREATE_ID
+		    , DECODE(I.OPEN_YN,'Y','공개','비공개') AS OPEN_YN
+		    , I.SUBJECT_CSS
+		FROM
+		    IN_MNG_GUDL I
+		JOIN SM_USER_VIEW S
+		  ON I.CREATE_ID = S.USER_ID
+		<!-- 결재 기능 없애기 211126 -->
+		<!-- LEFT OUTER JOIN CM_APPR_LINE B
+		  ON I.APPR_ID = B.APPR_ID
+		 AND B.APPR_SE = 'IN06'
+		 AND B.DEL_YN  = 'N' -->
+		<where>
+		<if test="check == 'USER_NM'.toString() ">
+      	 	S.${check} = #{checkText}
+       	</if>
+       	<if test="check == 'CONTENT'.toString() ">
+     	  	I.${check} LIKE '%' || #{checkText} || '%'
+       	</if>
+   		<if test="check == 'SUBJECT'.toString() ">
+      	 	I.${check} LIKE '%' || #{checkText} || '%'
+       	</if>
+       	<if test="check == 'SUBCON'.toString() ">
+      	 	(I.SUBJECT LIKE '%' || #{checkText} || '%') OR (I.CONTENT LIKE '%' || #{checkText} || '%')
+       	</if>
+			AND (TO_CHAR(I.CREATE_DATE, 'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2})
+			AND I.DEL_YN = 'N'
+       	<!-- 연구소가 아닌경우 결재가 완료되고 공개인건만 조회 -->
+	    <if test="labSeYn == null or labSeYn != 'Y'.toString()">
+		 	AND I.OPEN_YN = 'Y'
+		 	<!-- AND B.STATE   = 'P03002' -->
+		</if>
+		<!-- 연구소인 경우 자기자신 자료 또는 결재가 끝난건 -->
+		<if test="labSeYn != null and labSeYn == 'Y'.toString()"><!-- 결재탭 삭제하면서 연구소 전체 볼수있도록 수정 220404 -->
+		 	<!-- AND (I.CREATE_ID = #{userId} --> <!-- OR B.STATE   = 'P03002') -->
+		</if>
+        </where>
+		ORDER BY I.MNG_GUDL_IDX DESC
+	</select>
+
+	<!-- 관리지침 등록 -->
+	<insert id="in06.insertGudl" parameterType="egovMap">
+		INSERT INTO IN_MNG_GUDL(
+			  MNG_GUDL_IDX
+			, OPEN_YN
+			, SUBJECT
+			, CONTENT
+			, ALERT_ID
+			<!-- , APPR_ID -->
+			, FILE_ID
+			, DEL_YN
+			, CREATE_ID
+			, CREATE_DATE
+			, SUBJECT_CSS
+		) VALUES (
+			 (SELECT NVL(MAX(MNG_GUDL_IDX),0)+1 FROM IN_MNG_GUDL)
+			, #{openYn}
+			, #{subject}
+			, #{content}
+			, #{alertId}
+			<!-- , #{apprId} -->
+			, #{fileId}
+			, 'N'
+			, #{createId}
+			, SYSDATE
+			, #{subjectCss}
+		)
+	</insert>
+
+	<!-- 관리지침 수정 -->
+	<update id="in06.updateGudl" parameterType="egovMap">
+		UPDATE IN_MNG_GUDL
+		   SET SUBJECT = #{subject}
+			, CONTENT = #{content}
+			, FILE_ID = #{fileId}
+			, OPEN_YN = #{openYn}
+			, ALERT_ID = #{alertId}
+			<!-- , APPR_ID = #{apprId} -->
+			, UPDATE_ID = #{createId}
+			, UPDATE_DATE = SYSDATE
+			, SUBJECT_CSS = #{subjectCss}
+	   WHERE MNG_GUDL_IDX = #{mngGudlIdx}
+	</update>
+
+
+	<!-- 관리지침 상세조회 -->
+	<select id="in06.selectGudl" parameterType="egovMap" resultMap="clobMap">
+        SELECT
+        	I.SUBJECT
+        	, S.USER_NM AS USER_NM
+        	, I.CONTENT
+        	, I.MNG_GUDL_IDX
+        	, I.FILE_ID
+        	, I.OPEN_YN
+        	, I.ALERT_ID
+        	<!-- , I.APPR_ID -->
+        	, SUBJECT_CSS
+         FROM
+         	IN_MNG_GUDL I
+         JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+         <where>
+			I.MNG_GUDL_IDX = #{mngGudlIdx}
+         </where>
+	</select>
+
+	  <!-- 관리지침 삭제 -->
+	<update id="in06.gudlDelete" parameterType="egovMap">
+		 UPDATE IN_MNG_GUDL SET
+		 	DEL_YN = 'Y'
+		 <where>
+			MNG_GUDL_IDX = #{mngGudlIdx}
+         </where>
+	 </update>
+
+
+</mapper>

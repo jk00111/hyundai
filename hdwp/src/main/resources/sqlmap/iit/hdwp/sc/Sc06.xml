@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc06">
+	<select id="sc06.selectAtpSpecList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  TEAM_SE
+		, KND_SE
+		, MRRQLT_SE
+		, SPEC_VAL
+		, MIMM_VAL_SE
+		, USE_YN
+		FROM SC_ATP_SPEC
+	</select>
+	<delete id="sc06.deleteScAtpSpec" parameterType="egovMap">
+		DELETE SC_ATP_SPEC
+		WHERE TEAM_SE || KND_SE || MRRQLT_SE IN (
+		<foreach collection="delGridList" item="item" separator=",">
+        	#{item.teamSe} || #{item.kndSe} || #{item.mrrqltSe}
+        </foreach>
+		)
+	</delete>
+	<insert id="sc06.insertScAtpSpec" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SC_ATP_SPEC (
+				  TEAM_SE
+				, KND_SE
+				, MRRQLT_SE
+				, SPEC_VAL
+				, MIMM_VAL_SE
+				, USE_YN
+			) VALUES (
+			  	  #{item.teamSe}
+				, #{item.kndSe}
+				, #{item.mrrqltSe}
+				, #{item.specVal}
+				, #{item.mimmValSe}
+				, #{item.useYn}
+			)
+		</foreach>
+	</insert>
+</mapper>

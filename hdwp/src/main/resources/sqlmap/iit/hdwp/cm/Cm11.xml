@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm11">
+
+	<select id="cm11.selectUserLabList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          SU.USER_ID
+        , SU.USER_NM
+        , SU.DEPT_CD
+        , D.DEPTNAME DEPT_NM
+        , SU.POSITON_CD
+        , P.POSITIONNAME POSITON_NM
+        , SU.LAB_DEPT_CD
+        , SL.LAB_DEPT_NM
+        FROM SM_USER_VIEW SU
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = SU.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = SU.POSITON_CD
+        LEFT JOIN SM_LAB_DEPT SL ON SL.LAB_DEPT_CD = SU.LAB_DEPT_CD
+        WHERE SU.LAB_SE_YN = 'Y'
+        <if test='userNm != null and userNm != ""'>
+        	AND UPPER(SU.USER_NM) LIKE '%' || UPPER(#{userNm}) || '%'
+        </if>
+        ORDER BY LAB_DEPT_CD, POSITON_CD
+	</select>
+
+	<select id="cm11.selectUserLabList211" parameterType="egovMap" resultType="egovMap">
+			SELECT * FROM (
+          SELECT A.USER_CD,
+               HD_ORGCHT_JOB_YN,
+               USER_ID,
+               LAB_SE_YN,
+               LAB_DEPT_CD,
+               USER_NM,
+               BROFC,
+               DEPT_CD,
+               POSITON_CD,
+               ROLE_CD,
+               USER_MAIL,
+               OFFICE_TEL,
+               MOBILE_TEL,
+               SORTKEY,
+               ACC_TERMS_DATE,
+               SUBST_ID,
+               SUBST_START_DT,
+               SUBST_END_DT,
+               USE_YN,
+               D.DEPTNAME AS DEPT_NM,
+               P.POSITIONNAME POSITON_NM
+         FROM SM_USER A
+         JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+         LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = A.POSITON_CD
+         LEFT JOIN SMWP_ROLE_GP_USER S ON A.USER_CD = S.USER_CD
+        WHERE A.LAB_SE_YN = 'Y'
+          AND A.USE_YN    = 'Y'
+          UNION
+          SELECT S.USER_CD,
+               A.HD_ORGCHT_JOB_YN,
+               A.USER_ID,
+               A.LAB_SE_YN,
+               A.LAB_DEPT_CD,
+               A.USER_NM,
+               A.BROFC,
+               A.DEPT_CD,
+               A.POSITON_CD,
+               A.ROLE_CD,
+               A.USER_MAIL,
+               A.OFFICE_TEL,
+               A.MOBILE_TEL,
+              A.SORTKEY,
+               A.ACC_TERMS_DATE,
+               A.SUBST_ID,
+               A.SUBST_START_DT,
+               A.SUBST_END_DT,
+               A.USE_YN,
+               D.DEPTNAME AS DEPT_NM,
+               P.POSITIONNAME POSITON_NM
+         FROM SMWP_ROLE_GP_USER S
+         join SM_USER A ON S.USER_CD = A.USER_CD
+         JOIN DRMONE_DEPT D ON A.DEPT_CD = D.DEPTCODE
+         LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = A.POSITON_CD
+         WHERE (A.LAB_SE_YN = 'Y'
+          AND A.USE_YN    = 'Y') OR S.ROLE_NO= 20
+        ) WHERE 1=1
+        <if test='userNm != null and userNm != ""'>
+			AND USER_NM LIKE '%'||#{userNm}||'%'
+		</if>
+	</select>
+
+	<select id="cm11.selectApprGroupCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  APPR_MST_CD CODE
+		, APPR_MST_NM CODE_NAME
+		FROM CM_APPR_MST
+		WHERE USER_ID = #{userId}
+	</select>
+	<insert id="cm11.apprGroupSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="apprMstCd" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(APPR_MST_CD)),0)+1 FROM CM_APPR_MST WHERE USER_ID = #{userId}
+		</selectKey>
+		INSERT ALL
+		INTO CM_APPR_MST (
+			USER_ID
+			, APPR_MST_CD
+			, APPR_MST_NM
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{userId}
+			, #{apprMstCd}
+			, #{apprMstNm}
+			, #{userId}
+			, SYSDATE
+		)
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO CM_APPR_DTL (
+				  USER_ID
+				, APPR_MST_CD
+				, APPR_DTL_SEQ
+				, APPR_USER_ID
+				, APPR_NO    /*차수*/
+				, CREATE_ID
+				, CREATE_DATE
+			) VALUES (
+			  #{userId}, #{apprMstCd}
+			, (SELECT NVL(MAX(TO_NUMBER(APPR_DTL_SEQ)), 0) + (${index}+1) FROM CM_APPR_DTL WHERE USER_ID = #{userId} AND APPR_MST_CD = #{apprMstCd})
+			, #{item.userId}, #{item.apprNo}, #{userId}, SYSDATE)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+	<delete id="cm11.deleteApprGroupUserList" parameterType="egovMap">
+		DELETE CM_APPR_DTL
+		WHERE USER_ID = #{userId} AND APPR_MST_CD = #{apprMstCd}
+	</delete>
+	<delete id="cm11.apprGroupDelete" parameterType="egovMap">
+		DLETE CM_APPR_MST
+		WHERE USER_ID = #{userId} AND APPR_MST_CD = #{apprMstCd}
+	</delete>
+	<insert id="cm11.insertApprGroupUserList" parameterType="egovMap">
+		<foreach collection="gridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO CM_APPR_DTL (
+				  USER_ID
+				, APPR_MST_CD
+				, APPR_DTL_SEQ
+				, APPR_USER_ID
+				, APPR_NO    /*차수*/
+				, CREATE_ID
+				, CREATE_DATE
+			) VALUES (
+			  #{userId}, #{apprMstCd}
+			, (SELECT NVL(MAX(TO_NUMBER(APPR_DTL_SEQ)), 0) + (${index}+1) FROM CM_APPR_DTL WHERE USER_ID = #{userId} AND APPR_MST_CD = #{apprMstCd})
+			, #{item.userId}, #{item.apprNo}, #{userId}, SYSDATE)
+		</foreach>
+	</insert>
+	<select id="cm11.selectApprGroupUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  AD.APPR_MST_CD
+		, AD.APPR_USER_ID AS USER_ID  	/*결재자 아이디*/
+		, SU.USER_NM					/*결재자 명*/
+		, AD.APPR_NO
+		, SU.DEPT_CD
+		, D.DEPTNAME DEPT_NM
+        , SU.POSITON_CD
+        , P.POSITIONNAME POSITON_NM
+        , SU.LAB_DEPT_CD
+        , SL.LAB_DEPT_NM
+		FROM CM_APPR_DTL AD
+		LEFT JOIN SM_USER_VIEW SU ON AD.APPR_USER_ID = SU.USER_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = SU.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = SU.POSITON_CD
+        LEFT JOIN SM_LAB_DEPT SL ON SL.LAB_DEPT_CD = SU.LAB_DEPT_CD
+        WHERE AD.APPR_MST_CD = #{apprMstCd} AND AD.USER_ID = #{userId}
+        ORDER BY AD.APPR_NO DESC  /*차수 정렬*/
+	</select>
+	<select id="cm11.selectApprLineDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  AD.APPR_USER_ID AS USER_ID
+        , SU.USER_NM
+        , SU.DEPT_CD
+        , D.DEPTNAME DEPT_NM
+        , SU.POSITON_CD
+        , P.POSITIONNAME POSITON_NM
+        , SU.LAB_DEPT_CD
+        , SL.LAB_DEPT_NM
+        , AD.APPR_NO
+        , TO_CHAR(AD.APPR_DT, 'YYYY-MM-DD') AS APPR_DT	/*결재 일자*/
+        , AD.SUBST_ID    					/*대결자 아이디*/
+        , SU2.USER_NM AS SUBST_NM			/*대결자 명*/
+        , AD.PROS_STATE						/*진행상태*/
+        , CD2.CODE_NAME AS PROS_STATE_NM	/*진행상태*/
+        , AL.STATE							/*전체 진행상태*/
+        , CD.CODE_NAME AS STATE_NM
+        , AD.RTN_REAS 						/*반려사유*/
+		FROM CM_APPR_LINE_DTL AD
+		LEFT JOIN SM_USER_VIEW SU ON AD.APPR_USER_ID = SU.USER_ID
+		LEFT JOIN SM_USER_VIEW SU2 ON AD.SUBST_ID = SU.USER_ID  /*대결자 명*/
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = SU.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = SU.POSITON_CD
+        LEFT JOIN SM_LAB_DEPT SL ON SL.LAB_DEPT_CD = SU.LAB_DEPT_CD
+        LEFT JOIN CM_APPR_LINE AL ON AD.APPR_ID = AL.APPR_ID
+        LEFT JOIN COM_CODE_DTL CD ON CD.PRE_CODE = 'P03' AND CD.CODE = AL.STATE
+        LEFT JOIN COM_CODE_DTL CD2 ON CD2.PRE_CODE = 'P04' AND CD2.CODE = AD.PROS_STATE
+        WHERE AD.APPR_ID = #{apprId} AND AD.USE_YN = 'Y'
+        ORDER BY AD.USE_YN DESC, AD.APPR_NO DESC
+	</select>
+	<insert id="cm11.apprLineDtlSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="apprId" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(APPR_ID)),0)+1 FROM CM_APPR_LINE
+		</selectKey>
+		INSERT ALL
+		INTO CM_APPR_LINE (
+			  APPR_ID
+			, APPR_SE
+			, STATE
+			, APPR_REQ_IDX
+			, APPR_DATE
+			, APPR_REQ_ID
+			, SUBJECT
+		) VALUES (
+		 	  #{apprId}
+		 	, #{apprSe}
+		 	, 'P03001'
+		 	, 1
+		 	, SYSDATE
+		 	, #{userId}
+		 	, #{subject}
+		)
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO CM_APPR_LINE_DTL (
+				  APPR_ID
+				, APPR_SEQ
+				, APPR_NO
+				, APPR_USER_ID
+				, SUBST_ID
+				, PROS_STATE
+				, NOWPOS
+				, USE_YN
+			) VALUES (
+				  #{apprId}
+				, ${index}+1
+				, #{item.apprNo}
+				, #{item.userId}
+				, ''
+				, 'P04004'
+				, DECODE(#{item.apprNo}, 1, 'Y', 'N')
+				, 'Y'
+			)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+ 	<delete id="cm11.apprLineDtlDelete" parameterType="egovMap">
+ 		UPDATE CM_APPR_LINE_DTL SET
+ 		  USE_YN = 'N'
+ 		WHERE APPR_ID = #{apprId} AND USE_YN = 'Y'
+ 	</delete>
+ 	<delete id="cm11.apprLineDelete" parameterType="egovMap">
+ 		UPDATE CM_APPR_LINE SET
+ 		  DEL_YN = 'Y'
+ 		WHERE APPR_ID = #{apprId} AND DEL_YN = 'N'
+ 	</delete>
+ 	<insert id="cm11.apprLineDtlSave2" parameterType="egovMap">
+		INSERT ALL
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO CM_APPR_LINE_DTL (
+				  APPR_ID
+				, APPR_SEQ
+				, APPR_NO
+				, APPR_USER_ID
+				, SUBST_ID
+				, PROS_STATE
+				, NOWPOS
+				, USE_YN
+			) VALUES (
+				  #{apprId}
+				, (SELECT NVL(MAX(TO_NUMBER(APPR_SEQ)),0)+(${index}+1) FROM CM_APPR_LINE_DTL WHERE APPR_ID = #{apprId})
+				, #{item.apprNo}
+				, #{item.userId}
+				, ''
+				, 'P04004'
+				, DECODE(#{item.apprNo}, 1, 'Y', 'N')
+				, 'Y'
+			)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+	<delete id="cm11.apprLineDtlAllDelete" parameterType="egovMap">
+		DELETE CM_APPR_LINE_DTL
+		WHERE APPR_ID = #{apprId}
+	</delete>
+	<delete id="cm11.apprLineAllDelete" parameterType="egovMap">
+		DELETE CM_APPR_LINE
+		WHERE APPR_ID = #{apprId}
+	</delete>
+	<select id="cm11.selectApprState" parameterType="egovMap" resultType="int">
+		SELECT
+        COUNT(D.APPR_ID) AS CNT
+        FROM CM_APPR_LINE L
+        LEFT JOIN CM_APPR_LINE_DTL D ON L.APPR_ID = D.APPR_ID
+        WHERE L.APPR_ID = #{apprId}
+        AND L.STATE != 'P03003' AND D.PROS_STATE IN ( 'P04001', 'P04003' ) AND D.USE_YN = 'Y'
+        <!-- 승인, 대결이 된 DTL조회 -->
+	</select>
+	<update id="cm11.updateApprLine" parameterType="egovMap">
+		UPDATE CM_APPR_LINE SET
+		  STATE = 'P03001'
+		, APPR_DATE = SYSDATE
+		, APPR_REQ_IDX = 1
+		, APPR_REQ_ID = #{userId}
+		WHERE APPR_ID = #{apprId}
+	</update>
+</mapper>

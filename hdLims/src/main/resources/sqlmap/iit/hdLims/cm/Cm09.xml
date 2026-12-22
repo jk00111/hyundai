@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm09">
+
+	<select id="cm09.selectListComplain" parameterType="egovMap" resultType="egovMap">
+		SELECT A.COMPLAIN_IDX,
+		       A.BROFC,
+		       A.REQ_DEPT_CD,
+		       E.DEPTNAME AS REQ_DEPT_NM,
+		       A.REQ_USER_ID,
+		       D.USER_NM AS REQ_USER_NM,
+		       A.COMPLAIN_DT,
+		       A.BRAND_MST_CD,
+		       C.BRAND_NM,
+		       A.PRDLST_NM,
+		       A.CONTENT,
+		       A.FILE_ID,
+		       A.ALERT_ID
+		  FROM CP_COMPLAIN A
+		  LEFT OUTER JOIN SM_BRAND_MST B
+		    ON A.BRAND_MST_CD = B.BRAND_MST_CD
+		  LEFT JOIN SM_BRAND_INFO C
+		    ON B.BRAND_CD = C.BRAND_CD
+		  LEFT OUTER JOIN SM_USER_VIEW D
+		    ON A.REQ_USER_ID = D.USER_ID
+		  LEFT OUTER JOIN DRMONE_DEPT E
+		    ON A.REQ_DEPT_CD = E.DEPTCODE
+		 WHERE COMPLAIN_DT BETWEEN NVL(#{complainDtStr},'0000-01-01') AND NVL(#{complainDtEnd},'9999-12-31')
+		 <if test="brofc !=null and brofc != ''">
+		 	AND A.BROFC = #{brofc}
+		 </if>
+		 <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+			 <if test="choice == 'reqUserNm'.toString()">
+			 	AND D.USER_NM LIKE '%'||#{choiceTx}||'%'
+			 </if>
+			 <if test="choice == 'reqDeptNm'.toString()">
+			 	AND E.DEPTNAME LIKE '%'||#{choiceTx}||'%'
+			 </if>
+		 </if>
+	</select>
+</mapper>

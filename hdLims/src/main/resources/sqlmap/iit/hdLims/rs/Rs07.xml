@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs07">
+	<select id="selectRsRfsdInfoLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  R.RFSD_IDX
+		, R.RFSD_GRUP1_CD
+		, G1.RFSD_GRUP1_NM
+		, R.RFSD_GRUP2_CD
+		, G2.RFSD_GRUP2_NM
+		, R.SHLFE_DT
+		, R.DSUS_DT
+		, R.CHNG_ID
+		, V.USER_NM AS CHNG_NM
+		, TO_CHAR(R.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+		, R.MTLR_CD
+		, H.PRDT_NAME
+		, C.MTLR_CL_NM
+		, R.MAKR
+		FROM RS_RFSD R
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = R.CHNG_ID
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = R.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		LEFT JOIN RS_RFSD_GRUP1 G1 ON G1.RFSD_GRUP1_CD = R.RFSD_GRUP1_CD
+		LEFT JOIN RS_RFSD_GRUP2 G2 ON G2.RFSD_GRUP2_CD = R.RFSD_GRUP2_CD
+		<where>
+			<if test='rfsdGrup1Cd != null and rfsdGrup1Cd != ""'>
+				AND R.RFSD_GRUP1_CD = #{rfsdGrup1Cd}
+			</if>
+			<if test='rfsdGrup2Cd != null and rfsdGrup2Cd != ""'>
+				AND R.RFSD_GRUP2_CD = #{rfsdGrup2Cd}
+			</if>
+			<if test='prdtName != null and prdtName != ""'>
+				AND H.PRDT_NAME LIKE '%' || #{prdtName} || '%'
+			</if>
+			<if test='makr != null and makr != ""'>
+				AND R.MAKR LIKE '%' || #{makr} || '%'
+			</if>
+		</where>
+		ORDER BY R.RFSD_IDX
+	</select>
+	<select id="rsRfsdGrup1Combo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  RFSD_GRUP1_CD AS CODE
+		, RFSD_GRUP1_NM AS CODE_NAME
+		FROM RS_RFSD_GRUP1
+	</select>
+	<select id="rsRfsdGrup2Combo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  RFSD_GRUP1_CD AS PRE_CODE
+		, RFSD_GRUP2_CD AS CODE
+		, RFSD_GRUP2_NM AS CODE_NAME
+		FROM RS_RFSD_GRUP2
+	</select>
+	<select id="selectRsRfsdChekLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  C.RFSD_CHCK_IDX
+		, C.SUBJECT
+		, C.CHCK_DT
+		, C.CHCK_RST
+		, C.FILE_ID
+		, C.STATE
+		, C.SKIL_ID
+		, V.USER_NM AS SKIL_NM
+		, C.SUBST_ID
+		, V2.USER_NM AS SUBST_NM
+		, TO_CHAR(C.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE
+		, C.CHCK_ID
+		, V3.USER_NM AS CHCK_NM
+		, C.CHCK_DATE
+		FROM RS_RFSD_CHCK C
+		LEFT JOIN RS_RFSD_CHCK_LIST CL ON CL.RFSD_CHCK_IDX = C.RFSD_CHCK_IDX
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = C.SKIL_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = C.SUBST_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = C.CHCK_ID
+		<if test='searchType != null and searchType != "" and searchType == "CNFM"'>
+			LEFT JOIN (
+	            SELECT
+	              MAX(U.USER_CD) AS USER_CD
+	            , U.USER_ID
+	            , MAX(U.SUBST_ID) AS SUBST_ID
+	            , MAX(U.OUT_YN) AS OUT_YN
+	            FROM SM_USER U
+	            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+	            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+	            GROUP BY U.USER_ID, U.USER_NM
+	        ) U ON U.USER_ID = C.SKIL_ID
+		</if>
+		<where>
+			<if test='rfsdIdx != null and rfsdIdx != ""'>
+				CL.RFSD_IDX = #{rfsdIdx}
+			</if>
+			<if test='subject != null and subject != ""'>
+				C.SUBJECT LIKE '%' || #{subject} || '%'
+			</if>
+			<if test='chckRst != null and chckRst != ""'>
+				C.CHCK_RST LIKE '%' || #{chckRst} || '%'
+			</if>
+			<if test='skilId != null and skilId != ""'>
+				C.SKIL_ID = #{skilId}
+			</if>
+			<if test='(chckDt1 != null and chckDt1 != "") or (chckDt2 != null and chckDt2 != "")'>
+	     		AND C.CHCK_DT BETWEEN NVL(#{chckDt1},'0000-01-01') AND NVL(#{chckDt2},'9999-12-31')
+	     	</if>
+	     	<if test='searchType != null and searchType != "" and searchType == "CNFM"'>
+	     		<!-- 승인 화면 조회 -->
+	     		AND DECODE(U.OUT_YN, 'Y', U.SUBST_ID, C.SKIL_ID) = #{userId}
+	     		AND C.SKIL_CNFM_DATE IS NULL AND C.STATE = 'L33001'
+	     	</if>
+		</where>
+		ORDER BY C.RFSD_CHCK_IDX
+	</select>
+</mapper>

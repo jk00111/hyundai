@@ -1,0 +1,443 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mn">
+
+	<select id="mn.selectListAllMenu" parameterType="egovMap" resultType="egovMap">
+		SELECT C.MENU_CD,
+               C.MENU_DESC ,
+               TO_CHAR(NVL(C.DISP_ORDER, '99')) AS DISP_ORDER,
+               C.MENU_NM,
+               C.MENU_URL,
+               NVL(C.UPPER_MENU_CD, ' ') AS UPPER_MENU_CD
+          FROM (
+                SELECT MIN(S2.ROLE_NO) AS ROLE_NO
+                  FROM SM_USER S1
+                  LEFT OUTER JOIN SMLM_ROLE_GP_USER S2
+                    ON S1.USER_CD = S2.USER_CD
+                 WHERE S1.USER_ID = #{userId}
+                   AND S1.DEPT_CD = #{deptCd}
+               ) A
+         LEFT OUTER JOIN SMLM_ROLE_GP_MENU B
+           ON A.ROLE_NO = B.ROLE_NO
+         JOIN SMLM_MENU C
+           ON B.MENU_CD = C.MENU_CD
+        WHERE C.USE_AT = 'Y'
+        ORDER BY C.MENU_CD
+	</select>
+
+	<update id="mn.updateSubst" parameterType="egovMap">
+        UPDATE SM_USER
+        SET OUT_YN         = #{outYn},
+            SUBST_START_DT = TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
+            SUBST_END_DT   = #{substEndDt},
+            SUBST_ID       = #{substId},
+            UPDATE_DATE    = SYSDATE,
+            UPDATE_ID      = #{userId}
+        WHERE USER_CD = #{userCd}
+    </update>
+
+	<!-- 구매요청 결재 건수 조회 -->
+	<select id="selectOmCnfmReqCnt" parameterType="egovMap" resultType="Integer">
+		SELECT
+        COUNT(*) AS CNT
+        FROM OM_ORDR_REQ Q
+        LEFT JOIN (
+            SELECT
+              MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'  <!-- 기술책임자 -->
+            GROUP BY U.USER_ID, U.USER_NM
+        ) U ON U.USER_ID = Q.SKIL_ID
+        WHERE DECODE(U.OUT_YN, 'Y', U.SUBST_ID, Q.SKIL_ID) = #{userId}
+        AND Q.STATE = 'L33001'
+	</select>
+
+	<!-- 균주 결재 건수 조회 -->
+	<select id="selecStrinCnfmReqCnt" parameterType="egovMap" resultType="Integer">
+		SELECT
+		COUNT(STRIN_DIAR_IDX) AS CNT
+		FROM RS_STRIN_DIAR D
+		LEFT JOIN (
+            SELECT
+              MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+            GROUP BY U.USER_ID, U.USER_NM
+        ) U ON U.USER_ID = D.SKIL_ID
+        WHERE DECODE(U.OUT_YN, 'Y', U.SUBST_ID, D.SKIL_ID) = #{userId}
+        AND D.STATE = 'L33001'
+	</select>
+
+	<!-- 배지 결재 건수 조회 -->
+	<select id="selectMdumCnfmReqCnt" parameterType="egovMap" resultType="Integer">
+		SELECT
+		COUNT(MDUM_DIAR_IDX) AS CNT
+		FROM RS_MDUM_DIAR D
+		LEFT JOIN (
+            SELECT
+              MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+            GROUP BY U.USER_ID, U.USER_NM
+        ) U ON U.USER_ID = D.SKIL_ID
+        WHERE DECODE(U.OUT_YN, 'Y', U.SUBST_ID, D.SKIL_ID) = #{userId}
+        AND D.STATE = 'L33001'
+	</select>
+
+	<!-- 표준품중간점검 결재 건수 조회 -->
+	<select id="selectRfsdCnfmReqCnt" parameterType="egovMap" resultType="Integer">
+		SELECT
+		COUNT(RFSD_CHCK_IDX) AS CNT
+		FROM RS_RFSD_CHCK C
+		LEFT JOIN (
+            SELECT
+              MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+            GROUP BY U.USER_ID, U.USER_NM
+        ) U ON U.USER_ID = C.SKIL_ID
+        WHERE DECODE(U.OUT_YN, 'Y', U.SUBST_ID, C.SKIL_ID) = #{userId}
+	    AND C.SKIL_CNFM_DATE IS NULL AND C.STATE = 'L33001'
+	</select>
+
+	<!-- 메인 의뢰대기 -->
+	<select id="mn.selectReqIngCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE = 'L09010'
+	</select>
+
+	<!-- 메인 실험배정 -->
+	<select id="mn.selectReqCastCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ('L09020', 'L09021')
+		   AND A.REQ_NO IN (
+		                    SELECT S1.REQ_NO
+		                      FROM AR_REQ_LAB S1
+		                     WHERE S1.REQ_NO = A.REQ_NO
+		                       AND S1.LAB_CD = #{labDeptCd}
+		                   )
+	</select>
+
+	<!-- 메인 실험항목승인(기책) -->
+	<select id="mn.selectItmSkilApprCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+	      FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ('L09020', 'L09021')
+		   AND A.REQ_NO IN (
+		   	                 SELECT S1.REQ_NO
+					           FROM AR_REQ_LAB S1
+					          WHERE S1.REQ_NO = A.REQ_NO
+					            AND S1.SKIL_ID = ( SELECT CASE WHEN S2.SUBST_ID = #{userId} AND OUT_YN = 'Y'
+					    								  THEN S2.USER_ID
+					    		                          ELSE #{userId}
+					    		                          END USER_ID
+					    		                     FROM SM_USER_VIEW S2
+					    		                    WHERE S2.USER_ID = S1.SKIL_ID
+					    		                 )
+		    		       )
+	</select>
+
+	<!-- 메인 실험항목승인(품책) -->
+	<select id="mn.selectItmQultApprCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+	      FROM AR_REQ A
+		 WHERE A.REQ_STATE = 'L09030'
+		   AND A.QULT_ID = ( SELECT CASE WHEN S2.SUBST_ID = #{userId} AND OUT_YN = 'Y'
+							        THEN S2.USER_ID
+							        ELSE #{userId}
+							         END USER_ID
+							   FROM SM_USER_VIEW S2
+							  WHERE S2.USER_ID = A.QULT_ID
+						   )
+	</select>
+
+	<!-- 메인 결과입력 -->
+	<select id="mn.selectRstIntCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ( 'L09050', 'L09051')
+		   AND A.REQ_NO IN (
+							 SELECT S1.REQ_NO
+							   FROM AR_ITM S1
+							  WHERE S1.REQ_NO = A.REQ_NO
+							    AND S1.RST_ID = #{userId}
+	                       )
+	</select>
+
+	<!-- 메인 결과취합 -->
+	<select id="mn.selectRstSumCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE = 'L09070'
+		   AND A.BROFC_ID  = #{userId}
+	</select>
+
+	<!-- 메인 실험결과승인 -->
+	<select id="mn.selectRstApprCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM AR_REQ A
+		  JOIN CML_APPR_LINE_DTL B
+		    ON A.APPR_ID = B.APPR_ID
+		  JOIN SM_USER_VIEW C
+		    ON B.APPR_USER_ID = C.USER_ID
+		   AND B.USE_YN = 'Y'
+		   AND B.NOWPOS = 'Y'
+		   AND B.APPR_USER_ID = CASE WHEN C.SUBST_ID = #{userId} AND C.OUT_YN = 'Y' THEN C.USER_ID
+		                        ELSE #{userId}
+		                         END
+		 WHERE A.REQ_STATE = 'L09080'
+	</select>
+
+	<!-- 비교숙련도 결재건수 -->
+	<select id="mn.selectApprCmsk" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(G.CMSK_IDX)CNT
+		FROM GM_CMSK G
+		JOIN CML_APPR_LINE_DTL ALD ON G.APPR_ID = ALD.APPR_ID AND ALD.NOWPOS = 'Y'
+		LEFT JOIN SM_USER_VIEW S1 ON S1.USER_ID = ALD.APPR_USER_ID
+		WHERE DECODE(S1.OUT_YN,'N',ALD.APPR_USER_ID,S1.SUBST_ID) = #{userId}
+	</select>
+
+	<!-- 교육관리 결재건수 -->
+	<select id="mn.selectApprEdmn" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(G.EDMN_IDX)CNT
+        FROM GM_EDMN G
+		LEFT JOIN CML_APPR_LINE_DTL ALD ON G.APPR_ID = ALD.APPR_ID AND ALD.NOWPOS = 'Y'
+		LEFT JOIN SM_USER_VIEW S1 ON S1.USER_ID = ALD.APPR_USER_ID
+        WHERE DECODE(S1.OUT_YN,'N',ALD.APPR_USER_ID,S1.SUBST_ID) = #{userId}
+	</select>
+
+	<!-- 직무관리 결재건수 -->
+	<select id="mn.selectApprRsfc" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(M.RSFC_SEQ)CNT
+        FROM MG_RSCR_RSFC M
+        JOIN SM_USER S ON M.USER_CD = S.USER_CD
+        JOIN CML_APPR_LINE_DTL ALD ON M.APPR_ID = ALD.APPR_ID AND ALD.NOWPOS = 'Y'
+        WHERE DECODE(S.OUT_YN,'N',ALD.APPR_USER_ID,S.SUBST_ID) = #{userId}
+	</select>
+
+	<!-- 장비관리 결재건수 -->
+	<select id="mn.selectApprIntm" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(I.CHCK_SEQ)CNT
+        FROM IM_INTM_CHCK I
+        JOIN IM_INTM IM ON I.INTM_IDX = IM.INTM_IDX
+        JOIN SM_USER S ON I.CHNG_ID = S.USER_ID
+        JOIN SM_USER S2 ON I.SKIL_ID = S2.USER_ID
+        WHERE I.STATE ='L33001' AND DECODE(S2.OUT_YN,'N',I.SKIL_ID,S2.SUBST_ID) = #{userId}
+	</select>
+
+	<!-- 당일 의뢰대기현황 건수 -->
+	<select id="mn.selectTodayReqCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE = 'L09010'
+		   AND A.REQ_DT    = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+	</select>
+
+	<!-- 당일 분석진행현황 건수 -->
+	<select id="mn.selectAnalysisCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ('L09010' ,'L09011', 'L09020', 'L09021', 'L09030', 'L09040', 'L09050', 'L09051', 'L09060', 'L09070', 'L09080')
+	</select>
+
+	<!-- 당일 결과지연 건수 -->
+	<select id="mn.selectRstLazyCnt" parameterType="egovMap" resultType="Integer">
+		<!-- SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ('L09010' ,'L09011', 'L09020', 'L09021', 'L09030', 'L09040', 'L09050', 'L09051', 'L09060', 'L09070', 'L09080')
+		   AND A.SAMPLE_ARIV_DT &lt; TO_CHAR(SYSDATE, 'YYYY-MM-DD') --> <!-- &lt; = < -->
+		   <!-- 220113 처리기한 지난 의뢰건 수 카운트 -->
+		   SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE IN ('L09010' ,'L09011', 'L09020', 'L09021', 'L09030', 'L09040', 'L09050', 'L09051', 'L09060', 'L09070', 'L09080')
+		   AND A.DEADLINE_DT &lt; TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+	</select>
+
+	<!-- 당일 성적서 발송 건수
+		 의뢰 결재는 무조건 2차(품질책임자)가 마지막.
+	-->
+	<select id="mn.selectTodayReqCompletCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		  FROM AR_REQ A
+		 WHERE A.REQ_STATE = 'L09090'
+		   AND A.APPR_ID IN (
+							  SELECT S1.APPR_ID
+  								FROM CML_APPR_LINE_DTL S1
+  							   WHERE S1.APPR_ID = A.APPR_ID
+  							     AND S1.APPR_NO = 2
+  							     AND S1.USE_YN  = 'Y'
+  							     AND TO_CHAR(S1.APPR_DT, 'YYYY-MM-DD') = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+		                    )
+	</select>
+
+	<!-- 장비 중간점검 예정일자 30일 이내인 건수 -->
+	<select id="mn.selectIntmChckCnt" parameterType="egovMap" resultType="Integer">
+		<!-- SELECT COUNT(*) CHCK_CNT
+		 FROM IM_INTM_CHCK
+		WHERE 0 <![CDATA[<=]]> TO_DATE(CHCK_NEXT_DT,'YYYY-MM-DD') - TRUNC(SYSDATE)
+		AND TO_DATE(CHCK_NEXT_DT,'YYYY-MM-DD') - TRUNC(SYSDATE) <![CDATA[<=]]> 30
+		AND STATE = 'L33001' -->
+
+		SELECT COUNT(*) CHCK_CNT
+		 FROM IM_INTM_CHCK IIC
+		LEFT OUTER JOIN IM_INTM II ON II.INTM_IDX = IIC.INTM_IDX
+		WHERE 0 <![CDATA[<=]]> TO_DATE(IIC.CHCK_NEXT_DT,'YYYY-MM-DD') - TRUNC(SYSDATE)
+		AND TO_DATE(IIC.CHCK_NEXT_DT,'YYYY-MM-DD') - TRUNC(SYSDATE) <![CDATA[<=]]> 30
+		AND IIC.STATE = 'L33002'
+		AND II.MNG_CHRG_ID = #{sessionNm}
+	</select>
+
+	<!-- 분석결재반려 건수 -->
+	<select id="mn.selectAnalysisRjtCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1) REQ_CNT
+		FROM AR_REQ A
+		<!-- JOIN CML_APPR_LINE CAL ON A.APPR_ID = CAL.APPR_ID
+		WHERE CAL.STATE = 'P03003' -->
+		WHERE A.REQ_STATE = 'L09051'
+		AND A.REQ_NO IN (
+								  SELECT S1.REQ_NO
+								    FROM AR_ITM S1
+								   WHERE S1.REQ_NO = A.REQ_NO
+								     AND S1.RST_ID = #{sessionId}
+	                            )
+	</select>
+
+	<!-- 분석결재 최종완료 팝업 카운트 220419-->
+	<select id="mn.selectPopList" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(A.REQ_NO) REQ_CNT
+		  FROM AR_REQ A
+		  JOIN AR_ITM T ON T.REQ_NO = A.REQ_NO
+		  JOIN (SELECT
+          APPR_ID,
+          MAX(TO_CHAR(A.APPR_DT, 'YYYY-MM-DD'))  AS APPR_DT
+      FROM CML_APPR_LINE_DTL A
+      GROUP BY APPR_ID) CALD ON CALD.APPR_ID = A.APPR_ID
+		 WHERE A.REQ_STATE = 'L09090'
+   	 	   AND TO_CHAR(T.POP_HIDING_DT, 'YYYY-MM-DD') NOT IN (TO_CHAR(SYSDATE, 'YYYY-MM-DD'))
+		   AND T.RST_ID = #{sessionId}
+           AND CALD.APPR_DT <![CDATA[>=]]> SYSDATE - 2
+	</select>
+
+	<!-- 분석결재완료 목록 -->
+	<select id="mn.selectPopListDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			A.REQ_NO
+			,A.REQ_TITLE
+			,A.REQ_DT
+			,A.REQ_DEPT_CD
+		    ,(
+	       	 SELECT X2.DEPTNAME
+	       	  FROM DRMONE_DEPT X2
+	       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+	        ) AS REQ_DEPT_NM
+			,A.REQ_USER_ID
+	        ,(
+	         SELECT USER_NM
+	           FROM SM_USER_VIEW X1
+	          WHERE X1.USER_ID = A.REQ_USER_ID
+	        ) AS REQ_USER_NM,
+	        APPR_DT
+		FROM AR_REQ A
+		JOIN AR_ITM T ON T.REQ_NO = A.REQ_NO
+		JOIN (SELECT
+          APPR_ID,
+          MAX(TO_CHAR(A.APPR_DT, 'YYYY-MM-DD'))  AS APPR_DT
+      FROM CML_APPR_LINE_DTL A
+      GROUP BY APPR_ID) CALD ON CALD.APPR_ID = A.APPR_ID
+		WHERE A.REQ_STATE = 'L09090'
+	 	   AND TO_CHAR(T.POP_HIDING_DT, 'YYYY-MM-DD') NOT IN (TO_CHAR(SYSDATE, 'YYYY-MM-DD'))
+		   AND T.RST_ID = #{rstId}
+           AND CALD.APPR_DT <![CDATA[>=]]> SYSDATE - 2
+		GROUP BY
+			A.REQ_NO
+			,A.REQ_TITLE
+			,A.REQ_DT
+			,A.REQ_DEPT_CD
+			,A.REQ_USER_ID
+			,CALD.APPR_DT
+	</select>
+
+	<update id="mn.donePopHidingTodayInArItm" parameterType="egovMap">
+		UPDATE AR_ITM SET
+		POP_HIDING_DT = SYSDATE
+		WHERE RST_ID = #{rstId}
+	</update>
+
+	<update id="mn.donePopHidingTodayInArReq" parameterType="egovMap">
+		UPDATE AR_REQ SET
+		POP_HIDING_DT = SYSDATE
+			WHERE REQ_NO IN (
+					SELECT A.REQ_NO
+			FROM AR_REQ A
+			JOIN CML_APPR_LINE_DTL CALD ON A.APPR_ID = CALD.APPR_ID AND CALD.APPR_NO = 1
+			JOIN (SELECT MAX(TO_CHAR(APPR_RGT_DATE, 'YYYY-MM-DD')) AS APPR_RGT_DATE, REQ_NO
+			       FROM AR_ITM
+			       WHERE APPR_RGT_DATE IS NOT NULL
+			       AND APPR_RGT_DATE <![CDATA[<]]> SYSDATE - 3
+			       GROUP BY REQ_NO) AI ON A.REQ_NO = AI.REQ_NO
+	       WHERE CALD.APPR_USER_ID = #{rstId}
+		)
+
+	</update>
+
+	<select id="mn.selectMainPopBecauseThreedaysPastDueDate" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.REQ_TITLE,
+		       A.REQ_JDG,
+		       (SELECT COUNT(1)
+		        FROM AR_SMP ASM
+		        WHERE ASM.REQ_NO = A.REQ_NO)                                          AS SMP_TOT,
+		       (SELECT COUNT(1)
+		        FROM AR_SMP X5
+		        WHERE X5.REQ_NO = A.REQ_NO
+		          AND X5.SMP_JDG = 'L11002')                                          AS NOT_JDG_SMP_CNT,
+		       A.REQ_DT,
+		       A.SAMPLE_ARIV_DT,
+		       A.DEADLINE_DT,
+		       (SELECT X2.DEPTNAME
+		        FROM DRMONE_DEPT X2
+		        WHERE X2.DEPTCODE = A.REQ_DEPT_CD)                                    AS REQ_DEPT_NM,
+		       (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE X1.USER_ID = A.REQ_USER_ID) AS REQ_USER_NM,
+		       AI.APPR_RGT_DATE
+		FROM AR_REQ A
+		JOIN CML_APPR_LINE_DTL CALD ON A.APPR_ID = CALD.APPR_ID AND CALD.APPR_NO = 1
+		JOIN (SELECT MAX(TO_CHAR(APPR_RGT_DATE, 'YYYY-MM-DD')) AS APPR_RGT_DATE, REQ_NO
+		       FROM AR_ITM
+		       WHERE APPR_RGT_DATE IS NOT NULL
+		       AND APPR_RGT_DATE <![CDATA[<]]> SYSDATE
+		       GROUP BY REQ_NO) AI ON A.REQ_NO = AI.REQ_NO
+       WHERE CALD.APPR_USER_ID = #{rstId}
+       AND A.REQ_STATE != 'L09090'
+	   AND TO_DATE(TO_CHAR(POP_HIDING_DT, 'YYYY-MM-DD')) <![CDATA[>]]> TO_DATE(TO_CHAR(SYSDATE - 90, 'YYYY-MM-DD'))
+	</select>
+
+    <update id="mn.endSubst" parameterType="egovMap">
+           UPDATE SM_USER
+           SET OUT_YN         = #{outYn},
+               SUBST_START_DT = NULL,
+               SUBST_END_DT   = NULL,
+               SUBST_ID       = NULL,
+               UPDATE_DATE    = SYSDATE,
+               UPDATE_ID      = #{userId}
+           WHERE USER_CD = #{userCd}
+    </update>
+
+</mapper>

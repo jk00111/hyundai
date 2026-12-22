@@ -1,0 +1,426 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cp01">
+	<select id="cp01.selectComplain" parameterType="egovMap" resultType="egovMap">
+		SELECT A.COMPLAIN_IDX,
+		       A.BROFC,
+		       (SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P05' AND CODE = A.BROFC) AS BROFC_NM,
+		       A.REQ_DEPT_CD,
+		       E.DEPTNAME AS REQ_DEPT_NM,
+		       A.REQ_USER_ID,
+		       D.USER_NM AS REQ_USER_NM,
+		       A.COMPLAIN_DT,
+		       A.BRAND_MST_CD,
+		       C.BRAND_NM,
+		       A.PRDLST_NM,
+		       A.CONTENT,
+		       A.FILE_ID,
+		       A.ALERT_ID,
+		       A.CREATE_ID,
+		       A.COMPLAIN_OCR_DT,
+		       A.PRDT_BUY_DT,
+		       A.FOR_TEXT,
+		       A.COMPLAIN_ETC_NM,
+		       A.BADMAT_OCCR_DT,
+		       A.COM_CD_NO,
+		       A.COM_CD_NM,
+		       A.ITEM_NM,
+		       A.SYSIM,
+		       A.BIZPLC_CD,
+		       A.BIZPLC_NM,
+		       A.SYMDM
+		  FROM CP_COMPLAIN A
+		  LEFT OUTER JOIN SM_BRAND_MST B
+		    ON A.BRAND_MST_CD = B.BRAND_MST_CD
+		  LEFT JOIN SM_BRAND_INFO C
+		    ON B.BRAND_CD = C.BRAND_CD
+		  LEFT OUTER JOIN SM_USER_VIEW D
+		    ON A.REQ_USER_ID = D.USER_ID
+		  LEFT OUTER JOIN DRMONE_DEPT E
+		    ON A.REQ_DEPT_CD = E.DEPTCODE
+		 WHERE A.COMPLAIN_IDX = #{complainIdx}
+	</select>
+
+	<select id="cp01.selectListComplain" parameterType="egovMap" resultType="egovMap">
+		  SELECT COMPLAIN_IDX,
+         BROFC,
+         REQ_DEPT_CD,
+         REQ_DEPT_NM,
+         REQ_USER_ID,
+         REQ_USER_NM,
+         COMPLAIN_DT,
+         BRAND_MST_CD,
+         BRAND_NM,
+         PRDLST_NM,
+         CONTENT,
+         FILE_ID,
+         ALERT_ID,
+         CREATE_ID,
+         COMPLAIN_OCR_DT,
+         PRDT_BUY_DT,
+         FOR_TEXT,
+         COMPLAIN_ETC_NM,
+         CLAIM_DIV,
+         CLAIM_CODE,
+         BADMAT_OCCR_DT,
+         COM_CD_NO,
+         COM_CD_NM,
+         ITEM_NM AS UT_ITEM_NM,
+         '' AS UT_ITEM_CD,
+         SYSIM,
+         BIZPLC_CD,
+         BIZPLC_NM,
+         SYMDM AS SUPPL_NM,
+         ''AS SUPPL_CD,
+         CREATE_DATE,
+         'LIMS' AS WIZ
+		FROM (
+		SELECT
+			   A.COMPLAIN_IDX,
+		       A.BROFC,
+		       A.REQ_DEPT_CD,
+		       E.DEPTNAME AS REQ_DEPT_NM,
+		       A.REQ_USER_ID,
+		       D.USER_NM AS REQ_USER_NM,
+		       A.COMPLAIN_DT,
+		       A.BRAND_MST_CD,
+		       C.BRAND_NM,
+		       A.PRDLST_NM,
+		       A.CONTENT,
+		       A.FILE_ID,
+		       A.ALERT_ID,
+		       A.CREATE_ID,
+		       A.COMPLAIN_OCR_DT,
+		       A.PRDT_BUY_DT,
+		       A.FOR_TEXT,
+		       A.COMPLAIN_ETC_NM,
+		       LISTAGG(G.CODE_NAME,',') WITHIN GROUP (ORDER BY G.DISP_ORDER) AS CLAIM_DIV,
+               LISTAGG(F.COM_CODE,',') WITHIN GROUP (ORDER BY G.DISP_ORDER)
+               ||
+               <![CDATA[CASE WHEN COUNT(G.CODE) > 0 THEN ',P16003' END AS CLAIM_CODE]]>
+               , A.BADMAT_OCCR_DT,
+               A.COM_CD_NO,
+               A.COM_CD_NM,
+               A.ITEM_NM,
+               A.SYSIM,
+               A.BIZPLC_CD,
+               A.BIZPLC_NM,
+               A.SYMDM,
+               A.CREATE_DATE
+		  FROM CP_COMPLAIN A
+		  LEFT OUTER JOIN SM_BRAND_MST B
+		    ON A.BRAND_MST_CD = B.BRAND_MST_CD
+		  LEFT JOIN SM_BRAND_INFO C
+		    ON B.BRAND_CD = C.BRAND_CD
+		  LEFT OUTER JOIN SM_USER_VIEW D
+		    ON A.REQ_USER_ID = D.USER_ID
+		  LEFT OUTER JOIN DRMONE_DEPT E
+		    ON A.REQ_DEPT_CD = E.DEPTCODE
+          LEFT OUTER JOIN CP_COMPLAIN_CHCK_BOX F
+            ON A.COMPLAIN_IDX = F.COMPLAIN_IDX
+          LEFT OUTER JOIN COM_CODE_DTL G
+            ON F.COM_CODE = G.CODE AND G.PRE_CODE = 'P16'
+		 WHERE A.DEL_YN = 'N'
+		 AND COMPLAIN_DT BETWEEN NVL(#{complainDtStr},'0000-01-01') AND NVL(#{complainDtEnd},'9999-12-31')
+		 AND COMPLAIN_OCR_DT BETWEEN NVL(#{wizDtStr},'0000-01-01') AND NVL(#{wizDtEnd},'9999-12-31')
+		 <if test="brofc !=null and brofc != ''">
+		 	AND A.BROFC = #{brofc}
+		 </if>
+		 <if test="badmatNm !=null and badmatNm != ''">
+		 	AND A.FOR_TEXT LIKE '%'||#{badmatNm}||'%'
+		 </if>
+		 <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+			 <if test="choice == 'reqUserNm'.toString()">
+			 	AND D.USER_NM LIKE '%'||#{choiceTx}||'%'
+			 </if>
+			 <if test="choice == 'reqDeptNm'.toString()">
+			 	AND E.DEPTNAME LIKE '%'||#{choiceTx}||'%'
+			 </if>
+		 </if>
+
+		 <if test="brandNm != null and brandNm != '' ">
+		 	AND UPPER(C.BRAND_NM) LIKE '%'||UPPER(#{brandNm})||'%'
+		 </if>
+
+		 <if test="prdlstNm != null and prdlstNm != '' ">
+		 	AND UPPER(A.PRDLST_NM) LIKE '%'||UPPER(#{prdlstNm})||'%'
+		 </if>
+
+		 <!-- 보기권한 중 직영점에 대한 권한 -->
+		 <if test="viewRole != null and viewRole == 2">
+		 	AND B.DRTOPR_YN = 'Y'
+		 </if>
+
+		 <if test="forText != null and forText != ''">
+		 	AND UPPER(A.FOR_TEXT) LIKE '%'||UPPER(#{forText})||'%'
+		 </if>
+		 <if test="complainEtcNm != null and complainEtcNm != ''">
+		 	AND UPPER(A.COMPLAIN_ETC_NM) LIKE '%'||UPPER(#{complainEtcNm})||'%'
+		 </if>
+		 <if test="comCdNm != null and comCdNm != ''">
+		 	AND UPPER(COM_CD_NM) LIKE '%'||UPPER(#{comCdNm})||'%'
+		 </if>
+		  <if test="utItemNm != null and utItemNm != ''">
+		 	AND UPPER(ITEM_NM) LIKE '%'||UPPER(#{utItemNm})||'%'
+		 </if>
+		  <if test="supplNm != null and supplNm != ''">
+		 	AND UPPER(SYMDM) LIKE '%'||UPPER(#{supplNm})||'%'
+		 </if>
+		 <if test="sysim != null and sysim != ''">
+		 	AND UPPER(SYSIM) LIKE '%'||UPPER(#{sysim})||'%'
+		 </if>
+		  GROUP BY
+               A.COMPLAIN_IDX,
+               A.BROFC,
+               A.REQ_DEPT_CD,
+               E.DEPTNAME,
+               A.REQ_USER_ID,
+               D.USER_NM,
+               A.COMPLAIN_DT,
+               A.BRAND_MST_CD,
+               C.BRAND_NM,
+               A.PRDLST_NM,
+               A.CONTENT,
+               A.FILE_ID,
+               A.ALERT_ID,
+               A.CREATE_ID,
+               A.COMPLAIN_OCR_DT,
+               A.PRDT_BUY_DT,
+               A.FOR_TEXT,
+               A.COMPLAIN_ETC_NM,
+               A.BADMAT_OCCR_DT,
+               A.COM_CD_NO,
+               A.COM_CD_NM,
+               A.ITEM_NM,
+               A.SYSIM,
+               A.BIZPLC_CD,
+               A.BIZPLC_NM,
+               A.SYMDM,
+               A.CREATE_DATE
+		 )
+         WHERE 1=1
+          <if test="claimDiv != null ">
+	         <foreach collection="claimDiv" item="item">
+		         <if test='item != "null" '>
+					AND CLAIM_CODE LIKE '%'||#{item}||'%'
+	   	         </if>
+	         </foreach>
+          </if>
+          UNION ALL
+		SELECT NULL AS COMPLAIN_IDX,
+       'wiz' AS  BROFC,
+       '' AS  REQ_DEPT_CD,
+       '' AS  REQ_DEPT_NM,
+       '' AS  REQ_USER_ID,
+       '' AS  REQ_USER_NM,
+       '' AS  COMPLAIN_DT,
+       NULL AS  BRAND_MST_CD,
+       BIZPLC_NM AS  BRAND_NM,
+       UT_ITEM_NM AS  PRDLST_NM,
+       '' AS  CONTENT,
+       NULL AS  FILE_ID,
+       NULL AS  ALERT_ID,
+       '' AS  CREATE_ID,
+       BADMAT_OCCR_DT AS  COMPLAIN_OCR_DT,
+       '' AS  PRDT_BUY_DT,
+       BADMAT_NM AS  FOR_TEXT,
+       '' AS  COMPLAIN_ETC_NM,
+       '' AS  CLAIM_DIV,
+       '' AS  CLAIM_CODE,
+        BADMAT_OCCR_DT AS BADMAT_OCCR_DT, --검출일
+        '' AS COM_CD_NO,
+         '' AS COM_CD_NM,  --이물질
+         UT_ITEM_NM AS UT_ITEM_NM,  --단품명
+         UT_ITEM_CD AS UT_ITEM_CD, -- 단품코드
+         BADMAT_DISCV_STEP_NM AS SYSIM,
+         '' AS BIZPLC_CD,
+         BIZPLC_NM, -- 사업장
+         SUPPL_NM AS SYMDM,  --협력사
+         SUPPL_CD AS SUPPL_CD,  --협력사코드
+         TO_DATE(CHG_TM,'YYYY-MM-DD') AS CHG_TM, --등록일
+         'WIS' AS WIZ --위즈여부
+		 FROM vw_badmat_mng_list
+		 WHERE BADMAT_OCCR_DT BETWEEN NVL(#{wizDtStr},'0000-01-01') AND NVL(#{wizDtEnd},'9999-12-31')
+		 <if test="comCdNm != null and comCdNm != ''">
+		 	AND UPPER(BADMAT_NM) LIKE '%'||UPPER(#{comCdNm})||'%'
+		 </if>
+		  <if test="utItemNm != null and utItemNm != ''">
+		 	AND UPPER(UT_ITEM_NM) LIKE '%'||UPPER(#{utItemNm})||'%'
+		 </if>
+		  <if test="supplNm != null and supplNm != ''">
+		 	AND UPPER(SUPPL_NM) LIKE '%'||UPPER(#{supplNm})||'%'
+		 </if>
+		  <if test="sysim == '11792' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='검수단계'
+		 </if>
+		 <if test="sysim == '11793' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='전처리공정'
+		 </if>
+		 <if test="sysim == '11794' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='조리공정'
+		 </if>
+		 <if test="sysim == '11795' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='배식공정'
+		 </if>
+		 <if test="sysim == '11796' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='제공후'
+		 </if>
+		 <if test="sysim == '29681' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='구입후'
+		 </if>
+		 <if test="sysim == '11632' ">
+		 	AND (BADMAT_DISCV_STEP_NM) ='이물질 발생단계'
+		 </if>
+		 <if test="badmatNm !=null and badmatNm != ''">
+		 	AND BADMAT_NM LIKE '%'||#{badmatNm}||'%'
+		 </if>
+		 ORDER BY CREATE_DATE DESC
+	</select>
+
+	<select id="cp01.selectListComplainChk" parameterType="egovMap" resultType="egovMap">
+		SELECT COMPLAIN_IDX,
+		       CHCK_BOX_SE,
+		       COM_CODE,
+		       ETC_NM
+		  FROM CP_COMPLAIN_CHCK_BOX
+		 WHERE COMPLAIN_IDX = #{complainIdx}
+	</select>
+
+	<update id="cp01.saveComplain" parameterType="egovMap">
+
+		<selectKey resultType="Integer" keyProperty="complainIdxKey" order="BEFORE">
+			SELECT NVL(MAX(COMPLAIN_IDX),0)+1 FROM CP_COMPLAIN
+		</selectKey>
+
+		MERGE INTO CP_COMPLAIN A
+		USING DUAL
+		   ON (COMPLAIN_IDX = NVL(#{complainIdx}, ''))
+		WHEN NOT MATCHED THEN
+		INSERT(
+			COMPLAIN_IDX,
+	        BROFC,
+	        REQ_DEPT_CD,
+	        REQ_USER_ID,
+	        COMPLAIN_DT,
+	        BRAND_MST_CD,
+	        PRDLST_NM,
+	        CONTENT,
+	        FILE_ID,
+	        ALERT_ID,
+	        CREATE_ID,
+	        CREATE_DATE,
+	        COMPLAIN_OCR_DT,
+	        PRDT_BUY_DT,
+	        FOR_TEXT,
+	        COMPLAIN_ETC_NM,
+	        BADMAT_OCCR_DT,
+	        COM_CD_NO,
+	        COM_CD_NM,
+	        ITEM_NM,
+	        SYSIM,
+	        BIZPLC_CD,
+	        BIZPLC_NM,
+	        SYMDM
+		)
+		VALUES(
+			#{complainIdxKey},
+	        #{brofc},
+	        #{reqDeptCd},
+	        #{reqUserId},
+	        #{complainDt},
+	        #{brandMstCd},
+	        #{prdlstNm},
+	        #{content},
+	        #{fileId},
+	        #{alertId},
+	        #{userId},
+	        SYSDATE,
+	        #{complainOcrDt},
+	        #{prdtBuyDt},
+	        #{forText},
+	        #{complainEtcNm},
+	        #{badmatOccrDt},
+	        #{comCdNo},
+	        #{comCdNm},
+	        #{itemNm},
+	        #{sysim},
+	        #{bizplcCd},
+	        #{bizplcNm},
+	        #{symdm}
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+	        BROFC = #{brofc},
+	        REQ_DEPT_CD = #{reqDeptCd},
+	        REQ_USER_ID = #{reqUserId},
+	        COMPLAIN_DT = #{complainDt},
+	        BRAND_MST_CD = #{brandMstCd},
+	        PRDLST_NM = #{prdlstNm},
+	        CONTENT = #{content},
+	        FILE_ID = #{fileId},
+	        ALERT_ID = #{alertId},
+	        UPDATE_ID = #{userId},
+	        UPDATE_DATE = SYSDATE,
+	        COMPLAIN_OCR_DT = #{complainOcrDt},
+	        PRDT_BUY_DT = #{prdtBuyDt},
+	        FOR_TEXT = #{forText},
+	        COMPLAIN_ETC_NM = #{complainEtcNm},
+	        BADMAT_OCCR_DT=#{badmatOccrDt},
+	        COM_CD_NO= #{comCdNo},
+	        COM_CD_NM= #{comCdNm},
+	        ITEM_NM= #{itemNm},
+	        SYSIM= #{sysim},
+	        BIZPLC_CD= #{bizplcCd},
+	        BIZPLC_NM=#{bizplcNm},
+	        SYMDM= #{symdm}
+	</update>
+
+	<delete id="cp01.delComplainChk" parameterType="egovMap">
+		DELETE FROM CP_COMPLAIN_CHCK_BOX WHERE COMPLAIN_IDX = #{complainIdx}
+	</delete>
+
+	<insert id="cp01.insertComplainChk" parameterType="egovMap">
+		INSERT INTO CP_COMPLAIN_CHCK_BOX
+		(
+		 COMPLAIN_IDX, CHCK_BOX_SE, COM_CODE, ETC_NM
+		)
+		SELECT #{complainIdx} AS COMPLAIN_IDX,
+		       CHCK_BOX_SE, COM_CODE, ETC_NM
+		  FROM (
+		  		<foreach collection="checkList" item="item" index="idx" separator="UNION ALL">
+               	  SELECT #{item.chckBoxSe} AS CHCK_BOX_SE,
+               	         #{item.comCode} AS COM_CODE,
+               	         #{item.etcNm} AS ETC_NM
+               	    FROM DUAL
+			   </foreach>
+		       )
+	</insert>
+
+	<update id="cp01.deleteComplain" parameterType="egovMap">
+        UPDATE CP_COMPLAIN
+		SET    DEL_YN         = 'Y'
+		WHERE  COMPLAIN_IDX   = #{complainIdx}
+	 </update>
+
+	 <select id="cp01.complainCount" parameterType="egovMap" resultType="egovMap">
+		SELECT
+               CCD.CODE_NAME,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '01' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT01,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '02' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT02,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '03' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT03,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '04' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT04,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '05' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT05,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '06' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT06,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '07' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT07,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '08' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT08,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '09' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT09,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '10' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT10,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '11' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT11,
+               COUNT(CASE WHEN SUBSTR(C.COMPLAIN_DT,6,2) = '12' AND SUBSTR(C.COMPLAIN_DT,1,4) = #{year} AND C.DEL_YN = 'N' THEN C.COMPLAIN_IDX END) AS CDT12
+        FROM CP_COMPLAIN C
+        RIGHT JOIN COM_CODE_DTL CCD ON C.BROFC = CCD.CODE
+        WHERE CCD.PRE_CODE='P05'
+        GROUP BY CCD.CODE_NAME, CCD.DISP_ORDER
+        ORDER BY CCD.DISP_ORDER
+	</select>
+</mapper>

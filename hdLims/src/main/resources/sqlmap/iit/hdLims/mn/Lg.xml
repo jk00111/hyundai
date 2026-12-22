@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lg">
+	 <!-- 로그인 아이디 확인 처리 -->
+	<select id="lg.selectUserIdCheck" parameterType="userInfoVO" resultType="int">
+		SELECT COUNT(USER_ID) AS CNT
+		  FROM SM_USER
+		 WHERE USER_ID = #{userId}
+		   AND HD_ORGCHT_JOB_YN = 'N'
+		   AND  LAB_SE_YN = 'Y'
+	</select>
+
+	<!-- 로그인 패스워드 확인 처리 -->
+	<select id="lg.selectUserPwCheck" parameterType="userInfoVO" resultType="int">
+		SELECT COUNT(USER_ID) AS CNT
+		FROM SM_USER
+		WHERE USER_ID = #{userId}
+		  AND PASSWORD = #{password}
+		  AND HD_ORGCHT_JOB_YN = 'N'
+	</select>
+
+	<!-- 로그인 처리 -->
+	<select id="lg.selectUserInfoCheck" parameterType="egovMap" resultType="egovMap">
+		SELECT  A.USER_CD,
+				A.USE_YN,
+		        A.HD_ORGCHT_JOB_YN,
+		        A.USER_ID,
+		        A.LAB_SE_YN,
+		        A.USER_NM,
+		        A.BROFC,
+		        A.LAB_DEPT_CD,
+		        A.DEPT_CD,
+		        B.DEPTNAME AS DEPT_NM,
+		        A.POSITON_CD,
+		        A.ROLE_CD,
+		        A.USER_MAIL,
+		        A.OFFICE_TEL,
+		        A.MOBILE_TEL,
+		        A.SORTKEY,
+		        A.ACC_TERMS_DATE,
+		        A.SUBST_ID,
+		        (SELECT USER_NM
+		           FROM SM_USER_VIEW X3
+		          WHERE X3.USER_ID = A.SUBST_ID
+		        ) AS SUBST_NM,
+		        A.SUBST_START_DT,
+		        A.SUBST_END_DT,
+		        A.OUT_YN,
+		        A.PASSWORD,
+		        CASE WHEN A.DEPT_CD IS NOT NULL THEN  (
+												         SELECT X1.DEPTCODE
+										                   FROM DRMONE_DEPT X1
+										                  WHERE X1.PARENTCODE = 'ORGROOT'
+										                  START WITH DEPTCODE = A.DEPT_CD
+										                CONNECT BY PRIOR   PARENTCODE =  DEPTCODE
+												       )
+		        ELSE ''
+		         END AS ROOT_DEPT_CD,
+		        C.ROLENAME     AS ROLE_NM,
+		        (SELECT MIN(X2.ROLE_NO)
+		          FROM SMWP_ROLE_GP_USER X2
+		         WHERE X2.USER_CD = A.USER_CD
+		        ) AS ROLE_NO,
+		        D.RSFC_SE,
+		        A.END_USER
+          FROM SM_USER A
+          LEFT OUTER JOIN DRMONE_DEPT B
+		    ON A.DEPT_CD = B.DEPTCODE
+		  LEFT OUTER JOIN DRMONE_ROLE C
+            ON A.ROLE_CD = C.ROLECODE
+          LEFT JOIN SM_RSCR_INFO D
+          	ON A.USER_CD = D.USER_CD
+         WHERE USER_ID  = #{userId}
+           AND PASSWORD = #{password}
+           AND HD_ORGCHT_JOB_YN = 'N'
+           AND LAB_SE_YN = 'Y'
+	</select>
+
+	<!-- 그룹웨어 로그인 처리 -->
+	<select id="lg.selectGrpWareUserInfoCheck" parameterType="egovMap" resultType="egovMap">
+		SELECT  A.USER_CD,
+				A.USE_YN,
+		        A.HD_ORGCHT_JOB_YN,
+		        A.USER_ID,
+		        A.LAB_SE_YN,
+		        A.USER_NM,
+		        A.BROFC,
+		        A.LAB_DEPT_CD,
+		        A.DEPT_CD,
+		        B.DEPTNAME AS DEPT_NM,
+		        A.POSITON_CD,
+		        A.ROLE_CD,
+		        A.USER_MAIL,
+		        A.OFFICE_TEL,
+		        A.MOBILE_TEL,
+		        A.SORTKEY,
+		        A.ACC_TERMS_DATE,
+		        A.SUBST_ID,
+		        (SELECT USER_NM
+		           FROM SM_USER_VIEW X3
+		          WHERE X3.USER_ID = A.SUBST_ID
+		        ) AS SUBST_NM,
+		        A.SUBST_START_DT,
+		        A.SUBST_END_DT,
+		        A.OUT_YN,
+		        A.PASSWORD,
+		        CASE WHEN A.DEPT_CD IS NOT NULL THEN  (
+												         SELECT X1.DEPTCODE
+										                   FROM DRMONE_DEPT X1
+										                  WHERE X1.PARENTCODE = 'ORGROOT'
+										                  START WITH DEPTCODE = A.DEPT_CD
+										                CONNECT BY PRIOR   PARENTCODE =  DEPTCODE
+												       )
+		        ELSE ''
+		         END AS ROOT_DEPT_CD,
+		        C.ROLENAME     AS ROLE_NM,
+		        (SELECT MIN(X2.ROLE_NO)
+		          FROM SMWP_ROLE_GP_USER X2
+		         WHERE X2.USER_CD = A.USER_CD
+		        ) AS ROLE_NO
+          FROM SM_USER A
+          LEFT OUTER JOIN DRMONE_DEPT B
+		    ON A.DEPT_CD = B.DEPTCODE
+		  LEFT OUTER JOIN DRMONE_ROLE C
+            ON A.ROLE_CD = C.ROLECODE
+         WHERE USER_ID  = #{userId}
+           AND HD_ORGCHT_JOB_YN = 'N'
+	</select>
+
+	<update id="lg.updateLgnFailCnt" parameterType="userInfoVO">
+		UPDATE SM_USER SET
+			LGN_FAIL_CNT = (SELECT NVL(MAX(LGN_FAIL_CNT), 0)+1 FROM SM_USER WHERE USER_ID = #{userId})
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</update>
+
+	<select id="lg.selectLgnFailCnt" parameterType="userInfoVO" resultType="int">
+		SELECT
+			MAX(LGN_FAIL_CNT)
+		FROM SM_USER
+		WHERE USER_ID = #{userId}
+		AND USE_YN = 'Y'
+	</select>
+
+	<update id="lg.resetUserPw" parameterType="egovMap">
+		UPDATE SM_USER
+		   SET PASSWORD 	= #{password},
+		       UPDATE_ID	= #{userId},
+			   UPDATE_DATE	= SYSDATE,
+			   ACC_TERMS_DATE	= null,
+			   LGN_FAIL_CNT = 0,
+			   END_USER = 'N'
+		 WHERE USER_ID = #{userId}
+		   AND USE_YN = 'Y'
+	</update>
+</mapper>

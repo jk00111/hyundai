@@ -1,0 +1,155 @@
+@CHARSET "UTF-8";
+
+/*테이블01 CSS*/
+/*
+.aui-grid-table tr:nth-child(even) td {background:#fafafa;} .aui-grid-table tr:hover td {background:#eaebf4;}
+*/
+.ti tr td {background:none;} .ti tr:hover td {background:none;}
+.ti table tr td {background:none;} .ti table tr:hover td {background:none;}
+.ti .aui-grid-table tr td {background:none;} .ti .aui-grid-table tr:hover td {background:none;}
+/*.aui-grid input[type="radio"], .aui-grid input[type="checkbox"] {text-align: center !important;}*/
+input[type="checkbox"], input[type="radio"] {vertical-align:baseline !important;}
+
+
+/* 그리드 메인 외곽 DIV */
+.aui-grid {
+	border-top: 1px solid #1fa7c5 !important;
+	border-bottom: 1px solid #DCDCDC !important;
+	border-left: 1px solid #DCDCDC !important;
+	border-right: 1px solid #DCDCDC !important;
+	font-family: 'NanumGothic', '맑은 고딕', 'AppleSDGothicNeo-Light',	sans-serif !important;
+	/*color:#666 !important;*/
+}
+
+/* 헤더 상, 하 테두리 경계선 */
+.aui-grid-header-top-bottom-line {
+	background: #ddd !important;
+	/*수정 background: #bdbdbd; */
+}
+
+/*디폴트 헤더 스타일*/
+.aui-grid-default-header {
+	background: #f6f7ff !important;
+	background: -webkit-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: -moz-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: -ms-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: -o-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: linear-gradient(to bottom, #f6f7ff, #f6f7ff) !important;
+	/*font-family:'NotoSansKR-Thin-Hestia';*/
+}
+
+.aui-grid-default-header:hover {
+	background: #f6f7ff !important;
+	background: -webkit-linear-gradient(top, #f6f7ff, #dadada) !important;
+	background: -moz-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: -ms-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: -o-linear-gradient(top, #f6f7ff, #f6f7ff) !important;
+	background: linear-gradient(to bottom, #f6f7ff, #f6f7ff) !important;
+}
+
+/* 고정 칼럼과 일반 칼럼 경계선 */
+.aui-grid-fixed-column-rule {
+	background: #ddd !important;
+}
+
+/* 셀렉션의 대표 셀 보더(테두리) 색상 스타일*/
+.aui-grid-selection-cell-border-lines {
+	background: #1fa7c5 !important;
+}
+
+/* 셀력션 행 대표 백그라운드 스타일 */
+.aui-grid-selection-row-bg {
+	background: #dadada !important;
+	background: -webkit-linear-gradient(top, #dadada, #dadada) !important;
+	background: -moz-linear-gradient(top, #dadada, #dadada) !important;
+	background: -ms-linear-gradient(top, #dadada, #dadada) !important;
+	background: -o-linear-gradient(top, #dadada, #dadada) !important;
+	background: linear-gradient(to bottom, #dadada, #dadada) !important;
+}
+/* 셀력션 행 대표 셀 이외의 백그라운드 스타일 */
+.aui-grid-selection-row-others-bg {
+	background: #dadada !important;
+	background: -webkit-linear-gradient(top, #dadada, #dadada) !important;
+	background: -moz-linear-gradient(top, #dadada, #dadada) !important;
+	background: -ms-linear-gradient(top, #dadada, #dadada) !important;
+	background: -o-linear-gradient(top, #dadada, #dadada) !important;
+	background: linear-gradient(to bottom, #dadada, #dadada) !important;
+}
+
+/* 그리드 Row 배경색 */
+.aui-grid-row-background {
+	/*
+	background: #fff ;
+	*/
+}
+
+/* 셀력션 행번호 칼럼 스타일 */
+.aui-grid-selection-row-num-column {
+	font-weight: bold !important;
+	background: #e8e8e8 !important;
+	background: -webkit-linear-gradient(top, #e8e8e8, #e8e8e8) !important;
+	background: -moz-linear-gradient(top, #e8e8e8, #e8e8e8) !important;
+	background: -ms-linear-gradient(top, #e8e8e8, #e8e8e8) !important;
+	background: -o-linear-gradient(top, #e8e8e8, #e8e8e8) !important;
+	background: linear-gradient(to bottom, #e8e8e8, #e8e8e8) !important;
+}
+/* 게시판 중요 표시 */
+.my-icon-subject{
+	display: inline-block;
+	width: 16px;
+	height:24px;
+	margin-right:4px;
+	vertical-align:middle;
+	background:url(../../../img/mainConBbsNtc.png)no-repeat 50% 50%;
+	background-size:16px;
+}
+
+/* 노데이터 메세지 레이어*/
+.aui-grid-nodata-msg-layer {
+	background: none;
+	background-size:30px;
+	position: absolute;
+	padding: 42px 0 0 40px;
+	margin: 0 auto;
+	width: auto;
+	height: 72px;
+	box-sizing:content-box;
+	padding-left: 0px;
+}
+
+.tbLft {text-align: left !important; text-indent: 10px !important;}
+.tbRgt {text-align: right !important; text-indent: 10px !important;}
+
+/*cell 색상변경*/
+.my-cell-style1 {
+	color: red;
+	font-weight:bold;
+}
+.my-cell-style3 {
+	color: yellow;
+	font-weight:bold;
+}
+.my-cell-style2 {
+	color: black;
+}
+.my-cell-style4 {
+	color: blue;
+	font-weight:bold;
+}
+.my-cell-style5 {
+	color: red;
+}
+.my-cell-style6 {
+	font-weight:bold;
+}
+/* 헤더 팝업 이미지 */
+.search-icon-header {
+	display: inline-block;
+	width: 16px;
+	height: 16px;
+	margin-right: 4px;
+	vertical-align: middle;
+	background-size: 16px;
+	background: url(../../../images/search.png) no-repeat 50% 50%;
+	float: right;
+}

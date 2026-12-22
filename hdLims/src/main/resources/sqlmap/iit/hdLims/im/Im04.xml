@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="im04">
+	<!-- 장비 중간점검 결과 저장 -->
+	<insert id="im04.chckRstSave" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO IM_INTM_CHCK_RST (
+				INTM_IDX
+				 , CHCK_SEQ
+				 , RST_SEQ
+				 , RST1_SE
+				 , RST2_SE
+				 , CHCK_ITEM
+				 , CHCK_MTH
+				 , CHCK_SPEC
+				 , CHCK_RST
+				 , CHCK_JDG
+			)VALUES(	
+				#{intmIdx}
+				, #{chckSeq}
+				, (SELECT NVL(MAX(RST_SEQ), 0)+(${index}+1) FROM IM_INTM_CHCK_RST)
+				, #{item.rst1Se}
+				, #{item.rst2Se}
+				, #{item.chckItem}
+				, #{item.chckMth}
+				, #{item.chckSpec}
+				, #{item.chckRst}
+				, #{item.chckJdg}
+			)		
+		</foreach>
+	</insert>
+	<!-- 장비 중간점검 저장 -->
+	<insert id="im04.chckSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="chckSeq" order="BEFORE">
+			(SELECT NVL(MAX(CHCK_SEQ),0)+1 FROM IM_INTM_CHCK)
+		</selectKey>
+		INSERT INTO IM_INTM_CHCK(
+			INTM_IDX
+			, CHCK_SEQ
+			, CHCK_DT
+			, CHCK_NEXT_DT
+			, SKIL_ID
+			, FILE_ID
+			, CHNG_ID
+			, CHNG_DATE
+		)VALUES(
+			#{intmIdx}
+			, #{chckSeq}
+			, #{datepicker3}
+			, #{datepicker4}
+			, #{skilId}
+			, #{fileId}
+			, #{createId}
+			, SYSDATE
+		)
+	</insert>
+	<!-- 장비 중간점검 수정 -->
+	<update id="im04.chckModify" parameterType="egovMap"> 
+		UPDATE IM_INTM_CHCK 
+		SET
+			CHCK_DT = #{datepicker3}
+			, CHCK_NEXT_DT = #{datepicker4}
+			, SKIL_ID = #{skilId}
+			, FILE_ID = #{fileId}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+		WHERE CHCK_SEQ = #{chckSeq} 
+	</update>
+	<!-- 중간점검 조회 -->
+	<select id="im04.chckSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			I.CHCK_SEQ
+			, I.INTM_IDX
+			, I.CHCK_DT AS DATEPICKER3
+			, I.CHCK_NEXT_DT AS DATEPICKER4
+			, I.SKIL_ID
+			, I.FILE_ID
+			, TO_CHAR(I.CHNG_DATE,'YYYY-MM-DD') AS CHNG_DATE
+			, S.USER_NM AS CHNG_ID
+			, I.STATE
+			, S2.USER_NM AS USER_NM
+			, TO_CHAR(I.SKIL_CNFM_DATE,'YYYY-MM-DD') AS SKIL_CNFM_DATE
+		FROM
+			IM_INTM_CHCK I
+		JOIN SM_USER_VIEW S ON I.CHNG_ID = S.USER_ID
+		JOIN SM_USER_VIEW S2 ON I.SKIL_ID = S2.USER_ID
+		WHERE I.INTM_IDX = #{intmIdx}
+		ORDER BY I.CHCK_SEQ DESC
+	</select>
+	
+	<!-- 중간점검결과 조회 -->
+	<select id="im04.chckRstSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			CHCK_SEQ
+			, INTM_IDX
+			, RST_SEQ
+			, RST1_SE
+			, RST2_SE
+			, CHCK_ITEM
+			, CHCK_MTH
+			, CHCK_SPEC
+			, CHCK_RST
+			, CHCK_JDG
+		FROM
+			IM_INTM_CHCK_RST		
+		WHERE CHCK_SEQ = #{chckSeq}
+	</select>
+	
+	
+	<!-- 중간점검결과 수정 -->
+	<delete id="im04.delGridData03" parameterType="egovMap">
+		DELETE IM_INTM_CHCK_RST
+		WHERE RST_SEQ IN (
+       	<foreach collection="delGridData03" item="item" separator=",">
+        	#{item.rstSeq}
+        </foreach>
+		)
+	</delete>
+	<insert id="im04.addGridData03" parameterType="egovMap">
+		<foreach collection="addGridData03" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO IM_INTM_CHCK_RST (
+				INTM_IDX
+				 , CHCK_SEQ
+				 , RST_SEQ
+				 , RST1_SE
+				 , RST2_SE
+				 , CHCK_ITEM
+				 , CHCK_MTH
+				 , CHCK_SPEC
+				 , CHCK_RST
+				 , CHCK_JDG
+			)VALUES(	
+				#{intmIdx}
+				, #{chckSeq}
+				, (SELECT NVL(MAX(RST_SEQ), 0)+(${index}+1) FROM IM_INTM_CHCK_RST)
+				, #{item.rst1Se}
+				, #{item.rst2Se}
+				, #{item.chckItem}
+				, #{item.chckMth}
+				, #{item.chckSpec}
+				, #{item.chckRst}
+				, #{item.chckJdg}
+			)				
+		</foreach>
+	</insert>
+	<update id="im04.updateGridData03" parameterType="egovMap">
+		
+		<foreach collection="updateGridData03" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE IM_INTM_CHCK_RST
+			<set>
+				RST1_SE = #{item.rst1Se}
+				 , RST2_SE = #{item.rst2Se}
+				 , CHCK_ITEM = #{item.chckItem}
+				 , CHCK_MTH = #{item.chckMth}
+				 , CHCK_SPEC = #{item.chckSpec}
+				 , CHCK_RST = #{item.chckRst}
+				 , CHCK_JDG = #{item.chckJdg}
+			</set>
+			<where>
+				RST_SEQ = #{item.rstSeq}
+			</where>			
+		</foreach>		
+	</update>	
+	
+	<!-- 장비 중간점검 삭제 -->
+	<delete id="im04.chckDelete" parameterType="egovMap"> 
+		DELETE FROM IM_INTM_CHCK
+		WHERE CHCK_SEQ = #{chckSeq} AND INTM_IDX = #{intmIdx}
+	</delete>
+	<delete id="im04.chckRstDelete" parameterType="egovMap"> 
+		DELETE FROM IM_INTM_CHCK_RST
+		WHERE CHCK_SEQ = #{chckSeq} AND INTM_IDX = #{intmIdx} 
+	</delete>
+	
+	<!-- 장비 중간점검 승인요청 -->
+	<update id="im04.chckApprSave" parameterType="egovMap"> 
+		UPDATE IM_INTM_CHCK
+		SET
+			STATE = 'L33001'
+		WHERE CHCK_SEQ = #{chckSeq} 
+	</update>
+</mapper>

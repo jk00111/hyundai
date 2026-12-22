@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm06">
+	<select id="cm06.selectSmsGroupCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  SMS_MST_CD AS CODE
+		, SMS_MST_NM AS CODE_NAME
+		FROM CM_SMS_MST
+		WHERE USER_ID = #{userId}
+	</select>
+	<insert id="smsGroupSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="smsMstCd" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(SMS_MST_CD)),0)+1 FROM CM_SMS_MST WHERE USER_ID = #{userId}
+		</selectKey>
+		INSERT ALL
+		INTO CM_SMS_MST (
+			  USER_ID
+			, SMS_MST_CD
+			, SMS_MST_NM
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{userId}
+			, #{smsMstCd}
+			, #{smsMstNm}
+			, #{userId}
+			, SYSDATE
+		)
+		<if test='gridList != null and gridList != ""'>
+			<foreach collection="gridList" item="item" separator="" index="index">
+				INTO CM_SMS_DTL (
+					  USER_ID
+					, SMS_MST_CD
+					, SMS_DTL_SEQ
+					, SMS_USER_ID
+					, CREATE_ID
+					, CREATE_DATE
+				) VALUES (
+				  #{userId}, #{smsMstCd}
+				, (SELECT NVL(MAX(TO_NUMBER(SMS_DTL_SEQ)), 0) + (${index}+1) FROM CM_SMS_DTL WHERE USER_ID = #{userId} AND SMS_MST_CD = #{smsMstCd})
+				, #{item.userId}, #{userId}, SYSDATE)
+			</foreach>
+		</if>
+		SELECT * FROM DUAL
+	</insert>
+	<delete id="cm06.smsGroupDelete" parameterType="egovMap">
+		DELETE CM_SMS_MST
+		WHERE USER_ID = #{userId} AND SMS_MST_CD = #{smsMstCd}
+	</delete>
+	<delete id="cm06.smsGroupUserDelete" parameterType="egovMap">
+		DELETE CM_SMS_DTL
+		WHERE USER_ID = #{userId} AND SMS_MST_CD = #{smsMstCd}
+	</delete>
+	<insert id="cm06.smsGroupUserSave" parameterType="egovMap">
+		<foreach collection="gridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO CM_SMS_DTL (
+				  USER_ID
+				, SMS_MST_CD
+				, SMS_DTL_SEQ
+				, SMS_USER_ID
+				, CREATE_ID
+				, CREATE_DATE
+			) VALUES (
+			  #{userId}, #{smsMstCd}
+			, (SELECT NVL(MAX(TO_NUMBER(SMS_DTL_SEQ)), 0) + (${index}+1) FROM CM_SMS_DTL WHERE USER_ID = #{userId} AND SMS_MST_CD = #{smsMstCd})
+			, #{item.userId}, #{userId}, SYSDATE)
+		</foreach>
+	</insert>
+	<select id="cm06.selectSmsGroupUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          SMS_USER_ID AS USER_ID
+        , U.USER_NM
+        , D.DEPTNAME AS DEPT_NAME
+        , P.POSITIONNAME AS POSITION_NAME
+        , U.MOBILE_TEL AS H_DEST_PHONE
+        FROM CM_SMS_DTL CSD
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = CSD.SMS_USER_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		WHERE CSD.USER_ID = #{userId} AND CSD.SMS_MST_CD = #{smsMstCd}
+	</select>
+	<select id="cm06.selectsmsInfoUser" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  ID.SMS_ID
+		, ID.SMS_SEQ
+		, ID.H_CMID
+		, ID.SMS_USER_ID AS USER_ID
+		, ID.H_DEST_NAME AS USER_NM
+		, ID.H_DEST_PHONE
+		, TO_CHAR(ID.H_REQUEST_TIME, 'YYYY-MM-DD') H_REQUEST_TIME
+		, TO_CHAR(ID.H_SEND_TIME, 'YYYY-MM-DD') H_SEND_TIME
+		, DECODE(ID.H_MSG_TYPE, 5, 'MMS', 'SMS') AS H_MSG_TYPE
+		, ID.SMS_MSG
+		, D.DEPTNAME AS DEPT_NAME
+        , P.POSITIONNAME AS POSITION_NAME
+        , CASE WHEN ID.H_SEND_TIME > SYSDATE THEN TO_CHAR(ID.H_SEND_TIME, 'YYYY-MM-DDHH24MI')
+          ELSE '' END AS H_RES_TIME
+        FROM CM_SMS_INFO_DTL ID
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = ID.SMS_USER_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+        WHERE ID.SMS_ID = #{smsId}
+        ORDER BY NVL(ID.H_SEND_TIME, ID.H_REQUEST_TIME) DESC
+	</select>
+	<insert id="cm06.smsInfoSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="smsId" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(SMS_ID)),0)+1 FROM CM_SMS_INFO
+		</selectKey>
+		INSERT ALL
+		INTO CM_SMS_INFO (
+			  SMS_ID
+			, SMS_SE
+			, H_SEND_NAME
+			, H_SEND_PHONE
+		) VALUES (
+			  #{smsId}
+			, #{smsSe}
+			, '현대그린푸드'
+			, '0315252130'
+		)
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO TB_SYSIM500I (
+				  CMID
+				, MSG_TYPE
+				, REQUEST_TIME
+				, SEND_TIME
+				, DEST_PHONE
+				, DEST_NAME
+				, SEND_PHONE
+				, SEND_NAME
+				, SUBJECT
+				, MSG_BODY
+				, CINFO
+				, DEST_ID
+          		, DEST_ORG_NM
+			) VALUES (
+			  	  (SELECT NVL(MAX(TO_NUMBER(CMID)), 0)+(${index}+1) FROM TB_SYSIM500I)
+				, DECODE(#{hMsgType}, 'Y', 0, 5)
+				, SYSDATE
+				, DECODE(#{hSendTime}, null, SYSDATE, TO_DATE(#{hSendTime}, 'YYYY-MM-DDHH24MI'))
+				, REPLACE(#{item.hDestPhone}, '-', '')
+				, #{item.userNm}
+				, '0315252130'
+				, '현대그린푸드'
+				, '현대그린푸드'
+				, #{smsMsg}
+				, 'AD'
+				, #{item.userId}
+				, #{smsId}
+			)
+			INTO CM_SMS_INFO_DTL (
+				  SMS_ID
+				, SMS_SEQ
+				, H_CMID
+				, SMS_USER_ID
+				, H_DEST_NAME
+				, H_DEST_PHONE
+				, SMS_MSG
+				, H_SUBJECT
+				, H_MSG_TYPE
+				, H_REQUEST_TIME
+				, H_SEND_TIME
+			) VALUES (
+				  #{smsId}
+				, ${index}+1
+				, (SELECT NVL(MAX(TO_NUMBER(CMID)), 0)+(${index}+1) FROM TB_SYSIM500I)
+				, #{item.userId}
+				, #{item.userNm}
+				, #{item.hDestPhone}
+				, #{smsMsg}
+				, '현대그린푸드'
+				, DECODE(#{hMsgType}, 'Y', 0, 5)
+				, SYSDATE
+				, DECODE(#{hSendTime}, null, SYSDATE, TO_DATE(#{hSendTime}, 'YYYY-MM-DDHH24MI'))
+			)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+	<!-- 기존 항목 update시 추가된 것.. -->
+	<update id="cm06.updateSmsInfo" parameterType="egovMap">
+		UPDATE CM_SMS_INFO SET
+			 H_SEND_NSME = '현대그린푸드'
+		WHERE SMS_ID = #{smsId} AND SMS_SE = #{smsSe}
+	</update>
+	<insert id="cm06.insertSmsInfoDtl" parameterType="egovMap">
+		INSERT ALL
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO TB_SYSIM500I (
+				  CMID
+				, MSG_TYPE
+				, REQUEST_TIME
+				, SEND_TIME
+				, DEST_PHONE
+				, DEST_NAME
+				, SEND_PHONE
+				, SEND_NAME
+				, SUBJECT
+				, MSG_BODY
+				, CINFO
+				, DEST_ID
+          		, DEST_ORG_NM
+			) VALUES (
+			  	  (SELECT NVL(MAX(TO_NUMBER(CMID)), 0)+(${index}+1) FROM TB_SYSIM500I)
+				, DECODE(#{hMsgType}, 'Y', 0, 5)
+				, SYSDATE
+				, DECODE(#{hSendTime}, null, SYSDATE, TO_DATE(#{hSendTime}, 'YYYY-MM-DDHH24MI'))
+				, REPLACE(#{item.hDestPhone}, '-', '')
+				, #{item.userNm}
+				, '0315252033'
+				, '현대그린푸드'
+				, '현대그린푸드'
+				, #{smsMsg}
+				, 'AD'
+				, #{item.userId}
+				, #{smsId}
+			)
+			INTO CM_SMS_INFO_DTL (
+				  SMS_ID
+				, SMS_SEQ
+				, H_CMID
+				, SMS_USER_ID
+				, H_DEST_NAME
+				, H_DEST_PHONE
+				, SMS_MSG
+				, H_SUBJECT
+				, H_MSG_TYPE
+				, H_REQUEST_TIME
+				, H_SEND_TIME
+			) VALUES (
+				  #{smsId}
+				, (SELECT NVL(MAX(SMS_SEQ), 0)+(${index}+1) FROM CM_SMS_INFO_DTL WHERE SMS_ID = #{smsId})
+				, (SELECT NVL(MAX(TO_NUMBER(CMID)), 0)+(${index}+1) FROM TB_SYSIM500I)
+				, #{item.userId}
+				, #{item.userNm}
+				, #{item.hDestPhone}
+				, #{smsMsg}
+				, '현대그린푸드'
+				, DECODE(#{hMsgType}, 'Y', 0, 5)
+				, SYSDATE
+				, DECODE(#{hSendTime}, null, SYSDATE, TO_DATE(#{hSendTime}, 'YYYY-MM-DDHH24MI'))
+			)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+	<!-- 삭제... -->
+	<delete id="cm06.deleteSmsInFoDtl" parameterType="egovMap">
+		DELETE CM_SMS_INFO_DTL
+		WHERE SMS_ID = #{smsId}
+		AND H_SEND_TIME > SYSDATE
+	</delete>
+	<delete id="cm06.deleteTbSysIm5001I" parameterType="egovMap">
+		DELETE TB_SYSIM500I
+		WHERE DEST_ORG_NM = #{smsId}
+		AND SEND_TIME > SYSDATE
+	</delete>
+	<!-- 페이지별 smsId 기본정보 조회 -->
+	<select id="cm06.selectSmsInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.SMS_ID
+		, I.SMS_SE
+		, D.SMS_MSG
+		, D.H_SUBJECT
+		, DECODE(D.H_MSG_TYPE, 5, 'MMS', 'SMS') AS H_MSG_TYPE
+		, CASE WHEN D.H_SEND_TIME > SYSDATE THEN TO_CHAR(D.H_SEND_TIME, 'YYYY-MM-DDHH24MI')
+		  ELSE '' END AS H_SEND_TIME
+		, DECODE(E.CNT, 0, 'N', 'Y') AS SEND_YN
+		FROM CM_SMS_INFO_DTL D
+		LEFT JOIN CM_SMS_INFO I ON I.SMS_ID = D.SMS_ID
+		LEFT JOIN (
+            SELECT COUNT(SMS_ID) AS CNT, #{smsId} AS SMS_ID
+            FROM CM_SMS_INFO_DTL
+            WHERE SMS_ID = #{smsId}
+            AND H_SEND_TIME > SYSDATE
+        ) E ON E.SMS_ID = D.SMS_ID
+		WHERE D.SMS_ID = #{smsId}
+		AND D.SMS_SEQ = (SELECT MAX(SMS_SEQ) FROM CM_SMS_INFO_DTL WHERE SMS_ID = #{smsId})
+	</select>
+</mapper>

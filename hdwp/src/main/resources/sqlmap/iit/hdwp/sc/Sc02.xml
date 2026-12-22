@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc02">
+	<select id="sc02.selectScDiatyChckList" parameterType="egovMap" resultType="egovMap">
+        SELECT DC.DIARY_CHCK_IDX,
+               DC.BROFC,
+               C.CODE_NAME                           AS BROFC_NM,
+               DC.DIARY_CHCK_DT,
+               DC.DIARY_CHCK_ID,
+               U.USER_NM                             AS DIARY_CHCK_NM,
+               DC.BRAND_MST_CD,
+               BI.BRAND_NM,
+               DC.DIARY_CHCK_IEM,
+               DC.VIOLT,
+               DC.VIOLT_FILE_ID,
+               DC.MANAGT,
+               DC.MANAGT_FILE_ID,
+               DC.MANAGT_ID,
+               TO_CHAR(DC.MANAGT_DATE, 'YYYY-MM-DD') AS MANAGT_DATE,
+               U2.USER_NM                            AS MANAGT_NM,
+               DC.SMS_ID,
+               DC.ALERT_ID,
+               DC.APPR_ID,
+               DC.TKAWY_STATE,
+               CASE
+                   WHEN
+                       DC.APPR_ID IS NOT NULL
+                       THEN C3.CODE_NAME
+                   ELSE C2.CODE_NAME
+                   END                               AS TKAWY_STATE_NM,
+               DC.SUBJECT,
+               DC.CREATE_ID,
+               CK.CODE_NAME                          AS BAN_KND_NM,
+               CTT.CODE_NAME                         AS BRAND_TEAM_NM,
+               BM.DRTOPR_YN,
+               BM.BRAND_TEAM_SE,
+               DC.FILE_ID,
+               CCD.EX_CODE2                          AS IS_IMAGE_REQUIRED,
+               CCD.COM_DESC                          AS INSPECTION_DETAIL
+        FROM SC_DIARY_CHCK DC
+                 LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = DC.BROFC
+                 LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P19' AND C2.CODE = DC.TKAWY_STATE
+                 LEFT JOIN SM_USER_VIEW U ON U.USER_ID = DC.DIARY_CHCK_ID
+                 LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = DC.MANAGT_ID
+                 LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = DC.BRAND_MST_CD
+                 LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+                 LEFT OUTER JOIN CM_APPR_LINE AP ON DC.APPR_ID = AP.APPR_ID
+                 LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P03' AND C3.CODE = AP.STATE
+                 LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+                 LEFT JOIN COM_CODE_DTL CK ON CK.PRE_CODE = 'P07' AND CK.CODE = K.BAN_KND
+                 LEFT JOIN COM_CODE_DTL CTT ON CTT.PRE_CODE = 'P06' AND CTT.CODE = BM.BRAND_TEAM_SE
+                 LEFT JOIN COM_CODE_DTL CCD ON CCD.PRE_CODE = 'P18' AND CCD.CODE = DC.DIARY_CHCK_IEM
+        WHERE DC.DIARY_CHCK_IDX IS NOT NULL
+        <if test='roleNo == 17 or roleNo == 21'>
+          AND BM.BRAND_TEAM_SE !='P06018'
+        </if>
+     	<if test='roleNo == 25 or roleNo == 7'>
+          AND BM.BRAND_TEAM_SE ='P06018'
+        </if>
+        <if test="labSeYn == null or labSeYn != 'Y'.toString()">
+            <if test='roleNo == 25  or roleNo == 17'>
+          AND DC.DIARY_CHCK_DT >= SUBSTR(TO_CHAR(SYSDATE - 30, 'YYYY-MM-DD'),1,7)||'-01'
+            </if>
+            <if test='roleNo != 25  and roleNo != 17'>
+          AND DC.DIARY_CHCK_DT >= SUBSTR(TO_CHAR(SYSDATE - 60, 'YYYY-MM-DD'),1,7)||'-01'
+          </if>
+     	</if>
+        <if test='brofc != null and brofc != ""'>
+          AND DC.BROFC = #{brofc}
+        </if>
+     	<if test='brandNm != null and brandNm != ""'>
+          AND UPPER(BI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+        </if>
+        <if test='(searchDate1 != null and searchDate1 != "") or (searchDate2 != null and searchDate2 != "")'>
+          AND DC.DIARY_CHCK_DT BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+        </if>
+        <if test=' brandTeam != null and brandTeam != ""'>
+         			AND CTT.CODE = #{brandTeam}
+   		</if>
+        <if test='countAlertYn != null and countAlertYn == "Y".toString()'>
+          AND DC.ALERT_ID IN (SELECT ALERT_CNT_ID
+                              FROM CM_ALERT_CNT_INFO
+                              WHERE TRGET_ID = #{userId}
+                                AND CONFM_DT IS NULL
+                              GROUP BY ALERT_CNT_ID)
+        </if>
+        <!-- 항목 조회조건 추가 211122 강서하 -->
+        <if test='diaryChckIem != null and diaryChckIem != ""'>
+          AND DC.DIARY_CHCK_IEM = #{diaryChckIem}
+        </if>
+        <!-- 보기권한 -->
+        <choose>
+            <!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+            <when test="viewRole != null and viewRole == 2">
+          AND BM.DRTOPR_YN = 'Y'
+            </when>
+            <!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번 이상일 경우-->
+            <!-- 작성자 이거나 완료된 상태 또는 자기점일 경우 -->
+            <when test="viewRole != null and viewRole > 9">
+          AND (DC.CREATE_ID = #{userId}
+                   OR AP.STATE = 'P03002'
+                   OR DC.BROFC = (SELECT BROFC
+                                  FROM SM_USER_VIEW
+                                  WHERE USER_ID = #{userId}))
+            </when>
+        </choose>
+        <!-- //보기권한 -->
+        ORDER BY DC.DIARY_CHCK_DT DESC,
+                 NVL(DC.UPDATE_DATE, DC.CREATE_DATE) DESC,
+                 DIARY_CHCK_IDX DESC
+    </select>
+
+	<select id="sc02.selectScDiatyAppr" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          DC.DIARY_CHCK_IDX
+        , DC.BROFC
+        , C.CODE_NAME AS BROFC_NM
+        , DC.DIARY_CHCK_DT
+        , DC.DIARY_CHCK_ID
+        , U.USER_NM AS DIARY_CHCK_NM
+        , DC.BRAND_MST_CD
+        , BI.BRAND_NM
+        , DC.DIARY_CHCK_IEM AS DIARY_CHCK_IEM2
+        , DC.VIOLT
+        , DC.VIOLT_FILE_ID
+        , DC.MANAGT
+        , DC.MANAGT_FILE_ID
+        , DC.MANAGT_ID
+        , TO_CHAR(DC.MANAGT_DATE, 'YYYY-MM-DD HH24:MI:SS') AS MANAGT_DATE
+        , U2.USER_NM AS MANAGT_NM
+        , DC.SMS_ID
+        , DC.ALERT_ID
+        , DC.APPR_ID
+        , DC.TKAWY_STATE
+        , C2.CODE_NAME AS TKAWY_STATE_NM
+        , DC.SUBJECT
+        , DC.CREATE_ID
+        , C3.CODE_NAME AS DIARY_CHCK_IEM
+        , DC.FILE_ID
+        FROM SC_DIARY_CHCK DC
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = DC.BROFC
+        LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P19' AND C2.CODE = DC.TKAWY_STATE
+        LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P18' AND C3.CODE = DC.DIARY_CHCK_IEM
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = DC.DIARY_CHCK_ID
+        LEFT JOIN SM_USER_VIEW U2 ON U2.USER_ID = DC.MANAGT_ID
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = DC.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        WHERE  DC.DIARY_CHCK_IDX = #{diaryChckIdx}
+    </select>
+
+	<select id="sc02.selectSc0201IDiaryChckIemList" parameterType="egovMap" resultType="egovMap">
+		SELECT CCD.CODE AS DIARY_CHCK_IEM,
+		       CCD.CODE_NAME AS DIARY_CHCK_IEM_NM,
+		       CCD.EX_CODE2  AS IS_IMAGE_REQUIRED,
+		       CCD.COM_DESC  AS INSPECTION_DETAIL
+		FROM COM_CODE_DTL CCD
+		WHERE CCD.PRE_CODE = 'P18'
+		  AND CCD.USE_FLAG = 'Y'
+          AND ((CCD.EX_CODE1 IS NULL)
+            OR
+               (CCD.EX_CODE1 != 'N'))
+        <if test='diaryChckIemNm !=null and diaryChckIemNm != ""'>
+      			AND UPPER(CODE_NAME) LIKE '%' || UPPER(#{diaryChckIemNm}) || '%'
+        </if>
+		ORDER BY CCD.DISP_ORDER
+	</select>
+
+	<update id="updateSc0201I" parameterType="egovMap">
+		UPDATE SC_DIARY_CHCK SET
+		  BROFC = #{brofc}
+		, DIARY_CHCK_DT = #{diaryChckDt}
+		, BRAND_MST_CD = #{brandMstCd}
+		, DIARY_CHCK_IEM = #{diaryChckIem}
+		, SUBJECT = #{subject}
+		, DIARY_CHCK_ID = #{diaryChckId}
+		, VIOLT = #{violt}
+		, VIOLT_FILE_ID = #{violtFileId}
+		, ALERT_ID = #{alertId}
+		, SMS_ID = #{smsId}
+		, UPDATE_ID = #{userId}
+		, UPDATE_DATE = SYSDATE
+		, FILE_ID = #{fileId}
+		WHERE DIARY_CHCK_IDX = #{diaryChckIdx}
+	</update>
+	<insert id="sc02.insertSc0201I" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="diaryChckIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(DIARY_CHCK_IDX)),0)+1 FROM SC_DIARY_CHCK
+		</selectKey>
+		INSERT INTO SC_DIARY_CHCK (
+		  DIARY_CHCK_IDX
+		, BROFC
+		, DIARY_CHCK_DT
+		, BRAND_MST_CD
+		, DIARY_CHCK_IEM
+		, SUBJECT
+		, DIARY_CHCK_ID
+		, VIOLT
+		, VIOLT_FILE_ID
+		, ALERT_ID
+		, SMS_ID
+		, TKAWY_STATE
+		, CREATE_ID
+		, CREATE_DATE
+		, FILE_ID
+		) VALUES (
+		  #{diaryChckIdx}
+		, #{brofc}
+		, #{diaryChckDt}
+		, #{brandMstCd}
+		, #{diaryChckIem}
+		, #{subject}
+		, #{diaryChckId}
+		, #{violt}
+		, #{violtFileId}
+		, #{alertId}
+		, #{smsId}
+		, 'P19001' <!-- 위반사항등록 -->
+		, #{userId}
+		, SYSDATE
+		, #{fileId}
+		)
+	</insert>
+	<select id="sc02.sc0201ICheckSave" parameterType="egovMap" resultType="int">
+		SELECT
+		COUNT(DIARY_CHCK_IDX) AS CNT
+		FROM SC_DIARY_CHCK
+		WHERE BROFC = #{brofc} AND DIARY_CHCK_DT = #{diaryChckDt}
+		AND BRAND_MST_CD = #{brandMstCd} AND DIARY_CHCK_IEM = #{diaryChckIem}
+		<if test='diaryChckIdx != null and diaryChckIdx != ""'>
+			AND DIARY_CHCK_IDX != #{diaryChckIdx}
+		</if>
+	</select>
+	<delete id="sc02.scDiaryChckDelete" parameterType="egovMap">
+		DELETE SC_DIARY_CHCK
+		WHERE DIARY_CHCK_IDX = #{diaryChckIdx}
+	</delete>
+	<insert id="sc02.sc0201MSave" parameterType="egovMap">
+		UPDATE SC_DIARY_CHCK SET
+		  DIARY_CHCK_IEM = #{diaryChckIem}
+		, VIOLT = #{violt}
+		, VIOLT_FILE_ID = #{violtFileId}
+		, MANAGT = #{managt}
+		, MANAGT_FILE_ID = #{managtFileId}
+		, MANAGT_ID =
+			(CASE WHEN NVL(TRIM(#{managt}), ' ') = NVL(TRIM((SELECT MANAGT FROM SC_DIARY_CHCK WHERE DIARY_CHCK_IDX = #{diaryChckIdx} AND BROFC = #{brofc})), ' ') THEN MANAGT_ID ELSE #{userId} END)
+		, MANAGT_DATE =
+			(CASE WHEN NVL(TRIM(#{managt}), ' ') = NVL(TRIM((SELECT MANAGT FROM SC_DIARY_CHCK WHERE DIARY_CHCK_IDX = #{diaryChckIdx} AND BROFC = #{brofc})), ' ') THEN MANAGT_DATE ELSE SYSDATE END)
+		, TKAWY_STATE = #{tkawyState}   <!-- 상신, 임시저장 -->
+		, APPR_ID = #{apprId}
+		, ALERT_ID = #{alertId}
+		, SMS_ID = #{smsId}
+		, FILE_ID = #{fileId}
+		<!-- 연구소는 날짜, id 업데이트 안되도록 2017-02-01 -->
+		<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+			, UPDATE_ID = #{userId}
+			, UPDATE_DATE = SYSDATE
+		</if>
+		WHERE DIARY_CHCK_IDX = #{diaryChckIdx} AND BROFC = #{brofc}
+	</insert>
+	<update id="updateSc0201Mmanagt" parameterType="egovMap">
+		UPDATE SC_DIARY_CHCK SET
+		  MANAGT = #{managt}
+		, MANAGT_FILE_ID = #{managtFileId}
+		, MANAGT_ID = #{userId}
+		, MANAGT_DATE = SYSDATE
+		, TKAWY_STATE = DECODE(TKAWY_STATE, 'P19001', 'P19002', TKAWY_STATE) <!-- 조치사항등록 -->
+		<!-- 연구소는 날짜 업데이트 안되도록 2017-02-01 -->
+		<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+			, UPDATE_ID = #{userId}
+			, UPDATE_DATE = SYSDATE
+		</if>
+		WHERE DIARY_CHCK_IDX = #{diaryChckIdx}
+	</update>
+	<update id="sc02.fileSave" parameterType="egovMap">
+		UPDATE SC_DIARY_CHCK SET
+			FILE_ID = #{fileId}
+			<!-- 연구소는 날짜 업데이트 안되도록 2017-02-01 -->
+			<if test="labSeYn == null or labSeYn != 'Y'.toString()">
+				, UPDATE_ID =#{userId}
+				, UPDATE_DATE = SYSDATE
+			</if>
+		WHERE DIARY_CHCK_IDX = #{diaryChckIdx}
+	</update>
+</mapper>

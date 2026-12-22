@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="po02">
+	<!-- 농장 조회 -->
+	<select id="po02.selectFarmPlant" parameterType="egovMap" resultType="egovMap">
+         SELECT 
+         	P.FARM_PLANT_NM
+         	, P.ADDRS
+         	, P.ETC
+         	, P.USE_AT
+         	, P.FILE_ID
+         	, P.CREATE_ID AS CREATE_ID
+         	, S.USER_NM
+         	, TO_CHAR(P.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+         	, P.FARM_PLANT_CD
+         FROM 
+         	PO_FARM_PLANT P
+         JOIN SM_USER S ON P.CREATE_ID = S.USER_ID 
+          <where>
+          		DEL_YN = 'N'
+       		<if test="check == 'FARM_PLANT_NM'.toString() ">
+          		AND P.${check} LIKE '%' || #{checkText} || '%'
+          	</if>
+          	<if test="check == 'ADDRS'.toString() ">
+          		AND P.${check} LIKE '%' || #{checkText} || '%'
+          	</if>
+          		AND P.USE_AT = #{useAt}
+          </where>	 
+            ORDER BY P.FARM_PLANT_CD DESC
+	</select>
+	
+		<!-- 분석 결과 -->
+	<select id="po02.parmPlantResult" parameterType="egovMap" resultType="egovMap">
+       SELECT
+            A.SMP_NO
+            , A.REQ_NO
+            , A.SMP_NM
+            , A.F_FARM_PLANT_CD            
+            , R.REQ_TITLE
+            , R.REQ_USER_ID
+            , R.REQ_DT
+            , (SELECT C.CODE_NAME
+                FROM COM_CODE_DTL C
+                WHERE C.PRE_CODE = 'L11'
+                    AND C.CODE = A.SMP_JDG
+              ) AS SMP_JDG
+            , (SELECT S.USER_NM
+                FROM SM_USER S 
+                WHERE S.USER_ID = R.REQ_USER_ID
+              ) AS REQ_USER_NM                         
+        FROM AR_SMP A
+        JOIN AR_REQ R ON R.REQ_NO = A.REQ_NO
+        WHERE 
+            R.REQ_STATE = 'L09090'
+            AND A.F_FARM_PLANT_CD = #{farmPlantCd}
+	</select>
+	
+	
+	<!-- 농장 등록 -->
+	<insert id="po02.farmPlantSave" parameterType="egovMap">
+		MERGE INTO PO_FARM_PLANT
+		USING DUAL
+			ON (FARM_PLANT_CD = NVL(#{farmPlantCd},''))
+		WHEN NOT MATCHED THEN
+		INSERT (
+			FARM_PLANT_CD
+			, ADDRS
+         	, ETC
+         	, USE_AT
+         	, FILE_ID
+         	, CREATE_ID
+         	, CREATE_DATE
+         	, FARM_PLANT_NM
+         	, DEL_YN
+	   ) VALUES (
+	        (SELECT NVL(MAX(FARM_PLANT_CD),0)+1 FROM PO_FARM_PLANT)
+		   , #{addrs}
+		   , #{etc}
+		   , #{useAt}
+		   , #{fileId}
+		   , #{createId}
+		   , SYSDATE
+		   , #{farmPlantNm}		   
+		   , 'N'		   
+	   )
+	   WHEN MATCHED THEN
+	   UPDATE SET
+	   		FARM_PLANT_NM = #{farmPlantNm}
+	   		, USE_AT = #{useAt}
+	   		, ADDRS = #{addrs}
+	   		, ETC = #{etc}
+	   		, FILE_ID = #{fileId}
+	   		, UPDATE_ID = #{createId}
+	   		, UPDATE_DATE = SYSDATE
+	   	<where>
+			FARM_PLANT_CD = #{farmPlantCd}        
+         </where>
+	</insert>
+	<!-- 농장 상세조회 -->
+	<select id="po02.farmPlantDtl" parameterType="egovMap" resultType="egovMap">
+        SELECT
+        	FARM_PLANT_NM
+        	, USE_AT
+        	, ADDRS
+        	, ETC
+        	, FILE_ID        	         	       
+         FROM 
+         	PO_FARM_PLANT          
+         <where>
+			FARM_PLANT_CD = #{farmPlantCd}        
+         </where>
+	</select>
+	
+	<!-- 농장 삭제  -->
+	<update id="po02.farmPlantDelete" parameterType="egovMap">
+		UPDATE PO_FARM_PLANT SET
+            DEL_YN = 'Y'
+ 		WHERE 
+ 			FARM_PLANT_CD = #{farmPlantCd}
+	</update>
+</mapper>

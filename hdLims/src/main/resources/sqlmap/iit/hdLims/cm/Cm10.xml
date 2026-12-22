@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm10">
+
+	<select id="cm10.selectListkawy" parameterType="egovMap" resultType="egovMap">
+		SELECT A.TKAWY_IDX,
+		       A.BROFC,
+		       A.TKAWY_DT,
+		       A.TKAWY_OBJ,
+		       A.TKAWY_INSTT,
+		       B.CODE_NAME TKAWY_INSTT_NM,
+		       A.TKAWY_INSTT_TX,
+		       A.TKAWY_NM,
+		       CASE WHEN CHCK_CCH_YN = 'Y' AND CHCK_PIU_YN = 'Y'  THEN '지도, 수거'
+		       		WHEN CHCK_CCH_YN = 'Y' AND (CHCK_PIU_YN = 'N' OR CHCK_PIU_YN IS NULL )  THEN '지도'
+		       		WHEN (CHCK_CCH_YN = 'N' OR CHCK_CCH_YN IS NULL ) AND CHCK_PIU_YN = 'Y'  THEN '수거'
+		        END AS CHCK_AT,
+		       A.CHCK_CCH_YN,
+		       A.CHCK_PIU_YN,
+		       --CHCK_CONTENT,
+		       A.MANAGT,
+		       A.TKAWY_FILE_ID,
+		       A.ALERT_ID,
+		       A.SMS_ID,
+		       A.APPR_ID,
+		       A.TKAWY_STATE,
+		       A.CREATE_ID,
+		       TO_CHAR(A.CREATE_DATE, 'YYYY-MM-DD') AS CREATE_DATE
+		  FROM IO_TKAWY A
+		  LEFT OUTER JOIN COM_CODE_DTL B
+		    ON B.CODE = A.TKAWY_INSTT
+           AND B.PRE_CODE = 'P08'
+		 WHERE TKAWY_DT BETWEEN NVL(#{tkawyDtStr},'0000-01-01') AND NVL(#{tkawyDtEnd},'9999-12-31')
+		 <if test="brofc !=null and brofc != ''">
+		 	AND A.BROFC = #{brofc}
+		 </if>
+		 <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+			 <if test="choice == 'tkawyObj'.toString()">
+			 	AND A.TKAWY_OBJ LIKE '%'||#{choiceTx}||'%'
+			 </if>
+			 <if test="choice == 'tkawyInsttNm'.toString()">
+			 	AND ((B.CODE_NAME LIKE '%'||#{choiceTx}||'%') OR (A.TKAWY_INSTT_TX LIKE '%'||#{choiceTx}||'%'))
+			 </if>
+		 </if>
+		  ORDER BY TKAWY_IDX DESC
+	</select>
+</mapper>

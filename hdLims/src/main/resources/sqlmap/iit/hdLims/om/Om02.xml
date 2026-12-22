@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om02">
+	<select id="chkOmOrdrInfo" parameterType="egovMap" resultType="int">
+		SELECT COUNT(ORDR_IDX)
+		FROM OM_ORDR
+		WHERE ORDR_YR = #{ordrYr} AND ORDR_MT = #{ordrMt}
+	</select>
+	<insert id="insertOmOrdr" parameterType="egovMap">
+		<selectKey keyProperty="ordrIdx" resultType="int" order="BEFORE">
+			SELECT NVL(MAX(ORDR_IDX),0)+1 FROM OM_ORDR
+		</selectKey>
+		INSERT INTO OM_ORDR
+		(
+		  ORDR_IDX
+		, ORDR_YR
+		, ORDR_MT
+		, MDAT_AMUT
+		, SUM_AMUT
+		, CHNG_ID
+		, CHNG_DTAE
+		) VALUES (
+		  #{ordrIdx}
+		, #{ordrYr}
+		, #{ordrMt}
+		, #{mdatAmut}
+		, #{sumAmut}
+		, #{chngId}
+		, SYSDATE
+		)
+	</insert>
+	<insert id="insertOmOrdrInfo" parameterType="egovMap">
+		INSERT ALL
+		INTO OM_ORDR_INFO (
+		  ORDR_IDX
+		, ORDR_NO
+		, BEGIN_DATE
+		, END_DATE
+		, STATE
+		) VALUES (
+		 #{ordrIdx}
+		,'1'
+		,TO_DATE(#{beginDate} || ' ' || #{beginH}, 'YYYY-MM-DD HH24')
+		,TO_DATE(#{endDate} || ' ' || #{endH}, 'YYYY-MM-DD HH24')
+		,#{state}
+		)
+		INTO OM_ORDR_INFO (
+		  ORDR_IDX
+		, ORDR_NO
+		, BEGIN_DATE
+		, END_DATE
+		, STATE
+		) VALUES (
+		 #{ordrIdx}
+		,'2'
+		,TO_DATE(#{beginDate2} || ' ' || #{beginH2}, 'YYYY-MM-DD HH24')
+		,TO_DATE(#{endDate2} || ' ' || #{endH2}, 'YYYY-MM-DD HH24')
+		,#{state}
+		)
+		SELECT * FROM DUAL
+	</insert>
+	<insert id="insertOmOrdrFix" parameterType="egovMap">
+		INSERT INTO OM_ORDR_FIX (
+		  ORDR_IDX
+		, MTLR_CL_CD
+		, FIX_AMUT
+		) SELECT * FROM (
+			<foreach collection="saveLst" item="item" separator="UNION ALL">
+				SELECT
+				 #{ordrIdx}
+				,#{item.mtlrClCd}
+				,#{item.fixAmut}
+				FROM DUAL
+			</foreach>
+			)
+	</insert>
+
+	<select id="selectOmOrdrList" parameterType="egovMap" resultType="egovMap">
+        SELECT O.ORDR_IDX,
+               O.ORDR_YR,
+               O.ORDR_MT,
+               O.MDAT_AMUT,
+               O.SUM_AMUT,
+               TO_CHAR(I.BEGIN_DATE, 'YYYY-MM-DD HH24')                         AS BEGIN_DATE,
+               TO_CHAR(I.END_DATE, 'YYYY-MM-DD HH24')                           AS END_DATE,
+               I.STATE,
+               I.ORDR_NO,
+               O.ORDR_YR || '년 ' || O.ORDR_MT || '월 ' || I.ORDR_NO || '차 구매 진행' AS TITLE
+        FROM OM_ORDR O
+                 LEFT JOIN OM_ORDR_INFO I ON I.ORDR_IDX = O.ORDR_IDX
+        <if test='searchType != null and searchType == "confirm"'>
+                 LEFT JOIN (SELECT *
+                            FROM (SELECT SKIL_ID,
+                                         ORDR_IDX,
+                                         ORDR_NO,
+                                         MIN(STATE) STATE
+                                  FROM OM_ORDR_REQ R
+                                  GROUP BY R.SKIL_ID,
+                                           ORDR_IDX,
+                                           ORDR_NO) A
+                                LEFT JOIN (SELECT U.USER_CD,
+                                                  U.USER_ID,
+                                                  U.USER_NM,
+                                                  I.RSFC_SE,
+                                                  U.USER_ID AS CODE,
+                                                  U.USER_NM AS CODE_NAME,
+                                                  U.SUBST_ID,
+                                                  U.OUT_YN
+                                           FROM SM_USER U
+                                               LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+                                           WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002') B
+                                    ON B.USER_ID = A.SKIL_ID) C
+                     ON C.ORDR_IDX = O.ORDR_IDX
+                            AND C.ORDR_NO = I.ORDR_NO
+        </if>
+        WHERE O.ORDR_IDX IS NOT NULL
+        <if test='ordrYr != null and ordrYr != ""'>
+            <choose>
+                <when test='ordrYr.length() > 4'>
+        AND O.ORDR_YR &lt; REPLACE(#{ordrYr}, 'before', '')
+                </when>
+                <otherwise>
+        AND O.ORDR_YR = #{ordrYr}
+                </otherwise>
+            </choose>
+        </if>
+        <if test='ordrMt != null and ordrMt != ""'>
+        AND O.ORDR_MT = #{ordrMt}
+        </if>
+        <if test='state != null and state != ""'>
+        AND I.STATE = #{state}
+        </if>
+        <if test='title != null and title != ""'>
+            AND O.ORDR_YR || '년 ' ||
+                O.ORDR_MT || '월 ' ||
+                I.ORDR_NO || '차 구매 진행'
+                    LIKE '%' || #{title} || '%'
+        </if>
+        <if test='searchType != null and searchType == "confirm"'>
+        AND I.STATE = 'L35002' <!-- 승인요청 -->
+        AND DECODE(C.OUT_YN, 'Y', C.SUBST_ID, C.SKIL_ID) = #{userId}
+        AND C.STATE = 'L33001' <!-- 확인되지 않은 것들이 있는 목록만 -->
+        </if>
+        ORDER BY O.ORDR_IDX,
+                 I.ORDR_NO
+    </select>
+
+	<select id="selectOmOrdrDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          O.ORDR_IDX
+        , O.ORDR_YR
+        , O.ORDR_MT
+        , O.MDAT_AMUT
+        , O.SUM_AMUT
+        , TO_CHAR(I.BEGIN_DATE, 'YYYY-MM-DD') AS BEGIN_DATE
+        , TO_CHAR(I.BEGIN_DATE, 'HH24') AS BEGIN_H
+        , TO_CHAR(I.END_DATE, 'YYYY-MM-DD') AS END_DATE
+        , TO_CHAR(I.END_DATE, 'HH24') AS END_H
+        , I.STATE
+        , I.ORDR_NO
+        , TO_CHAR(I2.BEGIN_DATE, 'YYYY-MM-DD') AS BEGIN_DATE2
+        , TO_CHAR(I2.BEGIN_DATE, 'HH24') AS BEGIN_H2
+        , TO_CHAR(I2.END_DATE, 'YYYY-MM-DD HH24') AS END_DATE2
+        , TO_CHAR(I2.END_DATE, 'HH24') AS END_H2
+        , I2.STATE AS STATE2
+        , O.MDAT_AMUT
+        , O.SUM_AMUT
+        FROM OM_ORDR O
+        LEFT JOIN OM_ORDR_INFO I ON I.ORDR_IDX = O.ORDR_IDX AND I.ORDR_NO = '1'
+        LEFT JOIN OM_ORDR_INFO I2 ON I2.ORDR_IDX = O.ORDR_IDX AND I2.ORDR_NO = '2'
+        WHERE O.ORDR_IDX = #{ordrIdx}
+	</select>
+	<select id="selectOmOrdrFixList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  F.ORDR_IDX
+		, F.MTLR_CL_CD
+		, C.MTLR_CL_NM
+		, F.FIX_AMUT
+		FROM OM_ORDR_FIX F
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = F.MTLR_CL_CD
+		WHERE F.ORDR_IDX = #{ordrIdx}
+	</select>
+	<update id="updateOmOrdr" parameterType="egovMap">
+		UPDATE OM_ORDR SET
+		  MDAT_AMUT = #{mdatAmut}
+		, SUM_AMUT = #{sumAmut}
+		, CHNG_ID = #{chngId}
+		, CHNG_DTAE = SYSDATE
+		WHERE ORDR_IDX = #{ordrIdx}
+	</update>
+	<update id="updateOmOrdrInfo" parameterType="egovMap">
+		BEGIN
+		<if test='!(saveType != null and saveType == "2")'>
+			UPDATE OM_ORDR_INFO SET
+			  BEGIN_DATE = TO_DATE(#{beginDate} || ' ' || #{beginH}, 'YYYY-MM-DD HH24')
+			, END_DATE = TO_DATE(#{endDate} || ' ' || #{endH}, 'YYYY-MM-DD HH24')
+			WHERE ORDR_IDX = #{ordrIdx}
+			AND ORDR_NO = '1'
+			;
+		</if>
+		UPDATE OM_ORDR_INFO SET
+		  BEGIN_DATE = TO_DATE(#{beginDate2} || ' ' || #{beginH2}, 'YYYY-MM-DD HH24')
+		, END_DATE = TO_DATE(#{endDate2} || ' ' || #{endH2}, 'YYYY-MM-DD HH24')
+		WHERE ORDR_IDX = #{ordrIdx}
+		AND ORDR_NO = '2'
+		; END ;
+	</update>
+	<update id="updateOmOrdrFix" parameterType="egovMap">
+		<foreach collection="saveLst" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE OM_ORDR_FIX SET
+			  FIX_AMUT = #{item.fixAmut}
+			WHERE ORDR_IDX = #{ordrIdx}
+			AND MTLR_CL_CD = #{item.mtlrClCd}
+		</foreach>
+	</update>
+	<select id="chkStateOmOrdrInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  I.STATE
+		, I2.STATE AS STATE2
+		FROM OM_ORDR O
+		LEFT JOIN OM_ORDR_INFO I ON I.ORDR_IDX = O.ORDR_IDX AND I.ORDR_NO = '1'
+        LEFT JOIN OM_ORDR_INFO I2 ON I2.ORDR_IDX = O.ORDR_IDX AND I2.ORDR_NO = '2'
+        WHERE O.ORDR_IDX = #{ordrIdx}
+	</select>
+</mapper>

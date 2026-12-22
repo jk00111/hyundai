@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm02">
+	<!-- 파일목록조회 -->
+	<select id="cm02.selectFileList" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CM_FILE_INFO
+		 WHERE FILE_ID = #{fileId}
+		   AND (DEL_YN ='N' OR DEL_YN IS NULL)
+	</select>
+
+	<!-- 파일조회(img render) -->
+	<select id="cm02.selectFile" parameterType="egovMap" resultType="egovMap">
+		SELECT FILE_ID, FILE_SE, FILE_SEQ, FILE_NM, FILE_SIZE, FILE_MASK, DEL_YN
+		  FROM CM_FILE_INFO
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ = #{fileSeq}
+	</select>
+
+	<!-- 파일 Key 생성 -->
+	<select id="cm02.selectFileKey" parameterType="egovMap" resultType="String">
+		SELECT CM_FILE_INFO_SEQ.NEXTVAL FROM DUAL
+	</select>
+
+	<!-- 파일등록 -->
+	<insert id="cm02.insertFile" parameterType="egovMap" useGeneratedKeys="true" keyColumn="FILE_SEQ"  keyProperty="fileSeq">
+
+		INSERT INTO CM_FILE_INFO(
+			FILE_ID,
+			FILE_SEQ,
+			FILE_SE,
+			FILE_NM,
+			FILE_SIZE,
+			FILE_MASK,
+			DEL_YN,
+			CREATE_DATE
+		)
+		VALUES(
+			#{fileId},
+			CM_FILE_INFO_SEQ2.NEXTVAL ,
+			#{fileSe},
+			#{fileNm},
+			#{size},
+			#{fileMask},
+			NVL(#{delYn}, 'N'),
+			SYSDATE
+		)
+	</insert>
+
+	<!-- 파일삭제 -->
+	<insert id="cm02.deleteFile" parameterType="egovMap">
+		UPDATE CM_FILE_INFO
+		   SET DEL_YN = 'Y'
+		 WHERE FILE_ID  = #{fileId}
+		   AND FILE_SEQ  = #{fileSeq}
+	</insert>
+	<!-- 팝업목록조회 -->
+	<select id="cm02.selectPopList" resultType="String">
+		SELECT
+		LAW_INFO_IDX
+		FROM IN_LAWORD IND
+		WHERE TO_CHAR(SYSDATE,'YYYY-MM-DD') BETWEEN POP_BEGIN_DATE AND POP_END_DATE
+		AND POP_YN = 'Y'
+		ORDER BY LAW_INFO_IDX DESC
+	</select>
+
+	<!-- 교육자료 팝업목록조회 -->
+	<select id="cm02.selectEdcPopList" resultType="String">
+		SELECT
+		EDC_DTA_IDX
+		FROM IN_EDC_DTA IND
+		WHERE TO_CHAR(SYSDATE,'YYYY-MM-DD') BETWEEN POP_BEGIN_DATE AND POP_END_DATE
+		AND POP_YN = 'Y'
+		ORDER BY EDC_DTA_IDX DESC
+	</select>
+
+	<select id="cm02.selectLawordListMain" parameterType="egovMap" resultType="egovMap">
+		select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(시행일)' as "title",subject as tooltitle, exe_date1 as "start", etc1 as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+       WHERE CAL1 = 'Y'
+       union
+       select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(시행일)' as "title",subject as tooltitle, exe_date2 as "start", etc2 as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+       WHERE CAL2 = 'Y'
+              union
+       select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(시행일)' as "title",subject as tooltitle, exe_date3 as "start", etc3 as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+       WHERE CAL3 = 'Y'
+             union
+       select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(시행일)' as "title",subject as tooltitle, exe_date4 as "start", etc4 as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+       WHERE CAL4 = 'Y'
+           union
+       select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(시행일)' as "title",subject as tooltitle, exe_date5 as "start", etc5 as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+       WHERE CAL5 = 'Y'
+       union
+       select case when b.code_name = '입법예고' then '#FF4500'
+            when b.code_name = '행정예고' then '#FF4500'
+            when b.code_name = '재.개정' then '#0000FF'
+       end as color
+       ,law_info_idx,b.code_name||'(고시일)' as "title",subject as tooltitle, ntfc_date as "start", 'X' as etc, create_id, 'in/in0201i.hdwp?' as url,b.code_name from in_laword a
+       join com_code_dtl b on a.law_se =b.code
+	</select>
+
+	<select id="cm02.selectReportName" parameterType="Integer" resultType="String">
+		SELECT
+		CD.EX_CODE1 AS REPORT_NM
+		FROM AR_REQ AR ,COM_CODE_DTL CD
+		WHERE AR.REPORT_SE = CD.CODE
+		AND AR.REQ_NO =  #{reqNo}
+	</select>
+</mapper>

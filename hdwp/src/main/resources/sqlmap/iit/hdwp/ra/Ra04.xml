@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ra04">
+	<!-- 의뢰 결과조회 -->
+	<select id="ra04.selectListReqRst" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.REQ_VRTL_YN,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID)
+		          AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       A.REF_USER2_ID,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (SELECT X2.DEPTNAME
+		          FROM DRMONE_DEPT X2
+		         WHERE X2.DEPTCODE = A.REQ_DEPT_CD)
+		          AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       B.CODE_NAME AS REQ_OBJ_SE_NM,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01' AND X3.CODE = A.REQ_SE1)
+		          AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02' AND X3.CODE = A.REQ_SE2)
+		          AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03' AND X3.CODE = A.REQ_SE3)
+		          AS REQ_SE3_NM,
+		        CASE WHEN A.REQ_STATE = 'L09090' THEN '완료'
+		             ELSE '의뢰'
+		         END REQ_STATE,
+		        A.SAMPLE_INFO_SE,
+		        A.RE_REQ_IDX,
+		        (SELECT COUNT(1)
+				   FROM AR_SMP X5
+				  WHERE X5.REQ_NO = A.REQ_NO
+				) AS SMP_TOT,
+				(SELECT COUNT(1)
+				   FROM AR_SMP X5
+				  WHERE X5.REQ_NO = A.REQ_NO
+				    AND X5.SMP_JDG = 'L11002'
+				) AS NOT_JDG_SMP_CNT,
+				(SELECT CODE_NAME FROM COM_CODE_DTL WHERE PRE_CODE = 'P05' AND CODE = A.REQ_BROFC) AS REQ_BROFC_NM
+		  FROM AR_REQ A
+		  LEFT OUTER JOIN COM_CODE_DTL B
+		    ON A.REQ_OBJ_SE = B.CODE AND B.PRE_CODE = 'L04'
+		  JOIN DRMONE_DEPT D
+		    ON A.REQ_DEPT_CD = D.DEPTCODE
+		 WHERE REQ_STATE IN (
+		                     SELECT CODE
+							   FROM COM_CODE_DTL
+							  WHERE PRE_CODE = 'L09'
+							    AND CODE NOT IN ('L09000')
+							    <if test="reqState == 'A'.toString()"> <!-- 의뢰 -->
+							    	AND CODE NOT IN ('L09090')
+							    </if>
+							    <if test="reqState == 'B'.toString()"> <!-- 완료 -->
+							    	AND CODE IN ('L09090')
+							    </if>
+		                    )
+		   AND (A.REQ_SE1 = 'L01002' AND (A.REQ_SE2 = 'L02006' OR A.REQ_SE2 = 'L02007'))
+		   <if test="brofc != null and brofc != ''">
+		      AND A.REQ_BROFC = #{brofc}
+		   </if>
+	       <if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	          AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	       </if>
+	       <if test="reqNo != null and reqNo != ''">
+		      AND A.REQ_NO = #{reqNo}
+		   </if>
+		   <if test="reqTitle != null and reqTitle != ''">
+		      AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		   </if>
+		   <if test="entpNm != null and entpNm != ''">
+		      AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		   </if>
+		   <if test="reqDeptNm != null and reqDeptNm != ''">
+		      AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+		   </if>
+		 ORDER BY  DECODE(A.RE_REQ_IDX, NULL,A.REQ_NO,A.RE_REQ_IDX) DESC, A.RE_REQ_IDX DESC
+	</select>
+
+	<!-- 시료 결과조회 -->
+	<select id="ra04.selectListSmpRst" parameterType="egovMap" resultType="egovMap">
+		SELECT A.SMP_NO,
+		       A.SMP_QY,
+		       A.SMP_RM,
+		       A.PRDLST_NM,
+		       A.SHLIFE_DT,
+		       A.PACK_DT,
+		       A.REQ_NO,
+		       A.SMP_NM,
+		       NVL((
+		       SELECT  X2.BRAND_NM
+			     FROM SM_BRAND_MST X1
+				 LEFT JOIN SM_BRAND_INFO X2
+			       ON X1.BRAND_CD = X2.BRAND_CD
+			    WHERE X1.BRAND_MST_CD = A.P_BRAND_MST_CD
+		       ), ' ')  AS P_BRAND_MST_NM,
+		       A.P_ITEM_MNFT_NO,
+		       A.P_LABEL_REQ_YN,
+		       NVL((SELECT FARM_PLANT_NM
+		          FROM PO_FARM_PLANT X3
+		         WHERE X3.FARM_PLANT_CD = A.F_FARM_PLANT_CD
+		       ), ' ') AS F_FARM_PLANT_NM,
+		       A.F_MKER_NM,
+		       A.F_ECO_YN,
+		       A.F_TRTMT_CRTFC_NO,
+		       A.F_MAKER_CRTFC_NO,
+		       NVL((
+		       		SELECT FARM_FISH_NM
+		       		  FROM PO_FARM_FISH X4
+		       		 WHERE X4.FARM_FISH_CD = A.M_FARM_FISH_CD
+		       ), ' ')AS M_FARM_FISH_NM,
+		       A.A_PRCPLANT_NM,
+		       A.A_SLTHU_NM,
+		       A.A_IDNTFC_NO,
+		       A.A_ECO_YN,
+		       A.A_TRTMT_CRTFC_NO,
+		       A.A_MAKER_CRTFC_NO,
+		       CASE WHEN AR.REQ_STATE = 'L09090' THEN
+			       (
+			        SELECT CODE_NAME
+			          FROM COM_CODE_DTL X3
+			         WHERE X3.PRE_CODE = 'L11' AND X3.CODE = A.SMP_JDG
+			       )
+			   ELSE '' END AS SMP_JDG_NM
+		  FROM AR_SMP A
+		  LEFT JOIN AR_REQ AR ON A.REQ_NO = AR.REQ_NO
+		 WHERE A.REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 시료 결과조회.. -->
+	<select id="ra04.selectListItmRst" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.SMP_NO,
+		       A.ITM_SEQ,
+		       A.REPS_ITM_CD,
+		       A.REPS_ITM_NM,
+		       A.DTL_ITM_YN,
+		       A.ITM_CD,
+		       A.ITM_NM,
+		       A.SPEC_VAL,
+		       (SELECT LAB_DEPT_NM from SM_LAB_DEPT X where X.LAB_DEPT_CD = A.LAB_CD) AS LAB_CD,
+       		   (SELECT TEST_MTH_NM from SL_TEST_MTH XX where TO_CHAR(XX.TEST_MTH_IDX) = A.TEST_MTH_IDX) AS TEST_MTH_IDX,
+		       A.RST_ID,
+		         (
+		         SELECT USER_NM
+		            FROM SM_USER_VIEW X4
+		           WHERE X4.USER_ID = A.RST_ID
+		          ) AS RST_NM,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X1
+		         WHERE X1.PRE_CODE = 'L25'
+		           AND X1.CODE = A.JDG_FOM_CD
+		       ) AS JDG_FOM_NM,
+		       CASE WHEN SUBSTR(A.RST_VAL, 0, 3)  = 'L28' THEN (
+		                                                         SELECT CODE_NAME
+														           FROM COM_CODE_DTL X1
+														          WHERE X1.PRE_CODE = 'L28'
+														            AND X1.CODE = A.RST_VAL
+		                                                       )
+		       ELSE RST_VAL
+		        END AS RST_VAL,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X1
+		         WHERE X1.PRE_CODE = 'L11'
+		           AND X1.CODE = A.ITM_JDG
+		       ) AS ITM_JDG_NM
+		  FROM AR_ITM A
+		  LEFT JOIN AR_REQ B ON A.REQ_NO = B.REQ_NO
+	     WHERE B.REQ_STATE = 'L09090'
+	       AND A.REQ_NO = #{reqNo}
+		   AND A.SMP_NO = #{smpNo}
+	</select>
+
+	<select id="ra04.selectListItmRst2" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.SMP_NO,
+		       A.ITM_SEQ,
+		       A.REPS_ITM_CD,
+		       A.REPS_ITM_NM,
+		       A.DTL_ITM_YN,
+		       A.ITM_CD,
+		       A.ITM_NM,
+		       A.SPEC_VAL,
+		       (SELECT LAB_DEPT_NM from SM_LAB_DEPT X where X.LAB_DEPT_CD = A.LAB_CD) AS LAB_CD,
+       		   (SELECT TEST_MTH_NM from SL_TEST_MTH XX where TO_CHAR(XX.TEST_MTH_IDX) = A.TEST_MTH_IDX) AS TEST_MTH_IDX,
+		       A.RST_ID,
+		         (
+		         SELECT USER_NM
+		            FROM SM_USER_VIEW X4
+		           WHERE X4.USER_ID = A.RST_ID
+		          ) AS RST_NM,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X1
+		         WHERE X1.PRE_CODE = 'L25'
+		           AND X1.CODE = A.JDG_FOM_CD
+		       ) AS JDG_FOM_NM,
+		       CASE WHEN SUBSTR(A.RST_VAL, 0, 3)  = 'L28' THEN (
+		                                                         SELECT CODE_NAME
+														           FROM COM_CODE_DTL X1
+														          WHERE X1.PRE_CODE = 'L28'
+														            AND X1.CODE = A.RST_VAL
+		                                                       )
+		       ELSE RST_VAL
+		        END AS RST_VAL,
+		       (
+		        SELECT CODE_NAME
+		          FROM COM_CODE_DTL X1
+		         WHERE X1.PRE_CODE = 'L11'
+		           AND X1.CODE = A.ITM_JDG
+		       ) AS ITM_JDG_NM
+		  FROM AR_ITM A
+		  LEFT JOIN AR_REQ B ON A.REQ_NO = B.REQ_NO
+	     WHERE A.REQ_NO = #{reqNo}
+		   AND A.SMP_NO = #{smpNo}
+	</select>
+
+	<select id="ra04.selectReqCmt" parameterType="egovMap" resultType="egovMap">
+		SELECT REQ_NO,
+		       CHRG_CMT,
+		       QULT_CMT,
+		       CHIF_CMT,
+		       MANAGT_CMT,
+		       CHRG_DATE,
+		       QULT_DATE,
+		       CHIF_CMT_DATE,
+		       MANAGT_DATE,
+		       CHRG_ID,
+		       QULT_ID,
+		       MANAGT_ID,
+		       CHIF_ID
+		  FROM AR_REQ_CMT
+		 WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<update id="ra04.updateReqCmt">
+		MERGE INTO AR_REQ_CMT A
+		USING DUAL
+		   ON ( REQ_NO = #{reqNo} )
+		WHEN NOT MATCHED THEN
+		INSERT(
+			REQ_NO, MANAGT_CMT, MANAGT_ID
+		)VALUES(
+			#{reqNo}, #{managtCmt}, #{userId}
+		)
+		WHEN MATCHED THEN
+		UPDATE
+		   SET MANAGT_CMT  = #{managtCmt}
+		     , MANAGT_ID   = #{userId}
+	</update>
+
+</mapper>

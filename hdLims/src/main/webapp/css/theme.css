@@ -1,0 +1,200 @@
+/*드래그CSS*/
+::selection {background:#face00; color:#fff;}
+
+/*테이블01 CSS*/
+table.tb01 {width:100%; border-top: 1px solid #77a2eb; line-height: 13px;}
+.tb01 th {color:#333; background:#f6f7ff; font-size:13px; font-weight: bold; padding:8px; text-align:left; vertical-align:middle; Letter-spacing:1px; padding-left: 13px;}
+.tb01 tr {color:#666; font-size:16px; font-weight:normal; text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1);}
+.tb01 tr:hover td {background:#eaebf4;}
+.tb01 tr:last-child {border-bottom: 1px solid #e6e6e6;} .tb01 tr:last-child td {border-bottom: 0px;}
+.tb01 tr:nth-child(even) td {background:#f9f9f9;} .tb01 tr:nth-child(even):hover td {background:#eaebf4;}
+.tb01 td {font-family:'NanumGothic'; color:#555; background:#FFFFFF; padding:8px; text-align:left; vertical-align:middle; font-weight:300; font-size:12px; Letter-spacing:1px; padding-left: 8px;}
+
+.tb01.close {background: #999;}
+
+/*테이블02 CSS*/
+table.tb02 {width:100%; border-top: 1px solid #77a2eb; line-height: 13px;}
+.tb02 th {width:133px; color:#333; background:#f6f7ff; font-size:13px; font-weight: bold; padding:8px; text-align:left; vertical-align:middle; Letter-spacing:1px; padding-left:13px;}
+.tb02 tr {color:#666; font-size:16px; font-weight:normal; text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1); border-bottom:1px solid #dedede;}
+.tb02 td {font-family:'NanumGothic'; color:#555; background:#FFFFFF; padding:6px; text-align:left; vertical-align:middle; font-weight:300; font-size:12px; Letter-spacing:1px; padding-left:8px; overflow: hidden;}
+
+
+/*테이블03 CSS*/
+table.tb03 {width:100%; border-top: 1px solid #77a2eb !important; line-height: 13px;}
+.tb03 th {color:#333; font-size:13px; font-weight: bold; text-align:left; vertical-align:middle; Letter-spacing:1px; padding:8px; padding-left:13px; border-left:1px solid #dedede; border-right:1px solid #dedede; box-sizing: border-box;}
+.tb03 thead th {background:#f6f7ff;}
+.tb03 tbody th {background:#f6f7ff; /*background:#fff;*/}
+.tb03 tr {color:#666; font-size:16px; font-weight:normal; text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1); border-bottom:1px solid #dedede;}
+.tb03 td {font-family:'NanumGothic'; color:#555; background:#FFFFFF; padding:6px; text-align:left; vertical-align:middle; font-weight:300; font-size:12px; Letter-spacing:1px; border-left:1px solid #dedede; border-right:1px solid #dedede; padding-left:13px;}
+
+table.lHClose {line-height: 20px !important;}
+
+.tb03.lH01 {line-height: 13px;}
+
+/*테이블03_2 CSS*/
+table.tb03_2 {width:100%; border-top: 1px solid #77a2eb !important; line-height: 13px;}
+.tb03_2 th {color:#333; font-size:13px; font-weight: bold; text-align:left; vertical-align:middle; Letter-spacing:1px; padding:8px; padding-left:13px; border-left:1px solid #dedede; border-right:1px solid #dedede; box-sizing: border-box;}
+.tb03_2 thead th {background:#f6f7ff;}
+.tb03_2 tbody th {background:#fff; /*background:#fff;*/}
+.tb03_2 tr {color:#666; font-size:16px; font-weight:normal; text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1); border-bottom:1px solid #dedede;}
+.tb03_2 td {font-family:'NanumGothic'; color:#555; background:#FFFFFF; padding:8px; text-align:left; vertical-align:middle; font-weight:300; font-size:12px; Letter-spacing:1px; border-left:1px solid #dedede; border-right:1px solid #dedede; padding-left:13px;}
+
+/*테이블04 CSS*/
+table.tb04 {width:100%; border-top: 1px solid #dedede !important;}
+.tb04 th {color:#333; font-size:13px; font-weight: bold; text-align:left; vertical-align:middle; Letter-spacing:1px; padding:8px; padding-left:13px; border-left:1px solid #dedede; border-right:1px solid #dedede; box-sizing: border-box;}
+.tb04 thead th {background:#f6f7ff;}
+.tb04 tbody th {background:#f6f7ff; /*background:#fff;*/}
+.tb04 tr {color:#666; font-size:16px; font-weight:normal; text-shadow: 0 1px 1px rgba(256, 256, 256, 0.1); border-bottom:1px solid #dedede;}
+.tb04 td {font-family:'NanumGothic'; color:#555; background:#FFFFFF; padding:8px; text-align:left; vertical-align:middle; font-weight:300; font-size:12px; Letter-spacing:1px; border-left:1px solid #dedede; border-right:1px solid #dedede; padding-left:13px;}
+
+
+/*테이블 기타*/
+.ensTh {/*color:#f3565d !important;*/}
+.ensTh:after {content: " * "; position: relative; top:4px; color:#f3565d !important;}
+
+/*탭CSS*/
+
+/*팝업CSS*/
+.popup_bg {display:none; position:fixed; z-index:997; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6);}
+.popup {display:none; position:fixed; z-index:998; top:0; left:0; background:#fff;}
+.popup {width:200px; padding:12px 12px 12px 12px; box-sizing:border-box;}
+.onday_close {cursor:pointer;}
+input[type="reset"] {min-width:58px; height: 24px; outline:0; border:0; color:#fff; background: #999; font-family:'NotoSansKR-Thin-Hestia'; padding:0 10px 0 10px; font-size: 12px; transition-duration:0.5s;}
+input[type="reset"]:hover {background:#777; transition-duration:1s;}
+
+/*공통아이콘*/
+
+/*텍스트박스CSS*/
+textarea {border-radius: 2.5px; outline:0; border:1px solid #ddd; padding:10px; transition-duration:0.5s; box-sizing: border-box; font-size: 12px; color:#333; width:100% !important; min-height:150px;}
+textarea:focus {border:1px solid #348dcc; transition-duration:0.5s;}
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="search"], input[type="url"],
+input[type="month"], input[type="date"], input[type="datetime-local"], input[type="number"], input[type="week"], input[type="time"] {height:24px; line-height: 24px; border-radius: 2.5px; outline:0; border:1px solid #ddd; text-indent:5px; transition-duration:0.5s; box-sizing: border-box; font-size: 12px; color:#333; display: inline-block; position: relative; top:0px;}
+
+@media screen and (-webkit-min-device-pixel-ratio:0) {
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="search"], input[type="url"],
+input[type="month"], input[type="date"], input[type="datetime-local"], input[type="number"], input[type="week"], input[type="time"] {position: relative; top:-1px;}
+}
+
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="tel"]:focus, input[type="search"]:focus, input[type="url"]:focus, input[type="month"]:focus, input[type="date"]:focus, input[type="datetime-local"]:focus, input[type="number"]:focus, input[type="week"]:focus, input[type="time"]:focus {border:1px solid #348dcc; transition-duration:0.5s;}
+input[type="month"], input[type="date"], input[type="datetime-local"], input[type="week"], input[type="time"]  {text-indent:4px; padding-top: 2px;}
+
+/*셀렉트CSS*/
+form {border:0; outline:0; appearance: none; -webkit-appearance: none; -moz-appearance: none; -ms-appearance: none;}
+select {height:24px;  line-height: 24px; border-radius: 2.5px; border:1px solid #ddd; outline:0; box-sizing: border-box; font-size: 12px; color:#333; padding-left:5px; box-sizing: border-box; display: inline-block;}
+select::-ms-expand {transform:scale(0.6); padding-right:4px; background:rgba(255,255,255,0); color:#333; border:0; outline:0; position: relative; top:-2px;}
+select:after {padding-right:20px; content:'▲'; color: #fff; line-height:1; font-size:10px;}
+optgroup, option {background:#fff; color:#666; border:0; outline:0;}
+
+/*버튼CSS*/
+input[type="submit"], input[type="button"] {min-width:58px; height: 24px; outline:0; border:0; color:#fff; background: #1fa7c5; font-family:'NotoSansKR-Thin-Hestia'; padding:0 10px 0 10px; font-size: 12px; transition-duration:0.5s;}
+input[type="submit"]:hover, input[type="button"]:hover {background: #1091ad; transition-duration:0.5s;}
+button.tbBtn {min-width:58px; height: 24px; outline:0; border:0; color:#fff; background: #77a2eb; font-family:'NotoSansKR-Thin-Hestia'; padding:0 10px 0 10px; font-size: 12px; transition-duration:0.5s;}
+button.tbBtn:hover {background: #598de4; transition-duration:0.5s;}
+
+/*속성인풋*/
+input[readonly] {background: #f5f5f5; border:1px solid #ddd;}
+input[readonly]:focus {border:1px solid #ddd;}
+input:-ms-input-placeholder { color: #999; }
+input::-webkit-input-placeholder { color: #999; }
+input::-moz-placeholder { color: #999; }
+input::-moz-placeholder { color: #999; }
+select[disabled] {background: rgb(235, 235, 228); border:1px solid #ddd;}
+
+input[type="radio"], input[type="checkbox"] {position: relative; top: 3px;}
+
+/*버튼CSS-기타*/
+input[type="submit"].oneBtn, input[type="button"].oneBtn {padding:0; width:24px; height:24px; font-size: 6px !important; outline:0; border:0; color:#fff; background: #77a2eb font-family:'NotoSansKR-Thin-Hestia'; transition-duration:0.5s;}
+input[type="submit"].oneBtn:hover, input[type="button"].oneBtn:hover {background:#598de4; transition-duration:0.5s;}
+button.oneBtn {padding:0; width:24px; height:24px; font-size: 6px !important; position: relative; overflow: hidden; vertical-align:top !important; outline:0; border:0; color:#fff; background: #1fa7c5; font-family:'NotoSansKR-Thin-Hestia'; transition-duration:0.5s;}
+button.oneBtn:hover {background:#1091ad; transition-duration:0.5s;}
+.oneBtnIco {display:table-cell !important; vertical-align:middle !important; margin:0 auto; box-sizing: border-box;}
+button.cirBtn {width:23px; height:23px; border-radius: 50%;}
+
+
+/*팝업Div 버튼 SCC(알람, 결재)*/
+button.alertBtn {width:100%; min-width:58px; height: 24px; outline:0; border:0; color:#fff; background: #77a2eb; font-family:'NotoSansKR-Thin-Hestia'; padding:0 10px 0 10px; font-size: 12px; transition-duration:0.5s;}
+button.alertBtn:hover {background: #598de4; transition-duration:0.5s;}
+
+
+button.bbsPageBtn {width:26px; height:23px; outline:0; border:0; background: #d4d4d4; color:#888888;}
+
+button[type="submit"] {background:#77a2eb; transition-duration:1s;}
+button[type="submit"]:hover {background:#598de4; transition-duration:1s;}
+button[type="reset"] {background:#acacac; margin-left:5px; transition-duration:1s;}
+button[type="reset"]:hover {background:#9b9b9b; transition-duration:1s;}
+
+/*아코디언*/
+.alertBtn {width:100%; height:36px; display:block; border: 1px solid #ccc; background:#f5f5f5; line-height:36px; color:#666; text-indent:10px; position: relative; transition-duration:0.5s; cursor:pointer;}
+.alertBtn:hover {background:#ddd; transition-duration:0.5s;}
+.alertBtn:after {content: "+"; position: absolute; right:10px; font-size: 20px !important;}
+
+.acoBtn {border:1px solid #ddd; border-top:0px; padding:15px; padding-top:0; box-sizing: border-box; margin-bottom:15px; position:relative;}
+#alertDiv {/*height: 825px !important;*/ overflow: hidden;}
+#apprDiv {/*height: 625px !important;*/  overflow: hidden;}
+#smsDiv {overflow: hidden;}
+
+.thAccordion {cursor: pointer;}
+.thAccordion:after {content: " ▼ "; position: relative; float: right; cursor: pointer;}
+.thAccordion.active:after {content: " ▲ "; position: relative; float: right; cursor: pointer;}
+
+
+.raBtn10 {position:absoute; left:0; margin-left:auto; right:0; margin-right:auto;}
+.raBtn{width:35px; height:35px; border-radius: 50%; background:#fff; border:1px solid #999; color:#666; text-align: center; line-height: 33px; font-family:'NanumGothic' !important; cursor: pointer; transition-duration:0.5s; outline: 0;}
+.raBtn:hover  {width:35px; height:35px; border-radius: 50%;  border:1px solid #999; background:#ddd;  color:#666; text-align: center; line-height: 33px; font-family:'NanumGothic' !important; cursor: pointer; transition-duration:0.5s;}
+.udBtn{width:30px; height:30px; border-radius: 50%; background:#fff; border:1px solid #999; color:#666; text-align: center; line-height: 25px; font-family:'NanumGothicBold' !important; cursor: pointer; transition-duration:0.5s;}
+.udBtn:hover  {width:30px; height:30px; border-radius: 50%;  border:1px solid #999; background:#ddd;  color:#666; text-align: center; line-height: 30px; font-family:'NanumGothicBold' !important; cursor: pointer; transition-duration:0.5s;}
+
+/*탭*/
+.tab {position:relative; width:100%;}
+.tab ul {width:100%; height:39px; display:inline-block; list-style:none; border-bottom:1px solid #cbcbcb;}
+.tab li {display:block; float:left; /*min-width:80px;*/ padding:0 24px 0 24px; height:39px; line-height:39px;}
+.tab .tab_list {width:100%;} /*탭 선택시 나오는부분*/
+.tab .port_back {background-color: #fff; color:#333 !important; border: 1px solid #cbcbcb; border-bottom:0px; transition-duration:0.5s;}
+.tab .port_back:hover {transition-duration:0.5s;}
+.tab_menu {background-color: #fff; color:#999; text-align:center; transition-duration:0.5s; cursor:pointer;}
+.tab_menu:hover {background-color: #f3f3f3; color:#333; transition-duration:0.5s;}
+.tab_sub {/*border: 1px solid #51bbff; padding: 15px; box-sizing: border-box;8/ transition-duration:0.5s;*/}
+
+/*캘린더*/
+.calTb th {width:20%;}
+.calTb td span {margin-right: 10px;}
+.calNum {display: inline-block; background: #77a2eb; color:#fff; padding: 1px 5px 1px 5px; border-radius: 5px;}
+.calDesc {display: inline-block;  background: #f6a800; color:#fff; padding: 1px 5px 1px 5px; border-radius: 5px;}
+
+/*grid img add*/
+.grid-icon-diar {
+	display: inline-block;
+	width: 16px;
+	height: 24px;
+	margin-right: 4px;
+	vertical-align: middle;
+	background-size: 16px;
+	background: url(../img/search.png) no-repeat 50% 50%;
+}
+.grid-icon-file {
+	display: inline-block;
+	width: 16px;
+	height: 24px;
+	margin-right: 4px;
+	vertical-align: middle;
+	background-size: 16px;
+	background: url(../img/add_file.png) no-repeat 50% 50%;
+}
+.grid-icon-file-del {
+	display: inline-block;
+	width: 16px;
+	height: 24px;
+	margin-right: 4px;
+	vertical-align: middle;
+	background-size: 16px;
+	background: url(../img/del.png) no-repeat 50% 50%;
+}
+.pull-img-right {
+  float: right;
+}
+.pull-img-left {
+  float: left;
+}
+.gridMinH {
+	min-height: 500px;
+}

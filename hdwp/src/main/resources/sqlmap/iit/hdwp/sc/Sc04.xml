@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sc04">
+	<select id="sc04.selectTprtMsrList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          D.TPRT_MSR_IDX
+        , D.BRAND_MST_CD
+        , M.BROFC
+        , C2.CODE_NAME AS BROFC_NM
+        , M.DIARY_CHCK_DT
+        , BI.BRAND_NM
+        , D.JDG_SE
+        , C.CODE_NAME AS JDG_NM
+        , D.RFGA_MIN_SPEC
+        , D.RFGA_MAX_SPEC
+        , D.RFGA01
+        , D.RFGA02
+        , D.RFGA03
+        , D.RFGA04
+        , D.RFGA05
+        , D.RFGA06
+        , D.RFGA07
+        , D.RFGA08
+        , D.RFGA09
+        , D.RFGA10
+        , D.FREZ_MIN_SPEC
+        , D.FREZ_MAX_SPEC
+        , D.FREZ01
+        , D.FREZ02
+        , D.FREZ03
+        , D.FREZ04
+        , D.FREZ05
+        , D.FREZ06
+        , D.FREZ07
+        , D.FREZ08
+        , D.FREZ09
+        , D.FREZ10
+        , C3.CODE_NAME AS BAN_KND_NM
+        , D.ETC
+        FROM SC_TPRT_MSR_DTL D
+        LEFT JOIN SC_TPRT_MSR M ON D.TPRT_MSR_IDX = M.TPRT_MSR_IDX
+        LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P05' AND C2.CODE = M.BROFC
+        LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+        LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = D.JDG_SE
+        LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+		<where>
+			<if test='brofc != null and brofc != ""'>
+        		AND M.BROFC = #{brofc}
+        	</if>
+			<if test='brandMstCd != null and brandMstCd != ""'>
+				AND D.BRAND_MST_CD = #{brandMstCd}
+			</if>
+			<if test='banKnd != null and banKnd != ""'>
+				AND K.BAN_KND = #{banKnd}
+			</if>
+			<if test='brandNm != null and brandNm != ""'>
+				AND UPPER(BI.BRAND_NM) LIKE '%' || UPPER(#{brandNm}) || '%'
+			</if>
+			<if test='jdgSe != null and jdgSe != ""'>
+				AND D.JDG_SE = #{jdgSe}
+			</if>
+			<if test='(searchDate1 != null and searchDate1 != "") or (searchDate2 != null and searchDate2 != "")'>
+	     		AND M.DIARY_CHCK_DT BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+	     	</if>
+
+	     	<!-- 보기권한 -->
+	     	<choose>
+				<!-- 보기 권한중 그린푸드 직영점만 조회한다 2017-02-02 권한이 2번일경우 -->
+				<when test="viewRole != null and viewRole == 2">
+					AND BM.DRTOPR_YN = 'Y'
+				</when>
+			</choose>
+	     	<!-- //보기권한 -->
+
+		</where>
+		ORDER BY NVL(M.UPDATE_DATE, M.CREATE_DATE) DESC, M.DIARY_CHCK_DT DESC, M.BROFC
+	</select>
+	<select id="sc04.selectSc0401IDetail" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  M.TPRT_MSR_IDX
+        , M.BROFC
+        , C.CODE_NAME AS BROFC_NM
+        , M.DIARY_CHCK_DT
+        , M.DIARY_CHCK_ID
+        , U.USER_NM AS DIARY_CHCK_NM
+        , M.CREATE_ID
+        FROM SC_TPRT_MSR M
+        LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P05' AND C.CODE = M.BROFC
+        LEFT JOIN SM_USER_VIEW U ON M.DIARY_CHCK_ID = U.USER_ID
+		WHERE M.TPRT_MSR_IDX = #{tprtMsrIdx}
+	</select>
+	<delete id="sc04.deleteScTprtMsrDtlAll" parameterType="egovMap">
+		DELETE SC_TPRT_MSR_DTL
+		WHERE TPRT_MSR_IDX = #{tprtMsrIdx}
+	</delete>
+	<delete id="sc04.deleteScTprtMsr" parameterType="egovMap">
+		DELETE SC_TPRT_MSR
+		WHERE TPRT_MSR_IDX = #{tprtMsrIdx}
+	</delete>
+	<update id="sc04.updateScTprtMsr" parameterType="egovMap">
+		UPDATE SC_TPRT_MSR SET
+		  BROFC = #{brofc}
+		, DIARY_CHCK_DT = #{diaryChckDt}
+		, DIARY_CHCK_ID = #{diaryChckId}
+		, UPDATE_ID = #{userId}
+		, UPDATE_DATE = SYSDATE
+		WHERE TPRT_MSR_IDX = #{tprtMsrIdx}
+	</update>
+	<insert id="sc04.insertScTprtMsr" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="tprtMsrIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(TPRT_MSR_IDX)),0)+1 FROM SC_TPRT_MSR
+		</selectKey>
+		INSERT INTO SC_TPRT_MSR (
+			  TPRT_MSR_IDX
+			, BROFC
+			, DIARY_CHCK_DT
+			, DIARY_CHCK_ID
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{tprtMsrIdx}
+			, #{brofc}
+			, #{diaryChckDt}
+			, #{diaryChckId}
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<delete id="sc04.delScTprtMsrDtl" parameterType="egovMap">
+		DELETE SC_TPRT_MSR_DTL
+		WHERE TPRT_MSR_IDX = #{tprtMsrIdx} AND BRAND_MST_CD IN (
+       	<foreach collection="delGridList" item="item" separator=",">
+        	#{item.brandMstCd}
+        </foreach>
+		)
+	</delete>
+	<insert id="sc04.insertScTprtMsrDtl" parameterType="egovMap">
+		<foreach collection="addGridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO SC_TPRT_MSR_DTL (
+				  TPRT_MSR_IDX
+				, BRAND_MST_CD
+				, JDG_SE
+				, RFGA_MIN_SPEC
+				, RFGA_MAX_SPEC
+				, RFGA01
+				, RFGA02
+				, RFGA03
+				, RFGA04
+				, RFGA05
+			    , RFGA06
+		        , RFGA07
+		        , RFGA08
+		        , RFGA09
+		        , RFGA10
+				, FREZ_MIN_SPEC
+				, FREZ_MAX_SPEC
+				, FREZ01
+				, FREZ02
+				, FREZ03
+				, FREZ04
+				, FREZ05
+		        , FREZ06
+		        , FREZ07
+		        , FREZ08
+		        , FREZ09
+		        , FREZ10
+		        , ETC
+			) VALUES (
+			      #{tprtMsrIdx}
+				, #{item.brandMstCd}
+				, #{item.jdgSe}
+				, #{item.rfgaMinSpec}
+				, #{item.rfgaMaxSpec}
+				, #{item.rfga01}
+				, #{item.rfga02}
+				, #{item.rfga03}
+				, #{item.rfga04}
+				, #{item.rfga05}
+				, #{item.rfga06}
+				, #{item.rfga07}
+				, #{item.rfga08}
+				, #{item.rfga09}
+				, #{item.rfga10}
+				, #{item.frezMinSpec}
+				, #{item.frezMaxSpec}
+				, #{item.frez01}
+				, #{item.frez02}
+				, #{item.frez03}
+				, #{item.frez04}
+				, #{item.frez05}
+				, #{item.frez06}
+				, #{item.frez07}
+				, #{item.frez08}
+				, #{item.frez09}
+				, #{item.frez10}
+				, #{item.etc}
+			)
+		</foreach>
+	</insert>
+	<update id="sc04.updateScTprtMsrDtl" parameterType="egovMap">
+		BEGIN
+		<foreach collection="updateGridList" item="item" separator=";" index="index">
+			UPDATE SC_TPRT_MSR_DTL
+			<set>
+				  JDG_SE = #{item.jdgSe}
+				, RFGA_MIN_SPEC = #{item.rfgaMinSpec}
+				, RFGA_MAX_SPEC = #{item.rfgaMaxSpec}
+				, RFGA01 = #{item.rfga01}
+				, RFGA02 = #{item.rfga02}
+				, RFGA03 = #{item.rfga03}
+				, RFGA04 = #{item.rfga04}
+				, RFGA05 = #{item.rfga05}
+				, RFGA06 = #{item.rfga06}
+				, RFGA07 = #{item.rfga07}
+				, RFGA08 = #{item.rfga08}
+				, RFGA09 = #{item.rfga09}
+				, RFGA10 = #{item.rfga10}
+				, FREZ_MIN_SPEC = #{item.frezMinSpec}
+				, FREZ_MAX_SPEC = #{item.frezMaxSpec}
+				, FREZ01 = #{item.frez01}
+				, FREZ02 = #{item.frez02}
+				, FREZ03 = #{item.frez03}
+				, FREZ04 = #{item.frez04}
+				, FREZ05 = #{item.frez05}
+				, FREZ06 = #{item.frez06}
+				, FREZ07 = #{item.frez07}
+				, FREZ08 = #{item.frez08}
+				, FREZ09 = #{item.frez09}
+				, FREZ10 = #{item.frez10}
+				, ETC = #{item.etc}
+			</set>
+			<where>
+				TPRT_MSR_IDX = #{tprtMsrIdx} AND BRAND_MST_CD = #{item.brandMstCd}
+			</where>
+		</foreach>
+		;END;
+	</update>
+	<select id="sc04.selectSc0401IDetailList"  parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.TPRT_MSR_IDX
+		, BM.BRAND_TEAM_SE
+		, C2.CODE_NAME AS BRAND_TEAM_NM
+		, D.BRAND_MST_CD
+		, BI.BRAND_NM
+		, D.JDG_SE
+		, C.CODE_NAME AS JDG_NM
+		, D.RFGA_MIN_SPEC
+		, D.RFGA_MAX_SPEC
+        , D.RFGA01
+        , D.RFGA02
+        , D.RFGA03
+        , D.RFGA04
+        , D.RFGA05
+        , D.RFGA06
+        , D.RFGA07
+        , D.RFGA08
+        , D.RFGA09
+        , D.RFGA10
+        , D.FREZ_MIN_SPEC
+        , D.FREZ_MAX_SPEC
+        , D.FREZ01
+        , D.FREZ02
+        , D.FREZ03
+        , D.FREZ04
+        , D.FREZ05
+        , D.FREZ06
+        , D.FREZ07
+        , D.FREZ08
+        , D.FREZ09
+        , D.FREZ10
+        , C3.CODE_NAME AS BAN_KND_NM
+        , D.ETC
+		FROM SC_TPRT_MSR_DTL D
+		LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P24' AND C.CODE = D.JDG_SE
+		LEFT JOIN SM_BRAND_MST BM ON BM.BRAND_MST_CD = D.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C2 ON C2.PRE_CODE = 'P06' AND C2.CODE = BM.BRAND_TEAM_SE
+		LEFT JOIN SM_BRAND_INFO BI ON BI.BRAND_CD = BM.BRAND_CD
+		LEFT JOIN SM_BAN_KND K ON K.BRAND_MST_CD = BM.BRAND_MST_CD
+		LEFT JOIN COM_CODE_DTL C3 ON C3.PRE_CODE = 'P07' AND C3.CODE = K.BAN_KND
+		WHERE D.TPRT_MSR_IDX = #{tprtMsrIdx}
+	</select>
+	<select id="sc04.sc0401ICheckSave" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		TPRT_MSR_IDX
+		FROM SC_TPRT_MSR
+		WHERE BROFC = #{brofc} AND DIARY_CHCK_DT = #{diaryChckDt} AND DIARY_CHCK_ID = #{diaryChckId}
+	</select>
+</mapper>

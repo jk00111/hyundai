@@ -1,0 +1,67 @@
+html, body {width:100%; height:100%;} body {width:100%; height:100%;}
+#wrap {width: 100%; height: 100%;}
+/*슬라이드 이미지*/
+#Slider {width:100%; height:100%; z-index: 0;}
+.visualImg {width:100%; height:100%; position: fixed;}
+.visualImg01 {background: url(../img/loginBg01.png) center center;}
+.visualImg02 {background: url(../img/loginBg03.png) center center;}
+.visualImg03 {background: url(../img/loginBg02.png) center center;}
+
+
+/*로긴박스아레아*/
+.loginWrap {width:315px; height:420px; position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; left:0; margin-left:auto; right:0; margin-right:auto; z-index: 500;}
+.loginBoxArea {width:315px; padding-top:1px; padding-bottom:15px; display: block; background: #fff; position: relative;}
+
+/*로긴로고*/
+.loginLogo {width:362px; height:26px; margin: 0 auto; transform:scale(0.85, 0.85); }
+
+/*탭*/
+#tab {position:relative;}
+#tab ul {display:inline-block; list-style:none;}
+#tab li {width:196px; height:37px; display:inline-block; float:left; /*min-width:80px;*/ line-height:37px; box-sizing: border-box; background-color: #1fa7c5; color:#fff;}
+#tab .port_back {background-color: #fff; color:#444 !important; transition-duration:0.5s;}
+#tab .port_back:hover {transition-duration:0.5s;}
+.tab_menu {background-color: #fff; color:#999; text-align:center; transition-duration:0.5s; cursor:pointer;}
+.tab_menu:hover {background-color: #f3f3f3; color:#333; transition-duration:0.5s;}
+.tab_sub {/*border: 1px solid #51bbff; padding: 15px; box-sizing: border-box;*/ transition-duration:0.5s;}
+.tab_sub1 { height:270px;  background: #fff;}
+.tab_sub2 { height:177px;  background: #fff;}
+
+/*로긴타이틀*/
+.loginTit {text-align: center; margin-top:12px;}
+.loginTit dd {margin-top:0; margin-bottom: 20px; font-family:'NanumGothic'; }
+.loginTitDt02 {display: none;}
+.loginTitDt01 {display: block;}
+
+/*로긴폼*/
+.loginForm {width:315px; margin:0 auto;}
+input[type="text"] {margin-bottom: 14px; background: #f9f9f9 url(../img/loginIdIco.png) no-repeat 10px center;}
+input[type="text"]:focus {margin-bottom: 14px; background: #fff url(../img/loginIdIco_on.png) no-repeat 10px center;}
+input[type="password"] {margin-bottom: 14px; background: #f9f9f9 url(../img/loginPassIco.png) no-repeat 12px center;}
+input[type="password"]:focus {margin-bottom: 14px; background: #fff url(../img/loginPassIco_on.png) no-repeat 12px center;}
+input[type="text"], input[type="email"], input[type="password"], input[type="tel"], input[type="search"], input[type="url"], input[type="month"], input[type="date"], input[type="datetime-local"], input[type="number"], input[type="week"], input[type="time"] {width:295px; height:39px !important; line-height: 39px !important; border-radius: 2.5px; outline:0; border:1px solid #eee !important; text-indent:10px; transition-duration:0.5s; box-sizing: border-box; font-size: 12px; color:#999 !important; padding-left:28px !important; font-size: 12px; margin-left: 10px;}
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="tel"]:focus, input[type="search"]:focus, input[type="url"]:focus, input[type="month"]:focus, input[type="date"]:focus, input[type="datetime-local"]:focus, input[type="number"]:focus, input[type="week"]:focus, input[type="time"]:focus {border:1px solid #1fa7c5 !important; transition-duration:0.5s; color:#999 !important; }
+
+input[type=checkbox] {visibility: hidden; position: absolute;}
+input[type=checkbox] + label:before {height:14px; width:14px; content: " "; display:inline-block; vertical-align: baseline; border:1px solid #bbb !important; background:#fff; box-sizing: border-box; margin-top:6px; margin-left: -8px;}
+input[type=checkbox]:checked + label:before {background:#6881de; border:0px;}
+.chcLab span {padding:0 0 0 5px; position: relative; bottom:3px; font-size:12px; }
+
+button {outline:0; border:0; color:#fff; padding:0 15px 0 15px; border-radius: 2.5px; width:295px; height:39px; outline:0; border:0; color:#fff; background:#1fa7c5 !important; transition-duration:1s; font-size: 12px; line-height: 39px; font-family:'NanumGothic'; cursor: pointer; font-size: 15px; margin-left: 10px;}}
+button:hover {background:#1092ae !important; transition-duration:1s;}
+
+/*푸터*/
+.loginFooter {margin-top:5px; color:#fff; text-align: center; font-size: 10px; font-family:'NanumGothic'; }
+
+
+h3 {font-size: 25px !important;}
+
+/*
+@media (max-width:600px) {
+.loginTitDt02 {display: block;}
+.loginTitDt01 {display: none;}
+#tab {display: none;}
+.tab_sub1 { padding-top:1px; padding-bottom:20px; height:268px;  background: #fff;}
+h3 {font-size: 25px !important;}
+}
+*/

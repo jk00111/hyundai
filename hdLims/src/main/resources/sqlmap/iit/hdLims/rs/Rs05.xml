@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs05">
+	<select id="selectRs0501Plist" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			  M.MDUM_CD
+			, M.MDUM_NM
+			, M.MDUM_BRAND_NM
+			, M.DEL_YN
+			, DECODE(M.DEL_YN, 'Y', 'N', 'Y') AS USE_YN
+			, M.CHNG_ID
+			, V.USER_NM AS CHNG_NM
+			, TO_CHAR(M.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+		FROM RS_MDUM M
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.CHNG_ID
+		<where>
+			<if test='mdumNm != null and mdumNm != ""'>
+				AND UPPER(M.MDUM_NM) LIKE '%' || UPPER(#{mdumNm}) || '%'
+			</if>
+			<if test='mdumBrandNm != null and mdumBrandNm != ""'>
+				AND UPPER(M.MDUM_BRAND_NM) LIKE '%' || UPPER(#{mdumBrandNm}) || '%'
+			</if>
+			<if test='delYn != null and delYn != ""'>
+				AND M.DEL_YN = #{delYn}
+			</if>
+		</where>
+		ORDER BY M.CHNG_DATE DESC
+	</select>
+	<insert id="insertRs0501P" parameterType="egovMap">
+		INSERT INTO RS_MDUM (
+			  MDUM_CD
+			, MDUM_NM
+			, MDUM_BRAND_NM
+			, DEL_YN
+			, CHNG_ID
+			, CHNG_DATE
+		) VALUES (
+			  (SELECT LPAD(NVL(MAX(TO_NUMBER(MDUM_CD)),0)+1,4,'0') FROM RS_MDUM)
+			, #{mdumNm}
+			, #{mdumBrandNm}
+			, #{delYn}
+			, #{userId}
+			, SYSDATE
+		)
+	</insert>
+	<update id="updateRs0501P" parameterType="egovMap">
+		UPDATE RS_MDUM SET
+			  MDUM_NM = #{mdumNm}
+			, MDUM_BRAND_NM = #{mdumBrandNm}
+			, DEL_YN = #{delYn}
+			, CHNG_ID = #{userId}
+			, CHNG_DATE = SYSDATE
+		WHERE MDUM_CD = #{mdumCd}
+	</update>
+	<select id="selectRs0501Mlist" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			  M.MDUM_CD
+			, R.MDUM_NM
+			, R.MDUM_BRAND_NM
+			, DECODE(R.DEL_YN, 'Y', 'N', 'Y') AS DEL_YN
+			, M.MAKE_DT
+			, M.MAKE_QY
+			, M.MAKE_ID
+			, V2.USER_NM AS MAKE_NM
+			, M.CSTD_MTH_SE
+			, M.MAKE_LOT_NO
+			, M.LOT_NO
+			, M.MDUM_MAKE_IDX
+			, M.ETC
+			, M.CHNG_ID
+			, V.USER_NM AS CHNG_NM
+			, TO_CHAR(M.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+			, M.MDUM_DIAR_IDX
+			, D.SKIL_ID
+			, V3.USER_NM AS SKIL_NM
+			, TO_CHAR(D.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE
+		FROM RS_MDUM_MAKE M
+		LEFT JOIN RS_MDUM R ON R.MDUM_CD = M.MDUM_CD
+		LEFT JOIN RS_MDUM_DIAR D ON D.MDUM_DIAR_IDX = M.MDUM_DIAR_IDX
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = M.CHNG_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = M.MAKE_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = D.SKIL_ID
+		<where>
+			<if test='cstdMthSe != null and cstdMthSe != ""'>
+				AND M.CSTD_MTH_SE = #{cstdMthSe}
+			</if>
+			<if test='delYn != null and delYn != ""'>
+				AND R.DEL_YN = #{delYn}
+			</if>
+			<if test='mdumNm != null and mdumNm != ""'>
+				AND UPPER(R.MDUM_NM) LIKE '%' || UPPER(#{mdumNm}) || '%'
+			</if>
+			<if test='mdumBrandNm != null and mdumBrandNm != ""'>
+				AND UPPER(R.MDUM_BRAND_NM) LIKE '%' || UPPER(#{mdumBrandNm}) || '%'
+			</if>
+			<if test='lotNo != null and lotNo != ""'>
+				AND UPPER(M.LOT_NO) LIKE '%' || UPPER(#{lotNo}) || '%'
+			</if>
+			<if test='makeNm != null and makeNm != ""'>
+				AND UPPER(V2.USER_NM) LIKE '%' || UPPER(#{makeNm}) || '%'
+			</if>
+			<if test="(makeDt1 != null and makeDt1 != '') or (makeDt2 != null and makeDt2 != '') ">
+	     		AND M.MAKE_DT BETWEEN NVL(#{makeDt1},'0000-01-01') AND NVL(#{makeDt2},'9999-12-31')
+	     	</if>
+	     </where>
+		ORDER BY M.CHNG_DATE DESC, M.MAKE_DT DESC
+	</select>
+	<insert id="insertRs0501M" parameterType="egovMap">
+		INSERT INTO RS_MDUM_MAKE (
+			  MDUM_CD
+			, MAKE_DT
+			, MAKE_QY
+			, MAKE_ID
+			, CSTD_MTH_SE
+			, MAKE_LOT_NO
+			, LOT_NO
+			, MDUM_MAKE_IDX
+			, ETC
+			, CHNG_ID
+			, CHNG_DATE
+			, MDUM_DIAR_IDX
+		) VALUES (
+			  #{mdumCd}
+			, #{makeDt}
+			, #{makeQy}
+			, #{makeId}
+			, #{cstdMthSe}
+			, #{makeLotNo}
+			, #{lotNo}
+			, (SELECT NVL(MAX(MDUM_MAKE_IDX),0)+1 FROM RS_MDUM_MAKE) <!-- number -->
+			, #{etc}
+			, #{userId}
+			, SYSDATE
+			, #{mdumDiarIdx}
+		)
+	</insert>
+	<update id="updateRs0501M" parameterType="egovMap">
+		UPDATE RS_MDUM_MAKE SET
+			  MAKE_DT = #{makeDt}
+			, MAKE_QY = #{makeQy}
+			, MAKE_ID = #{makeId}
+			, CSTD_MTH_SE = #{cstdMthSe}
+			, MAKE_LOT_NO = #{makeLotNo}
+			, LOT_NO = #{lotNo}
+			, ETC = #{etc}
+			, CHNG_ID = #{userId}
+			, CHNG_DATE = SYSDATE
+			, MDUM_DIAR_IDX = #{mdumDiarIdx}
+		WHERE MDUM_MAKE_IDX = #{mdumMakeIdx}
+	</update>
+	<select id="selectRsMdumDiar" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			  D.MDUM_DIAR_IDX
+			, D.DSPS1_SE
+			, D.DSPS2_SE
+			, D.CUMD1_SE
+			, D.CUMD2_SE
+			, D.CLBH1_SE
+			, D.CLBH2_SE
+			, D.CULT_TPRT
+			, D.NEG_STRIN
+			, D.SUBJECT
+			, D.VERI_DT
+			, D.SKIL_ID
+			, V.USER_NM AS SKIL_NM
+			, D.SKIL_CNFM_DATE
+			, D.CHNG_ID
+			, D.CHNG_DATE
+			, D.PASG_CD
+			, D.FILE_ID
+			, D.SPEC
+			, D.RST_VAL
+			, D.CMPL_DT
+			, D.SUBST_ID
+			, M.MDUM_MAKE_IDX
+			, M.MDUM_CD
+			, M.LOT_NO
+			, M.MAKE_DT
+			, RM.MDUM_NM
+			, D.STATE
+			, PA.STRIN_NNG_NO
+		FROM RS_MDUM_MAKE M
+		LEFT JOIN RS_MDUM RM ON M.MDUM_CD = RM.MDUM_CD
+		LEFT JOIN RS_MDUM_DIAR D ON M.MDUM_DIAR_IDX = D.MDUM_DIAR_IDX
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.SKIL_ID
+		LEFT JOIN RS_STRIN_PASG PA ON PA.PASG_CD = D.PASG_CD
+		WHERE M.MDUM_MAKE_IDX = #{mdumMakeIdx}
+		<if test='mdumDiarIdx != null and mdumDiarIdx != ""'>
+			AND D.MDUM_DIAR_IDX = #{mdumDiarIdx}
+		</if>
+	</select>
+	<select id="selectRsMdumDiarDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.MDUM_DIAR_IDX
+		, D.DIAR_SEQ
+		, D.ANALS_DT
+		, D.MDUM_MAKE_IDX
+		, D.ETC
+		, R.MDUM_CD
+		, M.MDUM_NM
+		, ' ' AS MDUM_IMG
+		, R.MAKE_DT
+		, MD.SPEC
+		, PA.STRIN_NNG_NO
+		FROM RS_MDUM_DIAR_DTL D
+		LEFT JOIN RS_MDUM_MAKE R ON R.MDUM_MAKE_IDX = D.MDUM_MAKE_IDX
+		LEFT JOIN RS_MDUM M ON M.MDUM_CD = R.MDUM_CD
+		LEFT JOIN RS_MDUM_DIAR MD ON MD.MDUM_DIAR_IDX = D.MDUM_DIAR_IDX
+		LEFT JOIN RS_STRIN_PASG PA ON PA.PASG_CD = MD.PASG_CD
+		WHERE D.MDUM_DIAR_IDX = #{mdumDiarIdx}
+	</select>
+	<select id="selectRs0503Plist" parameterType="egovMap" resultType="egovMap">
+        SELECT
+          P.STRIN_MST_CD
+        , M.STRIN_NM
+        , SP.CULT_CNTER_SE
+        , D.CODE_NAME AS CULT_CNTER_NM
+        , SP.STRIN_NO
+        , P.STD_CD
+        , P.WORK_CD
+        , P.PASG_CD
+        , P.STRIN_NNG_NO
+        , SP.CULT_DT
+        , SUBSTR(P.PASG_CD, LENGTH(P.PASG_CD)-1) AS PASG_NO
+        , P.STRIN_USE_DT
+        FROM RS_STRIN_PASG P
+        LEFT JOIN RS_STRIN_PCOU SP ON SP.STRIN_MST_CD = P.STRIN_MST_CD AND SP.PCOU_CD = P.PCOU_CD
+        LEFT JOIN RS_STRIN_MST M ON M.STRIN_MST_CD = P.STRIN_MST_CD
+        LEFT JOIN COM_CODE_DTL D ON D.PRE_CODE = 'L12' AND D.CODE = SP.CULT_CNTER_SE
+        WHERE P.STRIN_USE_DT = #{veriDt}
+        <if test='strinNm != null and strinNm != ""'>
+        	AND UPPER(M.STRIN_NM) LIKE '%' || UPPER(#{strinNm}) || '%'
+        </if>
+        <if test='strinNngNo != null and strinNngNo != ""'>
+        	AND UPPER(P.STRIN_NNG_NO) '%' || UPPER(#{strinNngNo}) || '%'
+        </if>
+        <if test='cultCnterSe != null and cultCnterSe != ""'>
+        	AND SP.CULT_CNTER_SE = #{cultCnterSe}
+        </if>
+        <if test='strinNo != null and strinNo != ""'>
+        	AND UPPER(SP.STRIN_NO) '%' || UPPER(#{strinNo}) || '%'
+        </if>
+        <if test="(cultDt1 != null and cultDt1 != '') or (cultDt2!= null and cultDt2 != '') ">
+     		AND SP.CULT_DT BETWEEN NVL(#{cultDt1},'0000-01-01') AND NVL(#{cultDt2},'9999-12-31')
+     	</if>
+		ORDER BY P.PASG_CD
+	</select>
+	<insert id="insertRsMdumDiar" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="mdumDiarIdx" order="BEFORE">
+			SELECT NVL(MAX(MDUM_DIAR_IDX),0)+1 FROM RS_MDUM_DIAR
+		</selectKey>
+		INSERT INTO RS_MDUM_DIAR (
+			  MDUM_DIAR_IDX
+			, DSPS1_SE
+			, DSPS2_SE
+			, CUMD1_SE
+			, CUMD2_SE
+			, CLBH1_SE
+			, CLBH2_SE
+			, CULT_TPRT
+			, NEG_STRIN
+			, SUBJECT
+			, VERI_DT
+			, SKIL_ID
+			, CHNG_ID
+			, CHNG_DATE
+			, PASG_CD
+			, FILE_ID
+			, SPEC
+			, RST_VAL
+			, CMPL_DT
+		) VALUES (
+			  #{mdumDiarIdx}
+			, #{dsps1Se}
+			, #{dsps2Se}
+			, #{cumd1Se}
+			, #{cumd2Se}
+			, #{clbh1Se}
+			, #{clbh2Se}
+			, #{cultTprt}
+			, #{negStrin}
+			, #{subject}
+			, #{veriDt}
+			, #{skilId}
+			, #{userId}
+			, SYSDATE
+			, #{pasgCd}
+			, #{fileId}
+			, #{spec}
+			, #{rstVal}
+			, #{cmplDt}
+		)
+	</insert>
+	<update id="updateRsMdumDiar" parameterType="egovMap">
+		UPDATE RS_MDUM_DIAR SET
+			  DSPS1_SE = #{dsps1Se}
+			, DSPS2_SE = #{dsps2Se}
+			, CUMD1_SE = #{cumd1Se}
+			, CUMD2_SE = #{cumd2Se}
+			, CLBH1_SE = #{clbh1Se}
+			, CLBH2_SE = #{clbh2Se}
+			, CULT_TPRT = #{cultTprt}
+			, NEG_STRIN = #{negStrin}
+			, SUBJECT = #{subject}
+			, PASG_CD = #{pasgCd}
+			, VERI_DT = #{veriDt}
+			<if test='skilId != null and skilId != ""'>
+				, SKIL_ID = #{skilId}
+			</if>
+			, CHNG_ID = #{userId}
+			, CHNG_DATE = SYSDATE
+			, FILE_ID = #{fileId}
+			, SPEC = #{spec}
+			, RST_VAL = #{rstVal}
+			, CMPL_DT = #{cmplDt}
+		WHERE MDUM_DIAR_IDX = #{mdumDiarIdx}
+	</update>
+	<delete id="deleteRsMdumDiarDtl" parameterType="egovMap">
+		DELETE RS_MDUM_DIAR_DTL
+		WHERE MDUM_DIAR_IDX = #{mdumDiarIdx}
+		AND DIAR_SEQ  IN (
+		<foreach collection="delDiarDtlList" item="item" separator=",">
+        	#{item.diarSeq}
+        </foreach>
+        )
+	</delete>
+	<insert id="insertRsMdumDiarDtl" parameterType="egovMap">
+		<foreach collection="addDiarDtlList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO RS_MDUM_DIAR_DTL (
+				  MDUM_DIAR_IDX
+				, DIAR_SEQ
+				, ANALS_DT
+				, MDUM_MAKE_IDX
+				, ETC
+			) VALUES (
+				  #{mdumDiarIdx}
+				, (SELECT NVL(MAX(DIAR_SEQ),0)+(${index}+1) FROM RS_MDUM_DIAR_DTL WHERE MDUM_DIAR_IDX = #{mdumDiarIdx})
+				, #{item.analsDt}
+				, #{item.mdumMakeIdx}
+				, #{item.etc}
+			)
+		</foreach>
+	</insert>
+	<update id="updateRsMdumDiarDtl" parameterType="egovMap">
+		<foreach collection="uptDiarDtlList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			UPDATE RS_MDUM_DIAR_DTL
+			<set>
+				  ANALS_DT = #{item.analsDt}
+				, MDUM_MAKE_IDX = #{item.mdumMakeIdx}
+				, ETC = #{item.etc}
+			</set>
+			<where>
+				MDUM_DIAR_IDX = #{mdumDiarIdx} AND DIAR_SEQ = #{item.diarSeq}
+			</where>
+		</foreach>
+	</update>
+	<update id="updateDiarRsMdumMake" parameterType="egovMap">
+		UPDATE RS_MDUM_MAKE SET
+			MDUM_DIAR_IDX = #{mdumDiarIdx}
+		WHERE MDUM_MAKE_IDX = #{mdumMakeIdx}
+	</update>
+	<select id="cofmRs0502P" parameterType="egovMap" resultType="int">
+		SELECT
+			COUNT(MDUM_DIAR_IDX)
+		FROM RS_MDUM_DIAR WHERE STATE = 'L33002' AND MDUM_DIAR_IDX = #{mdumDiarIdx}
+	</select>
+	<update id="updateCofmRs0502P" parameterType="egovMap">
+		UPDATE RS_MDUM_DIAR SET
+		  STATE = #{state}
+		, CHNG_ID = #{userId}
+		, CHNG_DATE = SYSDATE
+		WHERE MDUM_DIAR_IDX = #{mdumDiarIdx}
+	</update>
+</mapper>

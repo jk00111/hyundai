@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm02">
+	<!-- 권한그룹 목록 조회 -->
+	<select id="sm02.selectRoleGpList" parameterType="egovMap" resultType="egovMap">
+		SELECT ROLE_NO,
+		       ROLE_GROUP_NM,
+		       ROLE_DESC,
+		       NVL(TO_NUMBER(DISP_ORDER), 999) AS DISP_ORDER,
+		       USE_FLAG
+		  FROM SMWP_ROLE_GP
+		 ORDER BY NVL(TO_NUMBER(DISP_ORDER), 999) ASC
+	</select>
+
+	<!-- 권한별 메뉴 목록 조회 -->
+	<select id="sm02.selectRoleMenuList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.MENU_CD, A.ROLE_NO, A.AUTH_SELECT, A.AUTH_SAVE, B.MENU_NM, C.ROLE_GROUP_NM
+		  FROM SMWP_ROLE_GP_MENU A
+		  LEFT OUTER JOIN SMWP_MENU B
+		    ON A.MENU_CD = B.MENU_CD
+		  LEFT OUTER JOIN SMWP_ROLE_GP C
+		    ON A.ROLE_NO = C.ROLE_NO
+		 WHERE A.ROLE_NO = #{roleNo}
+	</select>
+
+	<!-- 권한그룹 저장 -->
+	<update id="sm02.saveRoleGp" parameterType="egovMap">
+		MERGE INTO SMWP_ROLE_GP A
+		USING (
+			SELECT NVL(ROLE_NO, ((SELECT NVL(MAX(TO_NUMBER(ROLE_NO)), 0)
+			                        FROM SMWP_ROLE_GP )+ ROWNUM) ) AS ROLE_NO,
+			       ROLE_GROUP_NM,
+			       ROLE_DESC,
+			       DISP_ORDER,
+			       USE_FLAG
+			  FROM (
+			  		<foreach collection="list" item="item" index="idx" separator="UNION ALL">
+					  SELECT  #{item.roleNo}      AS ROLE_NO,
+						      #{item.roleGroupNm, jdbcType=VARCHAR} AS ROLE_GROUP_NM,
+						      #{item.roleDesc, jdbcType=VARCHAR}    AS ROLE_DESC,
+						      #{item.dispOrder, jdbcType=INTEGER}   AS DISP_ORDER,
+						      #{item.useFlag}     AS USE_FLAG
+					  FROM DUAL
+				  	</foreach>
+			       )
+		) B
+		ON (A.ROLE_NO = B.ROLE_NO)
+		WHEN NOT MATCHED THEN
+		INSERT (
+			ROLE_NO, ROLE_GROUP_NM, ROLE_DESC, DISP_ORDER, CREATE_ID, CREATE_DATE, USE_FLAG
+		)
+     	VALUES(
+     		B.ROLE_NO, B.ROLE_GROUP_NM, B.ROLE_DESC, B.DISP_ORDER, #{userId}, SYSDATE, B.USE_FLAG
+     	)
+        WHEN MATCHED THEN
+        UPDATE SET
+        ROLE_GROUP_NM = B.ROLE_GROUP_NM , ROLE_DESC = B.ROLE_DESC , DISP_ORDER = B.DISP_ORDER , USE_FLAG = B.USE_FLAG ,
+        UPDATE_ID = #{userId}, UPDATE_DATE = SYSDATE
+	</update>
+
+	<!-- 권한별 메뉴 저장 -->
+	<update id="sm02.saveRoleMenu" parameterType="egovMap">
+		MERGE INTO SMWP_ROLE_GP_MENU A
+		USING (
+			<foreach collection="list" item="item" index="idx" separator="UNION ALL">
+					  SELECT  LPAD(#{item.menuCd}, 6, '0')  AS MENU_CD,
+					          #{item.roleNo}     AS ROLE_NO,
+					          #{item.authSelect} AS AUTH_SELECT,
+					          #{item.authSave}   AS AUTH_SAVE
+					  FROM DUAL
+			</foreach>
+		) B
+		ON (A.MENU_CD = B.MENU_CD AND A.ROLE_NO = B.ROLE_NO )
+		WHEN NOT MATCHED THEN
+		INSERT (
+			MENU_CD, ROLE_NO, AUTH_SELECT, AUTH_SAVE, CREATE_ID, CREATE_DATE
+		)
+     	VALUES(
+     		B.MENU_CD, B.ROLE_NO, B.AUTH_SELECT, B.AUTH_SAVE, #{userId}, SYSDATE
+     	)
+        WHEN MATCHED THEN
+        UPDATE SET
+        	AUTH_SELECT = B.AUTH_SELECT,
+        	AUTH_SAVE   = B.AUTH_SAVE,
+        	UPDATE_ID   = #{userId},
+        	UPDATE_DATE = SYSDATE
+	</update>
+
+	<!-- 권한별 메뉴 삭제 -->
+	<delete id="sm02.deleteRolpMenu" parameterType="egovMap">
+		DELETE FROM SMWP_ROLE_GP_MENU
+		 WHERE (MENU_CD, ROLE_NO) IN (
+		 <foreach collection="delList" item="item" index="idx" separator="," >
+		 	(#{item.menuCd}, #{item.roleNo})
+		 </foreach>
+		 )
+	</delete>
+
+</mapper>

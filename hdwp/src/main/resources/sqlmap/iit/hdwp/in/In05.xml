@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in05">
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+	<!-- 수입검사강화 조회 -->
+	<select id="in05.selectImpisList" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		  FROM (
+		        SELECT   I.MINISTRY
+				       , I.MINISTRY_DEPT_NM
+				       , I.MINISTRY_CHRG
+					   , I.SUBJECT
+					   , TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+					   , I.CREATE_ID AS CREATE_ID
+					   , I.ALERT_ID
+					   , S.USER_NM
+					   , I.IMPIS_IDX
+					   , I.TEMP_YN
+					   , CASE WHEN TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD') THEN 'New' END AS TAG_NM
+					   , I.NOTI_YN
+					   , I.NTFC_DATE
+					   , I.ORIGIN
+			           , I.ITEMS
+			           , I.CLAUSE
+			           , I.LOCATION
+				  FROM IN_IMPIS I
+				  JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+				  <where>
+				     <if test="(mainInfo == null or mainInfo == '')">
+				     (I.NTFC_DATE BETWEEN #{datepicker1} AND #{datepicker2})
+			         AND (TO_CHAR(I.CREATE_DATE, 'YYYY-MM-DD') BETWEEN #{datepicker3} AND #{datepicker4})
+				     </if>
+				     AND (I.TEMP_YN = 'N' OR (I.TEMP_YN = 'Y' AND I.CREATE_ID = #{sessionId}))
+			         <if test="check == 'USER_NM'.toString() ">
+			            AND S.${check} = #{checkText}
+			         </if>
+			         <if test="check == 'SUBJECT'.toString() ">
+			          	AND I.${check} LIKE '%' || #{checkText} || '%'
+			         </if>
+			         <if test="check == 'MINISTRY'.toString() ">
+			          	AND I.${check} LIKE '%' || #{checkText} || '%'
+			         </if>
+			         <if test="check == 'SUBCON'.toString() ">
+			          	AND (I.SUBJECT LIKE '%' || #{checkText} || '%') OR (I.CONTENT LIKE '%' || #{checkText} || '%')
+			         </if>
+			           	AND I.DEL_YN = 'N'
+			         <if test="items != null and items != '' ">
+         		    	AND UPPER(I.ITEMS) LIKE '%'|| UPPER(#{items}) ||'%'
+		    		 </if>
+		    		 <if test="origin != null and origin != '' ">
+         		    	AND UPPER(I.ORIGIN) LIKE '%'|| UPPER(#{origin}) ||'%'
+		    		 </if>
+		    		 <if test="clause != null and clause != '' ">
+         		    	AND UPPER(I.CLAUSE) LIKE '%'|| UPPER(#{clause}) ||'%'
+		    		 </if>
+		    		 <if test="location != null and location != '' ">
+         		    	AND UPPER(I.LOCATION) LIKE '%'|| UPPER(#{location}) ||'%'
+		    		 </if>
+			       </where>
+			       ORDER BY DECODE(NOTI_YN,'Y','1'), I.IMPIS_IDX DESC
+		       )
+		 <where>
+		     <if test="(mainInfo != null and mainInfo != '') and 'Y'.toString()">
+		     	AND ROWNUM <![CDATA[<]]> (#{pageSize}+1)
+		  	 </if>
+		 </where>
+	</select>
+
+	<!-- 수입검사강화 등록 -->
+	<insert id="in05.insertImpis" parameterType="egovMap">
+		INSERT INTO IN_IMPIS(
+             IMPIS_IDX
+            , CREATE_ID
+            , NTFC_DATE
+            , SUBJECT
+            , MINISTRY
+            , MINISTRY_DEPT_NM
+            , MINISTRY_CHRG
+            , CONTENT
+            , CREATE_DATE
+            , FILE_ID
+            , ALERT_ID
+            , TEMP_YN
+            , DEL_YN
+            , NOTI_YN
+            , ORIGIN
+            , ITEMS
+            , CLAUSE
+            , LOCATION
+       ) VALUES (
+            (SELECT NVL(MAX(IMPIS_IDX),0)+1 FROM IN_IMPIS)
+           , #{createId}
+           , #{ntfcDate}
+           , #{subject}
+           , #{ministry}
+           , #{ministryDeptNm}
+           , #{ministryChrg}
+           , #{content}
+           , SYSDATE
+           , #{fileId}
+           , #{alertId}
+           , 'N'
+           , 'N'
+           , #{notiYn}
+           , #{origin}
+           , #{items}
+           , #{clause}
+           , #{location}
+       )
+	</insert>
+
+	<!-- 수입검사강화 수정 -->
+	<update id="in05.updateImpis" parameterType="egovMap">
+		UPDATE IN_IMPIS
+		   SET NTFC_DATE = #{ntfcDate}
+	    	, SUBJECT = #{subject}
+	    	, MINISTRY_DEPT_NM = #{ministryDeptNm}
+	    	, MINISTRY = #{ministry}
+	    	, MINISTRY_CHRG = #{ministryChrg}
+	    	, CONTENT = #{content}
+	    	, FILE_ID = #{fileId}
+	    	, ALERT_ID = #{alertId}
+	    	, UPDATE_ID = #{createId}
+	    	, UPDATE_DATE = SYSDATE
+	    	, NOTI_YN = #{notiYn}
+	    	, TEMP_YN = 'N'
+	    	, ORIGIN = #{origin}
+	    	, ITEMS = #{items}
+	    	, CLAUSE = #{clause}
+	    	, LOCATION = #{location}
+	  WHERE IMPIS_IDX = #{impisIdx}
+	</update>
+
+	<!-- 수입검사강화 임시저장 -->
+	<insert id="in05.insertImpisTemp" parameterType="egovMap">
+		INSERT INTO IN_IMPIS(
+             IMPIS_IDX
+            , CREATE_ID
+            , NTFC_DATE
+            , SUBJECT
+            , MINISTRY
+            , MINISTRY_DEPT_NM
+            , MINISTRY_CHRG
+            , CONTENT
+            , CREATE_DATE
+            , FILE_ID
+            , ALERT_ID
+            , TEMP_YN
+            , DEL_YN
+            , NOTI_YN
+            , ORIGIN
+            , ITEMS
+            , CLAUSE
+            , LOCATION
+       ) VALUES (
+            (SELECT NVL(MAX(IMPIS_IDX),0)+1 FROM IN_IMPIS)
+           , #{createId}
+           , #{ntfcDate}
+           , #{subject}
+           , #{ministry}
+           , #{ministryDeptNm}
+           , #{ministryChrg}
+           , #{content}
+           , SYSDATE
+           , #{fileId}
+           , #{alertId}
+           , 'Y'
+           , 'N'
+           , #{notiYn}
+           , #{origin}
+           , #{items}
+           , #{clause}
+           , #{location}
+       )
+	</insert>
+
+	<!-- 수입검사강화 임시저장(수정) -->
+	<update id="in05.updateImpisTemp" parameterType="egovMap">
+		UPDATE IN_IMPIS
+		   SET NTFC_DATE = #{ntfcDate}
+	    	 , SUBJECT = #{subject}
+	    	 , MINISTRY_DEPT_NM = #{ministryDeptNm}
+	    	 , MINISTRY = #{ministry}
+	    	 , MINISTRY_CHRG = #{ministryChrg}
+	    	 , CONTENT = #{content}
+	    	 , FILE_ID = #{fileId}
+	    	 , ALERT_ID = #{alertId}
+	    	 , UPDATE_ID = #{createId}
+	    	 , UPDATE_DATE = SYSDATE
+	    	 , TEMP_YN = 'Y'
+	    	 , NOTI_YN = #{notiYn}
+	    	 , ORIGIN = #{origin}
+	    	 , ITEMS = #{items}
+	    	 , CLAUSE = #{clause}
+	    	 , LOCATION = #{location}
+	   WHERE IMPIS_IDX = #{impisIdx}
+	</update>
+
+	 <!-- 수입검사 상세조회 -->
+	<select id="in05.selectImpis" parameterType="egovMap" resultMap="clobMap">
+        SELECT
+         	I.SUBJECT
+         	, S.USER_NM AS USER_NM
+         	, I.CONTENT
+         	, I.IMPIS_IDX
+         	, I.FILE_ID
+         	, I.ALERT_ID
+         	, I.NTFC_DATE
+         	, I.MINISTRY
+         	, I.MINISTRY_DEPT_NM
+         	, I.MINISTRY_CHRG
+         	, I.NOTI_YN
+         	, I.TEMP_YN
+         	, I.ORIGIN
+         	, I.ITEMS
+         	, I.CLAUSE
+         	, I.LOCATION
+         	, TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+         FROM
+         	IN_IMPIS I
+         JOIN SM_USER S ON I.CREATE_ID = S.USER_ID
+         <where>
+			I.IMPIS_IDX = #{impisIdx}
+         </where>
+	</select>
+
+	<!-- 수입검사 삭제 -->
+	<select id="in05.impisDelete" parameterType="egovMap" resultMap="clobMap">
+		UPDATE IN_IMPIS SET
+			DEL_YN = 'Y'
+		<where>
+			IMPIS_IDX = #{impisIdx}
+         </where>
+	</select>
+</mapper>

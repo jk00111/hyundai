@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="om08">
+	<select id="selectOmMtlrIvtrOutList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  I.MTLRSEQ_CD
+		, I.ORDR_IDX
+		, I.ORDR_NO
+		, I.MTLR_CD
+		, I.IVTR_DIO
+		, I.IN_USER_ID
+		, V.USER_NM AS IN_USER_NM
+		, I.IN_DT
+		, I.OUT_USER_ID
+		, V2.USER_NM AS OUT_USER_NM
+		, I.OUT_DT
+		, I.SHLIFE_DT
+		, I.ETC
+		, C.MTLR_CL_NM
+		, H.PRDT_NAME
+		, M.MTLR_CHRG_ID
+		, V3.USER_NM AS MTLR_CHRG_NM
+		, R.UNIT
+		, 'N' AS OM_TYPE
+		FROM OM_MTLR_IVTR I
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = I.MTLR_CD
+		LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO AND R.ORDR_IDX = I.ORDR_IDX AND R.MTLR_CD = I.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = I.IN_USER_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = I.OUT_USER_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = M.MTLR_CHRG_ID
+		WHERE I.IN_DT IS NOT NULL
+		AND I.OUT_DT IS NULL
+		<!-- AND I.SHLIFE_DT IS NOT NULL -->
+			<if test='mtlrClCd != null and mtlrClCd != ""'>
+				AND M.MTLR_CL_CD = #{mtlrClCd}
+			</if>
+			<if test='prdtName != null and prdtName != ""'>
+				AND H.PRDT_NAME LIKE '%' || #{prdtName} || '%'
+			</if>
+			<if test='mtlrChrgNm != null and mtlrChrgNm != ""'>
+				AND V3.USER_NM LIKE '%' || #{mtlrChrgNm} || '%'
+			</if>
+			<if test='mtlrseqCd != null and mtlrseqCd != ""'>
+				AND I.MTLRSEQ_CD LIKE '%' || #{mtlrseqCd} || '%'
+			</if>
+			<if test="(stDt != null and stDt != '') or (edDt != null and edDt != '') ">
+	     		AND I.SHLIFE_DT BETWEEN NVL(#{stDt},'0000-01-01') AND NVL(#{edDt},'9999-12-31')
+	     	</if>
+		ORDER BY I.SHLIFE_DT, I.MTLRSEQ_CD, H.PRDT_CODE
+	</select>
+	<select id="selectOmMtlrIvtrOutList2" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  I.MTLRSEQ_CD
+		, I.ORDR_IDX
+		, I.ORDR_NO
+		, I.MTLR_CD
+		, I.IVTR_DIO
+		, I.IN_USER_ID
+		, V.USER_NM AS IN_USER_NM
+		, I.IN_DT
+		, I.OUT_USER_ID
+		, V2.USER_NM AS OUT_USER_NM
+		, I.OUT_DT
+		, I.SHLIFE_DT
+		, I.ETC
+		, C.MTLR_CL_NM
+		, H.PRDT_NAME
+		, M.MTLR_CHRG_ID
+		, V3.USER_NM AS MTLR_CHRG_NM
+		, R.UNIT
+		, 'Y' AS OM_TYPE
+		FROM OM_MTLR_IVTR I
+		LEFT JOIN OM_MTLR_MST M ON M.MTLR_CD = I.MTLR_CD
+		LEFT JOIN OM_ORDR_REQ R ON R.ORDR_NO = I.ORDR_NO AND R.ORDR_IDX = I.ORDR_IDX AND R.MTLR_CD = I.MTLR_CD
+		LEFT JOIN HOMS H ON H.PRDT_CODE = M.PRDT_CODE
+		LEFT JOIN OM_MTLR_CL C ON C.MTLR_CL_CD = M.MTLR_CL_CD
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = I.IN_USER_ID
+		LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = I.OUT_USER_ID
+		LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = M.MTLR_CHRG_ID
+		WHERE I.IN_DT IS NOT NULL
+		AND I.OUT_DT IS NULL
+		AND (I.SHLIFE_DT, I.MTLRSEQ_CD) IN (
+			SELECT MIN(SHLIFE_DT), MIN(MTLRSEQ_CD)KEEP(DENSE_RANK FIRST ORDER BY SHLIFE_DT)
+        	FROM OM_MTLR_IVTR GROUP BY MTLR_CD
+		)
+		AND I.MTLRSEQ_CD NOT IN (
+			<foreach collection="list" item="item" separator="UNION ALL">
+				SELECT MTLRSEQ_CD FROM OM_MTLR_IVTR
+				WHERE MTLR_CD = #{item.mtlrCd} AND SHLIFE_DT = #{item.shlifeDt}
+			</foreach>
+		)
+		AND I.MTLR_CD IN (
+			<foreach collection="list" item="item" separator=",">
+				#{item.mtlrCd}
+			</foreach>
+		)
+	</select>
+	<update id="updateOmMtlrIvtrOutLst" parameterType="egovMap">
+		<foreach collection="saveMtlrIvtr" item="item" open="BEGIN" close=";END;" separator=";">
+			UPDATE OM_MTLR_IVTR SET
+			  OUT_DT = #{item.outDt}
+			, OUT_USER_ID = #{userId}
+			, ETC = #{item.etc}
+			WHERE MTLRSEQ_CD = #{item.mtlrseqCd}
+		</foreach>
+	</update>
+</mapper>

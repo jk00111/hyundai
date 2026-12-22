@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sa05">
+	<select id="sa05.specLogSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		#{specSe} AS SPEC_SE,
+		SPEC_SEQ,
+		TO_CHAR(LAST_UPDT_DTM,'YYYY-MM-DD') AS LAST_UPDT_DTM,
+		PRDLST_CD_NM,
+		TESTITM_NM,
+		PIAM_KOR_NM,
+		SPEC_VAL,
+		SPEC_VAL_SUMUP,
+		UPDT_PRVNS,
+		SUBSTR(VALD_BEGN_DT,1,4)||'-'|| SUBSTR(VALD_BEGN_DT,5,2)||'-'|| SUBSTR(VALD_BEGN_DT,7,2) AS VALD_BEGN_DT ,
+		SUBSTR(VALD_END_DT,1,4)||'-'|| SUBSTR(VALD_END_DT,5,2)||'-'|| SUBSTR(VALD_END_DT,7,2) AS VALD_END_DT
+		FROM
+		(
+		    SELECT
+		    'IN' AS SPEC_SE,
+		    INDV_SPEC_SEQ AS SPEC_SEQ,
+		    LAST_UPDT_DTM,
+		    PRDLST_CD_NM,
+		    UPDT_PRVNS,
+		    SPEC_VAL,
+		    TESTITM_NM,
+		    SPEC_VAL_SUMUP,
+		    PIAM_KOR_NM,
+		    VALD_END_DT,
+		    VALD_BEGN_DT
+		    FROM KA_IN_SPEC_LOG
+		    UNION ALL
+		    SELECT
+		    'CM' AS SPEC_SE,
+		    CMMN_SPEC_SEQ AS SPEC_SEQ,
+		    LAST_UPDT_DTM,
+		    PRDLST_CD_NM,
+		    UPDT_PRVNS,
+		    SPEC_VAL,
+		    TESTITM_NM,
+		    SPEC_VAL_SUMUP,
+		    PIAM_KOR_NM,
+		    VALD_END_DT,
+		    VALD_BEGN_DT
+		    FROM KA_CM_SPEC_LOG
+		)
+		WHERE
+			TO_CHAR(LAST_UPDT_DTM,'YYYY-MM-DD') BETWEEN #{lastUpdtDtm} AND #{lastUpdtDtm2}
+			<if test='specSe != null and specSe != ""'>
+        		AND SPEC_SE = #{specSe}
+        	</if>
+		ORDER BY LAST_UPDT_DTM DESC
+	</select>
+
+</mapper>

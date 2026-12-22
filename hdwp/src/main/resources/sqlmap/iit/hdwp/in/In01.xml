@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in01">
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+	<!-- 위생이슈 조회 -->
+	<select id="in01.selectIssueList" parameterType="egovMap" resultType="egovMap">
+		SELECT *
+		  FROM (
+		        SELECT   I.SUBJECT
+			           , S.USER_NM
+			           , TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') AS CREATE_DATE
+			           , I.SITY_ISSUE_IDX
+			           , I.FILE_ID
+			           , I.CREATE_ID AS CREATE_ID
+			           , I.ALERT_ID
+			           , I.SMS_ID
+			           , I.NOTI_YN AS NOTI_YN
+			           , CASE WHEN TO_CHAR(I.CREATE_DATE,'YYYY-MM-DD') = TO_CHAR(SYSDATE,'YYYY-MM-DD') THEN 'New' END AS TAG_NM
+			           , DECODE(MEDIA_YN,'Y','언론사 ','')||
+			             DECODE(PART_YN,'Y','관계부처 ','')||
+			             DECODE(LOCAL_YN,'Y','지자체','') AS BIG_DIV_NM
+                       , DECODE(ISSUE_YN,'Y','이슈 ','')||
+                         DECODE(SCHEDULE_YN,'Y','단속일정 ','')||
+                         DECODE(RESULT_YN,'Y','단속결과 ','')||
+                         DECODE(ETC_YN,'Y','기타','') AS SMALL_DIV_NM
+		          FROM IN_SITY_ISSUE I
+		          JOIN SM_USER_VIEW S ON I.CREATE_ID = S.USER_ID
+		          <where>
+		             S.USE_YN = 'Y'
+		          <if test="(mainInfo == null or mainInfo == '')">
+		          	AND (TO_CHAR(I.CREATE_DATE, 'YYYY-MM-DD') BETWEEN #{datepicker1} AND #{datepicker2})
+		          </if>
+		          <if test="check == 'USER_NM'.toString() ">
+		          	AND S.${check} = #{checkText}
+		          </if>
+		          <if test="check == 'SUBJECT'.toString() ">
+		          	AND I.${check} LIKE '%' || #{checkText} || '%'
+		          </if>
+		          <if test="check == 'CONTENT'.toString() ">
+		          	AND I.${check} LIKE '%' || #{checkText} || '%'
+		          </if>
+		          <if test="check == 'SUBCON'.toString() ">
+		          	AND (I.SUBJECT LIKE '%' || #{checkText} || '%') OR (I.CONTENT LIKE '%' || #{checkText} || '%')
+		          </if>
+		          <if test='mediaYn == "Y" '>
+		          	AND I.MEDIA_YN = #{mediaYn}
+		          </if>
+		          <if test='partYn == "Y" '>
+		          	AND I.PART_YN = #{partYn}
+		          </if>
+		           <if test='localYn == "Y" '>
+		          	AND I.LOCAL_YN = #{localYn}
+		          </if>
+		          <if test='issueYn == "Y" '>
+		          	AND I.ISSUE_YN = #{issueYn}
+		          </if>
+		          <if test='scheduleYn == "Y" '>
+		          	AND I.SCHEDULE_YN = #{scheduleYn}
+		          </if>
+		          <if test='resultYn == "Y" '>
+		          	AND I.RESULT_YN = #{resultYn}
+		          </if>
+		          <if test='etcYn == "Y" '>
+		          	AND I.ETC_YN = #{etcYn}
+		          </if>
+		          <if test='notiYn != null and notiYn != ""'>
+			    	AND I.NOTI_YN = #{notiYn}
+			      </if>
+		          	AND I.DEL_YN = 'N'
+		          </where>
+		      <!--    ORDER BY DECODE(NOTI_YN,'Y','1'), I.SITY_ISSUE_IDX DESC -->
+		      		ORDER BY CREATE_DATE DESC
+		       )
+		 <where>
+		     <if test="(mainInfo != null and mainInfo != '') and 'Y'.toString()">
+		     	AND ROWNUM <![CDATA[<]]> (#{pageSize}+1)
+		  	 </if>
+		 </where>
+	</select>
+
+	<!-- 위생이슈 등록 -->
+	<insert id="in01.insertIssue" parameterType="egovMap">
+		INSERT INTO IN_SITY_ISSUE
+		(
+				SITY_ISSUE_IDX
+			   , SUBJECT
+			   , CREATE_DATE
+			   , CREATE_ID
+			   , FILE_ID
+			   , CONTENT
+			   , DEL_YN
+			   , SMS_ID
+			   , ALERT_ID
+			   , NOTI_YN
+			   , MEDIA_YN
+			   , PART_YN
+			   , LOCAL_YN
+			   , ISSUE_YN
+			   , SCHEDULE_YN
+			   , RESULT_YN
+			   , ETC_YN
+		)
+		VALUES (
+				(SELECT NVL(MAX(SITY_ISSUE_IDX),0)+1 FROM IN_SITY_ISSUE)
+			   , #{subject}
+			   , sysdate
+			   , #{createId}
+			   , #{fileId}
+			   , #{content, jdbcType=CLOB}
+			   , 'N'
+			   , #{smsId}
+			   , #{alertId}
+			   , #{notiYn}
+			   , DECODE(NVL(#{mediaYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{partYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{localYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{issueYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{scheduleYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{resultYn},'N'),'Y','Y','N')
+			   , DECODE(NVL(#{etcYn},'N'),'Y','Y','N')
+		)
+	</insert>
+
+	<!-- 위생이슈 등록 -->
+	<update id="in01.updateIssue" parameterType="egovMap">
+		UPDATE IN_SITY_ISSUE
+		   SET  SUBJECT = #{subject}
+		   	  , CONTENT = #{content}
+		   	  , FILE_ID = #{fileId}
+		   	  , UPDATE_ID = #{createId}
+		   	  , UPDATE_DATE = SYSDATE
+		   	  , NOTI_YN = #{notiYn}
+		   	  , ALERT_ID = #{alertId}
+		   	  , SMS_ID = #{smsId}
+		   	  , MEDIA_YN = DECODE(NVL(#{mediaYn},'N'),'Y','Y','N')
+			  , PART_YN = DECODE(NVL(#{partYn},'N'),'Y','Y','N')
+			  , LOCAL_YN = DECODE(NVL(#{localYn},'N'),'Y','Y','N')
+			  , ISSUE_YN = DECODE(NVL(#{issueYn},'N'),'Y','Y','N')
+			  , SCHEDULE_YN = DECODE(NVL(#{scheduleYn},'N'),'Y','Y','N')
+			  , RESULT_YN = DECODE(NVL(#{resultYn},'N'),'Y','Y','N')
+			  , ETC_YN = DECODE(NVL(#{etcYn},'N'),'Y','Y','N')
+		 WHERE SITY_ISSUE_IDX = #{sityIssueIdx}
+	</update>
+
+
+	<!-- 위생이슈 상세조회 -->
+	<select id="in01.selectIssue" parameterType="egovMap" resultMap="clobMap">
+        SELECT
+         	I.SUBJECT
+         	, S.USER_NM AS USER_NM
+         	, I.CONTENT
+         	, I.SITY_ISSUE_IDX
+         	, I.FILE_ID
+         	, I.SMS_ID
+         	, I.ALERT_ID
+         	, I.NOTI_YN
+         	, I.MEDIA_YN
+			, I.PART_YN
+			, I.LOCAL_YN
+			, I.ISSUE_YN
+			, I.SCHEDULE_YN
+			, I.RESULT_YN
+			, I.ETC_YN
+         FROM
+         	IN_SITY_ISSUE I
+         JOIN SM_USER S ON I.CREATE_ID = S.USER_ID
+         <where>
+			I.SITY_ISSUE_IDX = #{sityIssueIdx}
+		     AND S.USE_YN = 'Y'
+         </where>
+	</select>
+
+	<!-- 위생이슈 삭제 -->
+	<select id="in01.issueDelete" parameterType="egovMap" resultMap="clobMap">
+		UPDATE IN_SITY_ISSUE SET
+			DEL_YN = 'Y'
+		<where>
+			SITY_ISSUE_IDX = #{sityIssueIdx}
+         </where>
+	</select>
+</mapper>

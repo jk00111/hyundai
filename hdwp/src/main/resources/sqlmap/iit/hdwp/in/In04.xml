@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="in04">
+
+	<resultMap type="egovMap" id="clobMap">
+		<result column="CONTENT" property="content" jdbcType="CLOB" javaType="String" />
+	</resultMap>
+
+	<!-- 교육자료 목록 조회 -->
+	<select id="in04.selectEdcList" parameterType="egovMap"  resultMap="clobMap">
+		SELECT *
+		  FROM (
+		        SELECT TB.*,
+				       FLOOR((ROWNUM - 1) / #{pageSize} + 1) PAGE,
+				       FLOOR ( (COUNT(*) OVER() - 1) / #{pageSize} + 1) MAX_PAGE,
+               		   COUNT (*) OVER () as TOTAL
+				  FROM (
+						SELECT A.EDC_DTA_IDX,
+							   A.DEC_DTA_SE,
+							   A.OPEN_YN,
+							   CASE WHEN A.OPEN_YN = 'Y' THEN ' ' ELSE '(비공개자료)' END AS OPEN_YN_KOR,
+							   A.SUBJECT,
+							   A.CONTENT,
+							   A.FILE_ID,
+							   A.THIMG_FILE_ID,
+							   (SELECT FILE_SEQ
+							      FROM CM_FILE_INFO X1
+							     WHERE A.THIMG_FILE_ID = X1.FILE_ID
+							       AND ROWNUM =1
+							   ) THIMG_FILE_SEQ,
+							   A.DEL_YN,
+							   A.APPR_ID,
+							   A.CREATE_ID,
+							   V.USER_NM AS USER_NM,
+						       TO_CHAR(A.CREATE_DATE, 'YYYY.MM.DD') AS CREATE_DATE
+						  FROM IN_EDC_DTA A
+						  LEFT JOIN SM_USER_VIEW V ON V.USER_ID = A.CREATE_ID
+						  LEFT OUTER JOIN CM_APPR_LINE B
+						    ON A.APPR_ID = B.APPR_ID
+						   AND B.APPR_SE = 'IN04'
+						   AND B.DEL_YN  = 'N'
+						 WHERE A.DEL_YN = 'N'
+						 <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+							 <if test="choice == 'subject'.toString()">
+							 	AND A.SUBJECT LIKE '%'||#{choiceTx}||'%'
+							 </if>
+							 <if test="choice == 'content'.toString()">
+							 	AND DBMS_LOB.INSTR(A.CONTENT, #{choiceTx}) > 0
+							 </if>
+						 </if>
+						 <if test="decDtaSe != null and decDtaSe != ''">
+						 	AND A.DEC_DTA_SE = #{decDtaSe}
+						 </if>
+						 <!-- 연구소가 아닌경우 결재가 완료되고 공개인건만 조회 -->
+						 <if test="labSeYn == null or labSeYn != 'Y'.toString()">
+						 	AND A.OPEN_YN = 'Y'
+						 	AND B.STATE   = 'P03002'
+						 </if>
+						 <!-- 연구소인 경우 자기자신 자료 또는 결재가 끝난건 -->
+						 <if test="labSeYn != null and labSeYn == 'Y'.toString()">
+						 	AND (A.CREATE_ID = #{userId} OR B.STATE   = 'P03002')
+						 </if>
+						 ORDER BY EDC_DTA_IDX DESC
+						) TB
+		       )
+		 WHERE PAGE = #{pageIndex}
+	</select>
+
+	<!-- 교육자료 목록 조회 -->
+	<select id="in04.selectEdc" parameterType="egovMap"  resultMap="clobMap">
+		SELECT A.EDC_DTA_IDX,
+			   A.DEC_DTA_SE,
+			   A.OPEN_YN,
+			   A.SUBJECT,
+			   A.CONTENT,
+			   A.FILE_ID,
+			   A.THIMG_FILE_ID,
+			   TO_CHAR(A.CREATE_DATE, 'YYYY.MM.DD') AS CREATE_DATE,
+			   S.USER_NM AS CREATE_ID,
+			   C.CODE_NAME AS CODE_NAME,
+			   A.APPR_ID,
+			   A.ALERT_ID
+		  FROM IN_EDC_DTA A
+		  JOIN SM_USER_VIEW S ON A.CREATE_ID = S.USER_ID
+		  LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P02' AND C.CODE = A.DEC_DTA_SE
+		 WHERE A.EDC_DTA_IDX = #{edcDtaIdx}
+	</select>
+
+	<!-- 교육자료 등록 -->
+	<insert id="in04.insertEdc" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="edcDtaKey" order="BEFORE">
+			SELECT NVL(MAX(EDC_DTA_IDX),0)+1 FROM IN_EDC_DTA
+		</selectKey>
+
+		 INSERT INTO IN_EDC_DTA (
+             EDC_DTA_IDX
+             , CREATE_ID
+             , SUBJECT
+             , CREATE_DATE
+             , DEC_DTA_SE
+             , OPEN_YN
+             , CONTENT
+             , DEL_YN
+             , FILE_ID
+             , THIMG_FILE_ID
+             , APPR_ID
+             , ALERT_ID
+             , POP_YN
+             , POP_BEGIN_DATE
+             , POP_END_DATE
+       ) VALUES (
+             #{edcDtaKey}
+           , #{createId}
+           , #{subject}
+           , SYSDATE
+           , #{decDtaSe}
+           , #{openYn}
+           , #{content}
+           , 'N'
+           , #{fileId}
+           , #{thimgFileId}
+           , #{apprId}
+           , #{alertId}
+           , #{popYn}
+           , #{popBeginDate}
+           , #{popEndDate}
+       )
+	 </insert>
+
+	 <!-- 교육자료 수정 -->
+	 <update id="in04.updateEdc" parameterType="egovMap">
+	 	UPDATE IN_EDC_DTA
+	 	   SET DEC_DTA_SE = #{decDtaSe},
+	 	       OPEN_YN    = #{openYn},
+	 	       SUBJECT    = #{subject},
+	 	       CONTENT    = #{content},
+	 	       FILE_ID    = #{fileId},
+	 	       APPR_ID    = #{apprId},
+	 	       DEL_YN     = #{delYn},
+	 	       ALERT_ID   = #{alertId},
+	 	       THIMG_FILE_ID = #{thimgFileId},
+	 	       UPDATE_ID     = #{userId},
+	 	       UPDATE_DATE   = SYSDATE,
+	 	       POP_YN     = #{popYn},
+               POP_BEGIN_DATE = #{popBeginDate},
+               POP_END_DATE = #{popEndDate}
+	 	 WHERE EDC_DTA_IDX = #{edcDtaIdx}
+	 </update>
+	 <!-- 교육자료 상세 조회 -->
+	<select id="in04.selectEdcDtl" parameterType="egovMap"  resultMap="clobMap">
+		SELECT A.EDC_DTA_IDX,
+			   A.DEC_DTA_SE,
+			   A.OPEN_YN,
+			   A.SUBJECT,
+			   A.CONTENT,
+			   A.FILE_ID,
+			   A.THIMG_FILE_ID,
+			   TO_CHAR(A.CREATE_DATE, 'YYYY.MM.DD') AS CREATE_DATE,
+			   S.USER_NM AS CREATE_ID,
+			   C.CODE_NAME AS CODE_NAME,
+			   A.APPR_ID,
+			   A.ALERT_ID,
+			   A.POP_YN,
+			   A.POP_BEGIN_DATE,
+			   A.POP_END_DATE
+		  FROM IN_EDC_DTA A
+		  JOIN SM_USER_VIEW S ON A.CREATE_ID = S.USER_ID
+		  LEFT JOIN COM_CODE_DTL C ON C.PRE_CODE = 'P02' AND C.CODE = A.DEC_DTA_SE
+		 WHERE A.EDC_DTA_IDX = #{edcDtaIdx}
+	</select>
+	<!-- 교육자료 삭제 -->
+	<update id="in04.edcDelete" parameterType="egovMap">
+		UPDATE IN_EDC_DTA SET
+			DEL_YN = 'Y'
+		WHERE EDC_DTA_IDX = #{edcDtaIdx}
+	</update>
+
+		<!-- 공개여부 변경 -->
+	<update id="in04.edcOpenYnReSave" parameterType="egovMap">
+		UPDATE IN_EDC_DTA SET
+			OPEN_YN = #{openYn}
+		WHERE EDC_DTA_IDX = #{edcDtaIdx}
+	</update>
+</mapper>

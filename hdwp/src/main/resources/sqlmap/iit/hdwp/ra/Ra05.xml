@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ra05">
+		<select id="ra05.totalSelect" parameterType="egovMap" resultType="egovMap">
+SELECT ' ' AS RDMS_ID,
+       A.REQ_NO,
+       A.REQ_TITLE,
+       A.REQ_DT,
+       ARS.SMP_NO,
+       ARS.F_MKER_NM,
+       ARS.F_TRTMT_CRTFC_NO,
+       ARS.F_ECO_YN,
+       ARS.F_MAKER_CRTFC_NO,
+       ARS.SMP_NM,
+       ARS.PRDLST_NM,
+       (SELECT CODE_NAME
+          FROM COM_CODE_DTL X
+         WHERE X.PRE_CODE = 'L11'
+           AND X.CODE = ARS.SMP_JDG )AS SMP_JDG
+  FROM AR_REQ A
+  LEFT OUTER JOIN COM_CODE_DTL B ON A.REQ_OBJ_SE = B.CODE AND B.PRE_CODE = 'L04'
+  LEFT OUTER JOIN DRMONE_DEPT D ON A.REQ_DEPT_CD = D.DEPTCODE
+  LEFT OUTER JOIN AR_SMP ARS ON A.REQ_NO = ARS.REQ_NO
+ WHERE A.REQ_DT BETWEEN NVL(#{reqDtStr}, '0000-01-01') AND NVL(#{reqDtEnd}, '9999-12-31') AND REQ_SE3 = 'L03009'
+ 			<if test="labSeYn != null and labSeYn != '' ">
+            	<if test="labSeYn == 'N'.toString() ">
+            		AND (A.REQ_USER_ID = #{createId} OR A.REF_USER1_ID = #{createId} OR A.REF_USER2_ID = #{createId})
+            	</if>
+            </if>
+     		<if test="reqNo !=null and reqNo != ''">
+		    	AND A.REQ_NO LIKE '%'|| #{reqNo} ||'%'
+		    </if>
+		    <if test="smpNo !=null and smpNo != ''">
+		    	AND ARS.SMP_NO LIKE '%'|| #{smpNo} ||'%'
+		    </if>
+		    <if test="reqTitle !=null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'|| #{reqTitle} ||'%'
+		    </if>
+		    <if test="prdlstNm !=null and prdlstNm != ''">
+		    	AND ARS.PRDLST_NM  LIKE '%'|| #{prdlstNm}||'%'
+		    </if>
+		    <if test="smpNm !=null and smpNm != ''">
+		    	AND ARS.SMP_NM LIKE '%'|| #{smpNm}||'%'
+		    </if>
+		    <if test="fMkerNm !=null and fMkerNm != ''">
+		    	AND ARS.F_MKER_NM LIKE '%'|| #{fMkerNm}||'%'
+		    </if>
+		    <if test="fTrtmtCrtfcNo !=null and fTrtmtCrtfcNo != ''">
+		    	AND ARS.F_TRTMT_CRTFC_NO LIKE '%'|| #{fTrtmtCrtfcNo}||'%'
+		    </if>
+		    <if test="fMakerCrtfcNo !=null and fMakerCrtfcNo != ''">
+		    	AND ARS.F_MAKER_CRTFC_NO LIKE '%'|| #{fMakerCrtfcNo}||'%'
+		    </if>
+      ORDER BY A.REQ_NO DESC
+	</select>
+
+</mapper>

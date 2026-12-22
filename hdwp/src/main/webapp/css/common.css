@@ -1,0 +1,154 @@
+/*탑헤더*/
+#topHeader {width:100%; /*min-width:1250px;*/ height:26px; background: #3b3b3b;}
+
+/*탑헤더-상단*/
+#topHeader .sstTit {font-size: 10px; line-height: 26px; font-family:'NotoSansKR-Regular-Hestia';}
+.topHeaderUpper {width:1200px; height:26px; display: block; margin: 0 auto; position: relative; color:#e2e2e2;}
+.topLogo {}
+.topGnb {height:26px; font-size: 11px; position: absolute; right:0;}
+.topGnb ul li {height:26px; display: inline-block; float: left; cursor: pointer;}
+.topGnb ul li:nth-of-type(2) {margin-left:6px;}
+.topGnbDesc {color:#e2e2e2; transition-duration:0.5s; line-height: 26px; font-size: 10px; margin-left:30px; font-family:'NotoSansKR-Regular-Hestia';}
+.topGnb ul li:hover > .topGnbDesc {color:#fff; transition-duration:0.5s;}
+
+.topGnbIco {position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; margin-left:13px;}
+.topGnbIco01 {width:13px; height:13px; display: inline-block; float: left; background: url(../img/topGnbIco01.png) no-repeat center center; transition-duration:0.8s;}
+.topGnb ul li:hover > .topGnbIco01 {background: url(../img/topGnbIco01_on.png) no-repeat center center; transition-duration:0.8s;}
+.topGnbIco02 {width:12px; height:13px; display: inline-block; float: left; background: url(../img/topGnbIco02.png) no-repeat center center; transition-duration:0.8s;}
+.topGnb ul li:hover > .topGnbIco02 {background: url(../img/topGnbIco02_on.png) no-repeat center center; transition-duration:0.8s;}
+.topGnbIco03 {width:11px; height:12px; display: inline-block; float: left; background: url(../img/topGnbIco03.png) no-repeat center center; transition-duration:0.8s;}
+.topGnb ul li:hover > .topGnbIco03 {background: url(../img/topGnbIco03_on.png) no-repeat center center; transition-duration:0.8s;}
+.topGnbIco04 {width:11px; height:12px; display: inline-block; float: left; background: url(../img/topGnbIco04.png) no-repeat center center; transition-duration:0.8s;}
+.topGnb ul li:hover > .topGnbIco04 {background: url(../img/topGnbIco04_on.png) no-repeat center center; transition-duration:0.8s;}
+
+/*탑헤더-하단*/
+#mainHeader {width:100%; /*min-width:1250px;*/ height:53px;  background: #1fa7c5;}
+.topHeaderLowerOuter {width:100%; height:53px; position: relative;}
+.topHeaderLower {width:1200px; height:53px; display: block; margin: 0 auto; position: relative;}
+
+/*메인헤더-LNB메뉴*/
+#lnb {position:absolute; top:0; left:148px; min-width:1000px;}
+#lnb li.lnbLst {float:left; width:110px; z-index: 200; position: relative;}
+#lnb li.lnbLst a.lnbLstA {display:block; width:110px; height:53px; line-height:53px; text-align:center; font-size:14px; color:#dbedee; transition-duration:0.5s; font-family:'NotoSansKR-Regular-Hestia' !important; cursor: pointer; }
+
+/*
+#lnb li.lnbLst a.lnbLstA:hover,
+#lnb li.lnbLst:hover > a.lnbLstA {color:#fff; background: #7f95ea; transition-duration:0.5s;}
+*/
+
+/*
+#lnb li.lnbLst:hover > a.lnbLstAScr {font-weight:bold; border-bottom: 0px solid #666;}
+#lnb li.lnbLst > a.lnbLstA {line-height:58px; font-size:15px; color:#c4cded; display:block; font-weight:100;}
+#lnb li.lnbLst > a.lnbLstAScr {display:block; width:116.4px; height:60px; text-align:center; font-size:14px; line-height:60px; color:#666; display:block; font-weight:normal;}
+*/
+
+/*메인헤더-LNB아이콘*/
+.lnbIco {display: inline-block; margin-right:5px; transition-duration:0.5s; position: relative;}
+.lnbLst:hover .lnbIco {transition-duration:0.5s;}
+.lnbIco01 {width:15px; height: 15px; background: url(../img/lnbIco01_on.png) no-repeat; top:2px;}
+.lnbIco01_on {width:15px; height: 15px; background: url(../img/lnbIco01_on.png) no-repeat; top:2px;}
+.lnbIco02 {width:17px; height: 15px; background: url(../img/lnbIco02_on.png) no-repeat; top:2px;}
+.lnbIco02_on {width:17px; height: 15px; background: url(../img/lnbIco02_on.png) no-repeat; top:2px;}
+.lnbIco03 {width:15px; height: 18px; background: url(../img/lnbIco03_on.png) no-repeat; top:4px;}
+.lnbIco03_on {width:15px; height: 18px; background: url(../img/lnbIco03_on.png) no-repeat; top:4px;}
+.lnbIco04 {width:19px; height: 15px; background: url(../img/lnbIco04_on.png) no-repeat; top:2px;}
+.lnbIco04_on {width:19px; height: 15px; background: url(../img/lnbIco04_on.png) no-repeat; top:2px;}
+.lnbIco05 {width:22px; height: 16px; background: url(../img/lnbIco05_on.png) no-repeat; top:2px;}
+.lnbIco05_on {width:22px; height: 16px; background: url(../img/lnbIco05_on.png) no-repeat; top:2px;}
+.lnbIco06 {width:17px; height: 17px; background: url(../img/lnbIco06_on.png) no-repeat; top:4px;}
+.lnbIco06_on {width:17px; height: 17px; background: url(../img/lnbIco06_on.png) no-repeat; top:4px;}
+.lnbIco07 {width:16px; height: 19px; background: url(../img/lnbIco07_on.png) no-repeat; top:4px;}
+.lnbIco07_on {width:16px; height: 19px; background: url(../img/lnbIco07_on.png) no-repeat; top:4px;}
+.lnbIco08 {width:18px; height: 18px; background: url(../img/lnbIco08_on.png) no-repeat; top:4px;}
+.lnbIco08_on {width:18px; height: 18px; background: url(../img/lnbIco08_on.png) no-repeat; top:4px;}
+.lnbIco09 {width:19px; height: 16px; background: url(../img/lnbIco09_on.png) no-repeat; top:2px;}
+.lnbIco09_on {width:19px; height: 16px; background: url(../img/lnbIco09_on.png) no-repeat; top:2px;}
+.lnbIco10 {width:17px; height: 17px; background: url(../img/lnbIco10_on.png) no-repeat; top:3px;}
+.lnbIco10_on {width:17px; height: 17px; background: url(../img/lnbIco10_on.png) no-repeat; top:3px;}
+
+/*메인헤더-LNB드롭다운*/
+/*.lnbSubBg {width:100%; height:250px; background:#fff; border-top:1px solid #7f95ea; display:none; z-index: 50; position: absolute;}*/
+.lnbSubLstA {color: #dbedee;  font-size: 13px; line-height: 30px; transition-duration:0.2s; font-family:'NotoSansKR-DemiLight-Hestia'; }
+.lnbSubLst:hover > .lnbSubLstA {color: #fff; transition-duration:0.2s;}
+
+.lnbSubLst {position: relative; z-index: 51;}
+.lnbSubLst:hover {background: #34b6d3; }
+
+.lnbSub {width:140px;  background:rgba(31,167,197,0.95); display:none; padding-top:10px; padding-bottom:10px;}
+
+.lnbLst .lnbSubLst {padding-left:17px;}
+
+/*메인헤더-LNB-3뎁스메뉴*/
+.lnbSub2 {display: none; position:relative; right:17px; width:140px; background:rgba(71,92,168,1); text-indent: 5px;}
+.lnbSub2Lst {transition-duration:0.2s;}
+.lnbSub2Lst:hover {transition-duration:0.2s;}
+.lnbSub2LstA {font-size: 12px; color: #d9ddec; line-height: 28px; transition-duration:0.2s; z-index: 51;}
+.lnbSub2Lst:hover > .lnbSub2LstA {color: #fff; transition-duration:0.2s;}
+
+.lnbSub2Mn {width:10px; height:10px; display: inline-block; background: url(../img/LnbSub2Mn.png);}
+.lnbSubLst:hover .lnbSub2Mn {width:10px; height:10px; display: inline-block; background: url(../img/LnbSub2Ps.png);}
+
+.lnbLst .lnbSub2Lst {padding-left:15px;}
+
+/*메인헤더-토글*/
+.lnbToggle {width:36px; height:57px; display: block; float:right; position: relative; transition-duration:0.5s; left:5px;}
+/*.lnbToggle:hover {width:36px; height:57px; display: block; background: #7f95ea; transition-duration:0.5s;}*/
+
+.lnbToggleIco {width:21px; height:18px; display: block; background: url(../img/lnbToggleIco.png); transition-duration:0.5s; position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; left:0; margin-left:auto; right:0; margin-right:auto; cursor: pointer;}
+.lnbToggleIco_on {width:21px; height:18px; display: block; background: url(../img/lnbToggleIco_on.png); transition-duration:0.5s; position: absolute; top:0; margin-top:auto; bottom:0; margin-bottom:auto; left:0; margin-left:auto; right:0; margin-right:auto;}
+
+.lnbToggleDdm {width:100%; height:175px; background: rgba(31,167,197,0.95); border-top:1px solid #1e9fbc; display:none; z-index: 250; position: absolute;}
+.lnbToggleDdmInner {float:left; position: relative; left:126px; width:1100px; height: 175px; display: block; margin: 0 auto; color:#fff;}
+
+/*메인헤더-토글메뉴*/
+.toggleLnbSub {float:left; width:113.4px; height:175px; /*position: relative; left:133px;*/}
+.toggleLnbSubLstA {color: #dbedee; font-size: 13px; line-height: 30px; transition-duration:0.2s; z-index: 251; position: relative; white-space:nowrap; font-family:'NotoSansKR-Regular-Hestia';}
+.toggleLnbSubLstA:hover {color: #fff; font-family:'NotoSansKR-Regular-Hestia'; transition-duration:0.2s;}
+.toggleLnbSubLst:first-of-type {padding-top:12px;}
+
+.toggleLnbSub2LstA {display: none; font-size: 12px; color: #dbedee; line-height: 18px; transition-duration:0.2s;}
+.toggleLnbSub2LstA:hover {color: #fff; transition-duration:0.2s;}
+
+.toggleLnbSub:nth-of-type(1) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(1) .toggleLnbSub2LstA {padding-left:40px;}
+.toggleLnbSub:nth-of-type(2) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(2) .toggleLnbSub2LstA {padding-left:35px;}
+.toggleLnbSub:nth-of-type(3) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(3) .toggleLnbSub2LstA {padding-left:37px;}
+.toggleLnbSub:nth-of-type(4) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(4) .toggleLnbSub2LstA {padding-left:29px;}
+.toggleLnbSub:nth-of-type(5) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(5) .toggleLnbSub2LstA {padding-left:25px;}
+.toggleLnbSub:nth-of-type(6) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(6) .toggleLnbSub2LstA {padding-left:22px;}
+.toggleLnbSub:nth-of-type(7) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(7) .toggleLnbSub2LstA {padding-left:19px;}
+.toggleLnbSub:nth-of-type(8) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(8) .toggleLnbSub2LstA {padding-left:17px;}
+.toggleLnbSub:nth-of-type(9) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(9) .toggleLnbSub2LstA {padding-left:23px;}
+.toggleLnbSub:nth-of-type(10) .toggleLnbSubLstA,
+.toggleLnbSub:nth-of-type(10) .toggleLnbSub2LstA {padding-left:35px;}
+
+/*img태그 페이드 롤오버*/
+img.imgOff {z-index: 10; position: absolute; left: 0; top: 0; cursor: pointer; opacity: 1; transition-duration:0.8s;}
+img.imgOff:hover {opacity: 0; transition-duration:0.8s;}
+img.imgOn {position: absolute; left: 0;	top: 0; cursor: pointer; transition-duration:0.8s;}
+
+/*푸터*/
+#footer {position: fixed; bottom:0; z-index: 9999;width:100%; height:37px; display: block; background: #545454; clear: both; font-size:11.5px; letter-spacing: 1px;}
+.footerInner {width:1200px; height:37px; display: block; margin: 0 auto; position: relative;}
+.copyright {width:800px; display: inline-block; color:#fff; line-height: 37px; font-family:'NotoSansKR-Thin-Hestia'; }
+.linkRight {margin-left:15px; font-size:10px; color:#fff !important;}
+.linkRight:hover {margin-left:15px; font-size:10px; color:yellow !important;}
+.moveTop {width:40px; height:37px; display: block; background: #1fa7c5; position: absolute; right:0; top:0; transition-duration:0.5s; cursor: pointer;}
+.moveTop:hover {background: #1091ae; transition-duration:0.5s;}
+
+/* input 한글 우선입력 */
+input[type=text]{
+	ime-mode:active;
+}
+/* textarea 한글 우선입력 */
+textarea {
+	ime-mode:active;
+}

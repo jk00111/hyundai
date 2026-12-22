@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+	http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+	http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+	<!-- 트랜잭션 일반 로직 S -->
+	<bean id="txManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dataSource"/>
+	</bean>
+
+	<tx:advice id="txAdvice" transaction-manager="txManager">
+		<tx:attributes>
+			<tx:method name="*" rollback-for="Exception"/>
+		</tx:attributes>
+	</tx:advice>
+
+	<!-- 트랜잭션 일반 로직 E -->
+
+	<!-- 트랜잭션 배치 로직 S -->
+	<bean id="batchTxManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="batchDataSource"/>
+	</bean>
+
+	<bean id="batch2TxManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dataSource-mssql"/>
+	</bean>
+
+	<tx:advice id="txAdvice2" transaction-manager="batchTxManager">
+		<tx:attributes>
+			<tx:method name="*" rollback-for="Exception"/>
+		</tx:attributes>
+	</tx:advice>
+
+	<tx:advice id="txAdvice3" transaction-manager="batch2TxManager">
+		<tx:attributes>
+			<tx:method name="*" rollback-for="Exception"/>
+		</tx:attributes>
+	</tx:advice>
+	<!-- 트랜잭션 배치 로직 E -->
+
+
+	<aop:config>
+		<aop:pointcut id="requiredTx" expression="execution(* iit.hdwp..impl.*Impl.*(..))"/>
+		<aop:advisor advice-ref="txAdvice" pointcut-ref="requiredTx" />
+	</aop:config>
+
+	<aop:config>
+		<aop:pointcut id="requiredTx2" expression="execution(* iit.hdwp.batch.impl.*Impl.*(..))"/>
+		<aop:advisor advice-ref="txAdvice2" pointcut-ref="requiredTx2" />
+		<aop:advisor advice-ref="txAdvice3" pointcut-ref="requiredTx2" />
+	</aop:config>
+
+
+</beans>

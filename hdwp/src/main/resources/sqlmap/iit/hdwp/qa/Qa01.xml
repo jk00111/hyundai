@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="qa01">
+	<select id="qa01.selectQna" parameterType="egovMap" resultType="egovMap">
+		SELECT A.QNA_IDX,
+		       A.REQ_DEPT_CD,
+		       <!-- 작성자,의뢰부서 비공개여부 추가 211125,연구소 소속이면 보이도록 -->
+		       <choose>
+			       <when test="labSeYn == 'N'.toString() and labSeYn != null">
+						CASE WHEN A.CHK_PV = 'Y' AND A.REQ_USER_ID = #{userId} THEN B.DEPTNAME
+				       		WHEN A.CHK_PV = 'Y' AND A.REQ_USER_ID != #{userId} THEN '*****'
+				       		WHEN A.CHK_PV = 'N' THEN B.DEPTNAME
+				       	END AS REQ_DEPT_NM,
+			       </when>
+			       <otherwise>
+						B.DEPTNAME AS REQ_DEPT_NM,
+			       </otherwise>
+		       </choose>
+		       A.REQ_USER_ID,
+		       <!-- 작성자,의뢰부서 비공개여부 추가 211125,연구소 소속이면 보이도록 -->
+		       <choose>
+			       <when test="labSeYn == 'N'.toString() and labSeYn != null">
+						CASE WHEN A.CHK_PV = 'Y' AND A.REQ_USER_ID = #{userId} THEN (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE A.REQ_USER_ID = X1.USER_ID)
+					   		WHEN A.CHK_PV = 'Y' AND A.REQ_USER_ID != #{userId} THEN '***'
+					   		WHEN A.CHK_PV = 'N' THEN (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE A.REQ_USER_ID = X1.USER_ID)
+					   	END AS REQ_USER_NM,
+			       </when>
+			       <otherwise>
+						(SELECT USER_NM FROM SM_USER_VIEW X1 WHERE A.REQ_USER_ID = X1.USER_ID) AS REQ_USER_NM,
+			       </otherwise>
+		       </choose>
+		       A.BAN_KND,
+		       E.CODE_NAME AS BAN_KND_NM,
+		       A.BRAND_MST_CD,
+		       D.BRAND_NM,
+		       A.OPEN_YN,
+		       A.QUEST_SUBJECT,
+		       A.QUEST_CONTENT,
+		       A.QUEST_FILE_ID,
+		       A.ANSWER_CONTENT,
+		       A.ANSWER_FILE_ID,
+		       DECODE(G.STATE,'P03002','P17005',A.QNA_STATE) AS QNA_STATE,
+		       A.ALERT_ID,
+		       A.APPR_ID,
+		       A.ANSWER_USER_ID,
+		       (SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE A.ANSWER_USER_ID = X1.USER_ID
+		       ) AS ANSWER_USER_NM,
+		       A.ANSWER_DT,
+		       A.LEGAL_YN,
+		       A.COOK_YN,
+		       A.ENVIR_YN,
+		       A.INGRED_YN,
+		       A.ORIGIN_YN,
+		       A.ETC_YN,
+		       A.CHK_PV
+		  FROM QA_QNA A
+		  LEFT OUTER JOIN DRMONE_DEPT B
+		    ON A.REQ_DEPT_CD = B.DEPTCODE
+		  LEFT OUTER JOIN SM_BRAND_MST C
+		    ON A.BRAND_MST_CD = C.BRAND_MST_CD
+		  LEFT JOIN SM_BRAND_INFO D
+		    ON C.BRAND_CD = D.BRAND_CD
+		  LEFT OUTER JOIN COM_CODE_DTL E
+		    ON E.PRE_CODE = 'P07'
+		   AND E.CODE     = A.BAN_KND
+		  LEFT OUTER JOIN CM_APPR_LINE G
+             ON A.APPR_ID = G.APPR_ID
+            AND G.APPR_SE = 'QA01'
+            AND G.DEL_YN  = 'N'
+		 WHERE QNA_IDX = #{qnaIdx}
+	</select>
+
+	<select id="qa01.selectListQna" parameterType="egovMap" resultType="egovMap">
+		SELECT A.QNA_IDX,
+		       A.REQ_DEPT_CD,
+		       <!-- 작성자,의뢰부서 비공개여부 추가 211125,연구소 소속이면 보이도록 -->
+		       <choose>
+			       <when test="labSeYn == 'N'.toString() and labSeYn != null">
+			       		DECODE(A.CHK_PV, 'Y', '*****', B.DEPTNAME) AS REQ_DEPT_NM,
+			       </when>
+			       <otherwise>
+						B.DEPTNAME AS REQ_DEPT_NM,
+			       </otherwise>
+		       </choose>
+		       A.REQ_USER_ID,
+		       <!-- 작성자,의뢰부서 비공개여부 추가 211125,연구소 소속이면 보이도록 -->
+		       <choose>
+			       <when test="labSeYn == 'N'.toString() and labSeYn != null">
+						DECODE(A.CHK_PV, 'Y', '***', (SELECT USER_NM
+					         FROM SM_USER_VIEW X1
+					         WHERE A.REQ_USER_ID = X1.USER_ID
+				       	)) AS REQ_USER_NM,
+			       </when>
+			       <otherwise>
+						(SELECT USER_NM
+					         FROM SM_USER_VIEW X1
+					         WHERE A.REQ_USER_ID = X1.USER_ID
+				       	) AS REQ_USER_NM,
+			       </otherwise>
+		       </choose>
+		       A.BAN_KND,
+		       E.CODE_NAME AS BAN_KND_NM,
+		       A.BRAND_MST_CD,
+		       D.BRAND_NM,
+		       A.OPEN_YN,
+		       A.QUEST_SUBJECT,
+		       A.QUEST_CONTENT,
+		       A.QUEST_FILE_ID,
+		       A.ANSWER_CONTENT,
+		       A.ANSWER_FILE_ID,
+		       A.QNA_STATE,
+		       DECODE(F.STATE,'P03002','완료',E2.CODE_NAME) AS QNA_STATE_NM,
+		       A.ALERT_ID,
+		       A.APPR_ID,
+		       A.ANSWER_USER_ID,
+		       (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE A.ANSWER_USER_ID = X1.USER_ID) AS ANSWER_USER_NM,
+		       A.ANSWER_DT,
+		       TO_CHAR(A.CREATE_DATE, 'YYYY-MM-DD') AS CREATE_DATE,
+		       F.STATE AS APPR_STATE,
+		       DECODE(A.LEGAL_YN,'Y','법적서류 ','')||
+			   DECODE(A.COOK_YN,'Y','조리기구 ','')||
+			   DECODE(A.ENVIR_YN,'Y','환경위생 ','')||
+			   DECODE(A.INGRED_YN,'Y','식재료관리 ','')||
+			   DECODE(A.ORIGIN_YN,'Y','원산지 ','')||
+			   DECODE(A.ETC_YN,'Y','기타','') AS QNA_TYPE
+		  FROM QA_QNA A
+		  LEFT OUTER JOIN DRMONE_DEPT B
+		    ON A.REQ_DEPT_CD = B.DEPTCODE
+		  LEFT OUTER JOIN SM_BRAND_MST C
+		    ON A.BRAND_MST_CD = C.BRAND_MST_CD
+		  LEFT JOIN SM_BRAND_INFO D
+		    ON C.BRAND_CD = D.BRAND_CD
+		  LEFT JOIN COM_CODE_DTL E  ON E.PRE_CODE  = 'P07' AND A.BAN_KND   = E.CODE
+		  LEFT JOIN COM_CODE_DTL E2 ON E2.PRE_CODE = 'P17' AND A.QNA_STATE = E2.CODE
+		  LEFT OUTER JOIN CM_APPR_LINE F
+		     ON A.APPR_ID = F.APPR_ID
+		    AND F.APPR_SE = 'QA01'
+		    AND F.DEL_YN  = 'N'
+		 WHERE A.DEL_YN='N'
+		 AND TO_CHAR(A.CREATE_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{createDateStr},'0000-01-01') AND NVL(#{createDateEnd},'9999-12-31')
+<!-- 		 <if test="labSeYn == 'N'.toString()">
+		 	AND A.BAN_KND = #{banKnd}
+		 </if> -->
+		 <if test='legalYn == "Y" '>
+         	AND A.LEGAL_YN = #{legalYn}
+         </if>
+         <if test='cookYn == "Y" '>
+         	AND A.COOK_YN = #{cookYn}
+         </if>
+         <if test='envirYn == "Y" '>
+         	AND A.ENVIR_YN = #{envirYn}
+         </if>
+         <if test='ingredYn == "Y" '>
+         	AND A.INGRED_YN = #{ingredYn}
+         </if>
+         <if test='originYn == "Y" '>
+         	AND A.ORIGIN_YN = #{originYn}
+         </if>
+         <if test='etcYn == "Y" '>
+         	AND A.ETC_YN = #{etcYn}
+         </if>
+		 <if test="(choice !=null and choice != '') and (choiceTx !=null and choiceTx != '') ">
+		    <if test="choice == 'questSubject'.toString()">
+				AND A.QUEST_SUBJECT LIKE '%'||#{choiceTx}||'%'
+			</if>
+			<if test="choice == 'questContent'.toString()">
+				AND A.QUEST_CONTENT LIKE '%'||#{choiceTx}||'%'
+			</if>
+			<if test="choice == 'answerContent'.toString()">
+				AND A.ANSWER_CONTENT LIKE '%'||#{choiceTx}||'%'
+			</if>
+		<!--	<if test='qnaState != null and reqState != ""'>
+        		AND A.QNA_STATE = #{qnaState}
+        	</if>-->
+		  </if>
+		  <if test='qnaState != null and qnaState != ""'>
+       		<choose>
+       			<when test='qnaState == "P17005"'>
+       				AND F.STATE = 'P03002'
+       			</when>
+       			<when test='qnaState == "P17004"'>
+       				AND A.QNA_STATE = #{qnaState}
+       				AND F.STATE != 'P03002'
+       			</when>
+       			<otherwise>
+       				AND A.QNA_STATE = #{qnaState}
+       			</otherwise>
+       		</choose>
+          </if>
+		  <!-- 연구소가 아닌경우 결재가 완료되고 공개인건만 조회 -->
+		  <if test="labSeYn == null or labSeYn != 'Y'.toString()">
+		  	AND (A.CREATE_ID = #{userId} OR (A.OPEN_YN = 'Y' AND F.STATE   = 'P03002') )
+		  </if>
+
+		  ORDER BY A.QNA_IDX DESC
+	</select>
+
+	<update id="qa01.saveQna" parameterType="egovMap">
+
+		<selectKey resultType="Integer" keyProperty="qnaIdxKey" order="BEFORE">
+			SELECT NVL(MAX(QNA_IDX),0)+1 FROM QA_QNA
+		</selectKey>
+
+		MERGE INTO QA_QNA A
+		USING DUAL
+		   ON (QNA_IDX = NVL(#{qnaIdx}, ''))
+		WHEN NOT MATCHED THEN
+		INSERT(
+			QNA_IDX,
+	        REQ_DEPT_CD,
+	        REQ_USER_ID,
+	        BAN_KND,
+	        BRAND_MST_CD,
+	        OPEN_YN,
+	        QUEST_SUBJECT,
+	        QUEST_CONTENT,
+	        QUEST_FILE_ID,
+	        ANSWER_CONTENT,
+	        ANSWER_FILE_ID,
+	        QNA_STATE,
+	        ALERT_ID,
+	        APPR_ID,
+	        ANSWER_USER_ID,
+	        ANSWER_DT,
+	        CREATE_ID,
+	        CREATE_DATE,
+	        LEGAL_YN,
+	        COOK_YN,
+	        ENVIR_YN,
+	        INGRED_YN,
+	        ORIGIN_YN,
+	        ETC_YN,
+	        CHK_PV
+		)VALUES(
+			#{qnaIdxKey},
+	        #{reqDeptCd},
+	        #{reqUserId},
+	        #{banKnd},
+	        #{brandMstCd},
+	        #{openYn},
+	        #{questSubject},
+	        #{questContent},
+	        #{questFileId},
+	        #{answerContent},
+	        #{answerFileId},
+	        #{qnaState},
+	        #{alertId},
+	        #{apprId},
+	        #{answerUserId},
+	        #{answerDt},
+	        #{userId},
+	        SYSDATE,
+	        DECODE(NVL(#{legalYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{cookYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{envirYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{ingredYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{originYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{etcYn},'N'),'Y','Y','N'),
+	        DECODE(NVL(#{chkPv},'N'),'Y','Y','N')
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+	        BAN_KND        = #{banKnd},
+	        BRAND_MST_CD   = #{brandMstCd},
+	        OPEN_YN        = #{openYn},
+	        QUEST_SUBJECT  = #{questSubject},
+	        QUEST_CONTENT  = #{questContent},
+	        QUEST_FILE_ID  = #{questFileId},
+	        ANSWER_CONTENT = #{answerContent},
+	        ANSWER_FILE_ID = #{answerFileId},
+	        QNA_STATE	   = #{qnaState},
+	        ALERT_ID	   = #{alertId},
+	        APPR_ID 	   = #{apprId},
+	        ANSWER_USER_ID = #{answerUserId},
+	        <if test="(answerUserId !=null and answerUserId != '') and (answerContent !=null and answerContent != '')">
+	        ANSWER_DT      = TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
+	        </if>
+	        UPDATE_ID	   = #{userId},
+	        UPDATE_DATE	   = SYSDATE,
+			LEGAL_YN = DECODE(NVL(#{legalYn},'N'),'Y','Y','N'),
+	        COOK_YN = DECODE(NVL(#{cookYn},'N'),'Y','Y','N'),
+	        ENVIR_YN = DECODE(NVL(#{envirYn},'N'),'Y','Y','N'),
+	        INGRED_YN = DECODE(NVL(#{ingredYn},'N'),'Y','Y','N'),
+	        ORIGIN_YN = DECODE(NVL(#{originYn},'N'),'Y','Y','N'),
+	        ETC_YN = DECODE(NVL(#{etcYn},'N'),'Y','Y','N'),
+	        CHK_PV = DECODE(NVL(#{chkPv},'N'),'Y','Y','N')
+	</update>
+
+	<update id="updateAnswerUser" parameterType="egovMap">
+		UPDATE QA_QNA
+		   SET ANSWER_USER_ID  = #{answerUserId},
+		   	   QNA_STATE = 'P17002',
+		       UPDATE_ID	   = #{userId},
+	       	   UPDATE_DATE	   = SYSDATE
+		 WHERE QNA_IDX = #{qnaIdx}
+	</update>
+	<update id="qa01.deleteQna" parameterType="egovMap">
+		UPDATE QA_QNA
+		   SET DEL_YN = 'Y',
+		       UPDATE_ID	   = #{userId},
+	       	   UPDATE_DATE	   = SYSDATE
+		 WHERE QNA_IDX = #{qnaIdx}
+	</update>
+</mapper>

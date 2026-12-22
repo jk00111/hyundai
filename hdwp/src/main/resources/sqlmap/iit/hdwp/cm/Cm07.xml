@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cm07">
+	<!-- 공통코드 상위 부서 -->
+	<select id="cm07.selectParentDeptCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT DEPTCODE AS CODE
+		, MAX(DEPTNAME) AS CODE_NAME
+		  FROM DRMONE_DEPT
+		 WHERE PARENTCODE = 'ORGROOT'
+		 AND DEPTCODE IN ('NNAAAA', 'BBAAAA', 'EEAAAA', 'PPAAAA', 'DDAAAA', 'QQAAAA')
+		 GROUP BY DEPTCODE
+	</select>
+    <!-- 조직도 -->
+	<select id="cm07.selectOrganizationList" parameterType="egovMap" resultType="egovMap">
+		SELECT  ROWNUM AS ROW_NO
+	          , DEPTCODE AS DEPT_CODE
+	          , CASE WHEN PARENTCODE = 'ORGROOT' THEN NULL
+	            ELSE  PARENTCODE
+	             END AS PARENT_CODE
+	          , LEVEL LV
+	          , LEVEL DEPTH
+	          , DECODE( (SELECT COUNT(*) FROM DRMONE_DEPT   WHERE PARENTCODE = D.DEPTCODE) , 0 , 'true', 'false') AS ISBRANCH
+	          , 'false' EX
+	          , RPAD(' ', LEVEL*2-2) || DEPTNAME DEPT_NAME
+         FROM DRMONE_DEPT D
+        START WITH PARENTCODE = 'ORGROOT'
+        <if test='deptCode != null and deptCode != ""'>
+        	AND DEPTCODE = #{deptCode}
+        </if>
+        <if test='deptCode == null or deptCode == ""'>
+        	AND DEPTCODE IN ('NNAAAA', 'BBAAAA', 'EEAAAA', 'PPAAAA', 'DDAAAA', 'QQAAAA')
+        </if>
+        CONNECT BY PRIOR D.DEPTCODE = D.PARENTCODE
+	</select>
+	<select id="cm07.selectUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          U.DEPT_CD DEPT_CODE
+        , D.DEPTNAME DEPT_NAME
+        , U.POSITON_CD POSITION_CODE
+        , P.POSITIONNAME POSITION_NAME
+        , U.USER_ID USER_ID
+        , U.USER_NM
+        , U.MOBILE_TEL AS H_DEST_PHONE
+        FROM SM_USER U
+        LEFT OUTER JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT OUTER JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+        where
+        		U.USE_YN= 'Y'
+	        <if test='deptCode != null and deptCode != ""'>
+	        	AND U.DEPT_CD = #{deptCode}
+	        </if>
+	        <if test='userNm != null and userNm != ""'>
+				AND UPPER(U.USER_NM) LIKE '%' || UPPER(#{userNm}) || '%'
+	        </if>
+        ORDER BY DEPT_CD, POSITON_CD, USER_CD
+	</select>
+	<select id="cm07.selectSelUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  U.USER_CD
+		, U.USER_ID
+		, USER_NM AS USER_NM
+		, U.DEPT_CD AS DEPT_CODE
+		, D.DEPT_NAME
+		, U.POSITON_CD AS POSITION_CODE
+		, P.POSITIONNAME AS POSITION_NAME
+		, U.ROLE_CD AS ROLE_CODE
+		, R.ROLENAME AS ROLE_NAME
+		, U.USER_MAIL
+		, U.OFFICE_TEL
+		, U.MOBILE_TEL AS H_DEST_PHONE
+		FROM SM_USER U
+		JOIN
+		(
+		SELECT
+		  DEPTCODE AS DEPT_CODE
+		, DEPTNAME AS DEPT_NAME
+		FROM (
+		SELECT
+		    ROWnUM AS ROW_NOO
+		    , DEPTCODE
+		    , LEVEL LV
+		    , DEPTNAME DEPTNAME
+		    FROM DRMONE_DEPT D
+		    START WITH DEPTCODE IN (
+		    <foreach collection="gridList" item="item" separator=",">
+		        #{item.deptCode}
+		    </foreach>
+	        )
+		    CONNECT BY D.PARENTCODE = PRIOR D.DEPTCODE
+		)) D ON U.DEPT_CD = D.DEPT_CODE
+		LEFT OUTER JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		LEFT OUTER JOIN DRMONE_ROLE R ON R.ROLECODE = U.ROLE_CD
+		WHERE U.USE_YN = 'Y'
+	</select>
+	<select id="cm07.selectGroupCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  ALERT_MST_CD AS CODE
+		, ALERT_MST_NM AS CODE_NAME
+		FROM CM_ALERT_MST
+		WHERE USER_ID = #{userId}
+	</select>
+	<insert id="cm07.alertGroupSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="alertMstCd" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ALERT_MST_CD)),0)+1 FROM CM_ALERT_MST WHERE USER_ID = #{userId}
+		</selectKey>
+		INSERT ALL
+		INTO CM_ALERT_MST (
+			  USER_ID
+			, ALERT_MST_CD
+			, ALERT_MST_NM
+			, CREATE_ID
+			, CREATE_DATE
+		) VALUES (
+			  #{userId}
+			, #{alertMstCd}
+			, #{alertMstNm}
+			, #{userId}
+			, SYSDATE
+		)
+		<foreach collection="gridList" item="item" separator="" index="index">
+			INTO CM_ALERT_DTL (
+				  USER_ID
+				, ALERT_MST_CD
+				, ALERT_DTL_SEQ
+				, ALERT_USER_ID
+				, CREATE_ID
+				, CREATE_DATE
+			) VALUES (
+			  #{userId}, #{alertMstCd}
+			, (SELECT NVL(MAX(TO_NUMBER(ALERT_DTL_SEQ)), 0) + (${index}+1) FROM CM_ALERT_DTL WHERE USER_ID = #{userId} AND ALERT_MST_CD = #{alertMstCd})
+			, #{item.userId}, #{userId}, SYSDATE)
+		</foreach>
+		SELECT * FROM DUAL
+	</insert>
+	<delete id="cm07.alertGroupDtlDelete" parameterType="egovMap">
+		DELETE CM_ALERT_DTL
+		WHERE USER_ID = #{userId} AND ALERT_MST_CD = #{alertMstCd}
+	</delete>
+	<delete id="cm07.alertGroupMstDelete" parameterType="egovMap">
+		DELETE CM_ALERT_MST
+		WHERE USER_ID = #{userId} AND ALERT_MST_CD = #{alertMstCd}
+	</delete>
+	<delete id="cm07.alertGroupUserDelete" parameterType="egovMap">
+		DELETE CM_ALERT_DTL
+		WHERE USER_ID = #{userId} AND ALERT_MST_CD = #{alertMstCd}
+	</delete>
+	<insert id="cm07.alertGroupUserSave" parameterType="egovMap">
+		<foreach collection="gridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO CM_ALERT_DTL (
+				  USER_ID
+				, ALERT_MST_CD
+				, ALERT_DTL_SEQ
+				, ALERT_USER_ID
+				, CREATE_ID
+				, CREATE_DATE
+			) VALUES (
+			  #{userId}, #{alertMstCd}
+			, (SELECT NVL(MAX(TO_NUMBER(ALERT_DTL_SEQ)), 0) + (${index}+1) FROM CM_ALERT_DTL WHERE USER_ID = #{userId} AND ALERT_MST_CD = #{alertMstCd})
+			, #{item.userId}, #{userId}, SYSDATE)
+		</foreach>
+	</insert>
+	<select id="cm07.selectGroupUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          ALERT_USER_ID AS USER_ID
+        , U.USER_NM
+        , D.DEPTNAME AS DEPT_NAME
+        , P.POSITIONNAME AS POSITION_NAME
+        FROM CM_ALERT_DTL CAD
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = CAD.ALERT_USER_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		WHERE CAD.USER_ID = #{userId} AND CAD.ALERT_MST_CD = #{alertMstCd}
+	</select>
+	<select id="cm07.selectAlertInfoUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          ALERT_ID
+        , ALERT_CL
+        , ALERT_SE
+        , I.TRGET_ID AS USER_ID
+        , U.USER_NM
+        , D.DEPTNAME AS DEPT_NAME
+        , P.POSITIONNAME AS POSITION_NAME
+        , TO_CHAR(ALERT_DT, 'YYYY-MM-DD') AS ALERT_DT
+        , TO_CHAR(CONFM_DT, 'YYYY-MM-DD') AS CONFM_DT
+        , LINK_URL
+        , DEL_YN
+        FROM CM_ALERT_INFO I
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = I.TRGET_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		WHERE ALERT_ID = #{alertId} AND ALERT_SE = #{alertSe} AND ALERT_CL = #{alertCl}
+		ORDER BY ALERT_DT DESC, CONFM_DT DESC NULLS FIRST, U.USER_NM
+	</select>
+	<select id="cm07.selectCountAlertInfoUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          ALERT_CNT_ID
+        , ALERT_CNT_SEQ
+        , ALERT_CNT_SE
+        , I.TRGET_ID AS USER_ID
+        , U.USER_NM
+        , D.DEPTNAME AS DEPT_NAME
+        , P.POSITIONNAME AS POSITION_NAME
+        , TO_CHAR(ALERT_DT, 'YYYY-MM-DD') AS ALERT_DT
+        , TO_CHAR(CONFM_DT, 'YYYY-MM-DD') AS CONFM_DT
+        , LINK_URL
+        FROM CM_ALERT_CNT_INFO I
+        LEFT JOIN SM_USER_VIEW U ON U.USER_ID = I.TRGET_ID
+        LEFT JOIN DRMONE_DEPT D ON D.DEPTCODE = U.DEPT_CD
+        LEFT JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		WHERE ALERT_CNT_ID = #{alertId} AND ALERT_CNT_SE = #{alertSe}
+		ORDER BY ALERT_DT DESC, CONFM_DT DESC NULLS FIRST, U.USER_NM
+	</select>
+	<insert id="cm07.alertInfoSave1" parameterType="egovMap">
+		<foreach collection="gridList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			MERGE INTO CM_ALERT_INFO I
+				USING DUAL
+				ON ( ALERT_ID = #{alertId}
+				AND TRGET_ID = #{item.userId}
+				)
+			WHEN MATCHED THEN
+				UPDATE SET
+				CONFM_DT = SYSDATE
+			;
+			INSERT INTO CM_ALERT_INFO (
+				  ALERT_ID
+				, ALERT_SEQ
+				, ALERT_CL
+				, ALERT_SE
+				, TRGET_ID
+				, ALERT_DT
+				, LINK_URL
+			) VALUES (
+				  #{alertId}
+				, (SELECT NVL(MAX(TO_NUMBER(ALERT_SEQ)), 0)+(${index}+1) FROM CM_ALERT_INFO WHERE ALERT_ID = #{alertId})
+				, #{alertCl}
+				, #{alertSe}
+				, #{item.userId}
+				, SYSDATE
+				, #{alertUrl}
+			)
+		</foreach>
+	</insert>
+	<insert id="cm07.alertCntInfoSave1" parameterType="egovMap">
+		<foreach collection="gridList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			MERGE INTO CM_ALERT_CNT_INFO I
+				USING DUAL
+				ON ( ALERT_CNT_ID = #{alertId}
+				AND TRGET_ID = #{item.userId}
+				)
+			WHEN MATCHED THEN
+				UPDATE SET
+				CONFM_DT = SYSDATE
+			;
+			INSERT INTO CM_ALERT_CNT_INFO (
+				  ALERT_CNT_ID
+				, ALERT_CNT_SEQ
+				, ALERT_CNT_SE
+				, TRGET_ID
+				, ALERT_DT
+				, LINK_URL
+			) VALUES (
+				  #{alertId}
+				, (SELECT NVL(MAX(TO_NUMBER(ALERT_CNT_SEQ)), 0)+(${index}+1) FROM CM_ALERT_CNT_INFO WHERE ALERT_CNT_ID = #{alertId})
+				, #{alertSe}
+				, #{item.userId}
+				, SYSDATE
+				, #{alertUrl}
+			)
+		</foreach>
+	</insert>
+	<insert id="cm07.alertInfoSave2" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="alertId" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ALERT_ID)),0)+1 FROM CM_ALERT_INFO
+		</selectKey>
+		<foreach collection="gridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO CM_ALERT_INFO (
+				  ALERT_ID
+				, ALERT_SEQ
+				, ALERT_CL
+				, ALERT_SE
+				, TRGET_ID
+				, ALERT_DT
+				, LINK_URL
+			) VALUES (
+				  #{alertId}
+				, (SELECT NVL(MAX(TO_NUMBER(ALERT_SEQ)), 0)+(${index}+1) FROM CM_ALERT_INFO WHERE ALERT_ID = #{alertId})
+				, #{alertCl}
+				, #{alertSe}
+				, #{item.userId}
+				, SYSDATE
+				, #{alertUrl}
+			)
+		</foreach>
+	</insert>
+	<insert id="cm07.alertCntInfoSave2" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="alertId" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ALERT_CNT_ID)),0)+1 FROM CM_ALERT_CNT_INFO
+		</selectKey>
+		<foreach collection="gridList" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			INTO CM_ALERT_CNT_INFO (
+				  ALERT_CNT_ID
+				, ALERT_CNT_SEQ
+				, ALERT_CNT_SE
+				, TRGET_ID
+				, ALERT_DT
+				, LINK_URL
+			) VALUES (
+				  #{alertId}
+				, ${index}+1
+				, #{alertSe}
+				, #{item.userId}
+				, SYSDATE
+				, #{alertUrl}
+			)
+		</foreach>
+	</insert>
+	<update id="cm07.alertCntInfoConfmDtUpdate" parameterType="egovMap">
+		<!-- 개선조치가 등록되었을때 -->
+		UPDATE CM_ALERT_CNT_INFO SET
+		CONFM_DT = SYSDATE
+		WHERE ALERT_CNT_ID = #{alertId}
+	</update>
+
+	<!-- 글이 삭제될때 해당 alertId의 cinfm_dt update -->
+	<update id="alertInfoConfmDtAllUpdate" parameterType="egovMap">
+		UPDATE CM_ALERT_INFO
+		   SET CONFM_DT = SYSDATE
+		 WHERE ALERT_ID = #{alertId}
+	</update>
+
+	<update id="cm07.alertInfoConfmDtUpdate" parameterType="egovMap">
+		UPDATE CM_ALERT_INFO
+		   SET CONFM_DT = SYSDATE
+		 WHERE ALERT_ID = #{alertId}
+		 AND TRGET_ID = #{userId}
+	</update>
+
+	<insert id="cm07.alertCntInfoAllLabSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="alertId" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(ALERT_CNT_ID)),0)+1 FROM CM_ALERT_CNT_INFO
+		</selectKey>
+			INSERT INTO CM_ALERT_CNT_INFO (
+				  ALERT_CNT_ID
+				, ALERT_CNT_SEQ
+				, ALERT_CNT_SE
+				, TRGET_ID
+				, ALERT_DT
+				, LINK_URL
+			)
+			SELECT
+              #{alertId}
+            , ROWNUM
+            , #{alertSe}
+            , USER_ID
+            , SYSDATE
+            , #{alertUrl}
+            FROM SM_USER_VIEW WHERE LAB_SE_YN = 'Y'
+	</insert>
+	<insert id="alertDeptGroupSave" parameterType="egovMap">
+		<selectKey resultType="String" keyProperty="deptMstCd" order="BEFORE">
+			SELECT LPAD(NVL(MAX(TO_NUMBER(DEPT_MST_CD)),0)+1,4,'0') FROM CM_DEPT_MST WHERE USER_ID = #{userId}
+		</selectKey>
+		INSERT ALL
+		INTO CM_DEPT_MST (
+		  USER_ID
+		, DEPT_MST_CD
+		, DEPT_MST_NM
+		, PARENTCODE
+		, CREATE_ID
+		, CREATE_DATE
+		) VALUES (
+		  #{userId}
+		, #{deptMstCd}
+		, #{deptMstNm}
+		, #{parentCode}
+		, #{userId}
+		, SYSDATE
+		)
+		<foreach collection="gridList" index="index" item="item" close="SELECT * FROM DUAL">
+			INTO CM_DEPT_DTL (
+			  USER_ID
+			, DEPT_MST_CD
+			, DEPT_DTL_SEQ
+			, DEPTCODE
+			, CREATE_ID
+			, CREATE_DATE
+			) VALUES (
+			  #{userId}
+			, #{deptMstCd}
+			, (SELECT (NVL(MAX(DEPT_DTL_SEQ),0)+1)+(${index}) FROM CM_DEPT_DTL WHERE USER_ID = #{userId} AND DEPT_MST_CD = #{deptMstCd})
+			, #{item.deptCode}
+			, #{userId}
+			, SYSDATE
+			)
+		</foreach>
+	</insert>
+	<select id="selectDeptMstCombo" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  USER_ID
+		, DEPT_MST_CD||'ㅹ'||PARENTCODE AS CODE
+		, DEPT_MST_NM AS CODE_NAME
+		, PARENTCODE AS PRE_CODE
+		, CREATE_ID
+		, CREATE_DATE
+		FROM CM_DEPT_MST
+		WHERE USER_ID = #{userId}
+	</select>
+	<select id="selectDeptMstDtlLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  USER_ID
+		, DEPT_MST_CD
+		, DEPT_DTL_SEQ
+		, DEPTCODE AS DEPT_CODE
+		, CREATE_ID
+		, CREATE_DATE
+		FROM CM_DEPT_DTL
+		WHERE USER_ID = #{userId} AND DEPT_MST_CD = #{deptMstCd}
+	</select>
+	<delete id="deleteAlertDeptGroup" parameterType="egovMap">
+		BEGIN
+		DELETE CM_DEPT_DTL
+		WHERE USER_ID = #{userId} AND DEPT_MST_CD = #{deptMstCd}
+		;
+		DELETE CM_DEPT_MST
+		WHERE USER_ID = #{userId} AND DEPT_MST_CD = #{deptMstCd}
+		;END;
+	</delete>
+</mapper>

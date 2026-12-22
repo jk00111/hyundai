@@ -1,0 +1,435 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm04">
+
+	<select id="sm04.selectUserCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM SM_USER
+		 WHERE USER_ID = #{userId}
+	</select>
+
+	<select id="sm04.selectUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.USER_CD,
+		       A.USER_ID||'-'||A.DEPT_CD AS USER_KEY,
+		       A.HD_ORGCHT_JOB_YN,
+		       A.USER_ID,
+		       A.LAB_SE_YN,
+		       A.LAB_DEPT_CD,
+		       A.USER_NM,
+		       A.PASSWORD,
+		       A.BROFC,
+		       A.DEPT_CD,
+		       A.POSITON_CD,
+		       C.POSITIONNAME AS POSIION_NM,
+		       A.ROLE_CD,
+		       D.ROLENAME     AS ROLE_NM,
+		       A.USER_MAIL,
+		       A.OFFICE_TEL,
+		       A.MOBILE_TEL,
+		       A.SORTKEY,
+		       A.ACC_TERMS_DATE,
+		       A.SUBST_ID,
+		       A.SUBST_START_DT,
+		       A.SUBST_END_DT,
+		       A.OUT_YN,
+		       A.USE_YN,
+		       A.VRTL_REQ_YN,
+		       A.SAFETY_YN,
+		       B.DEPTNAME AS DEPT_NM,
+		       A.END_USER
+		  FROM SM_USER A
+		  LEFT OUTER JOIN DRMONE_DEPT B
+		    ON A.DEPT_CD = B.DEPTCODE
+		  LEFT OUTER JOIN DRMONE_POSITION C
+            ON A.POSITON_CD = C.POSITIONCODE
+          LEFT OUTER JOIN DRMONE_ROLE D
+            ON A.ROLE_CD = D.ROLECODE
+		<where>
+			<if test="srcMenuCd != null and srcMenuCd != '' ">
+				<if test="srcMenuCd == 'sm03'.toString() ">
+				AND A.USER_CD NOT IN (
+									SELECT S1.USER_CD
+									  FROM SMWP_ROLE_GP_USER S1
+				                 )
+				</if>
+			</if>
+			<if test="useYn != null and useYn != '' ">
+			 	AND USE_YN = #{useYn}
+			</if>
+			<if test="userNm != null and userNm != '' ">
+			 	AND UPPER(USER_NM) LIKE '%'||UPPER(#{userNm})||'%'
+			</if>
+			<if test="deptCd != null and deptCd != '' ">
+			 	AND DEPT_CD = #{deptCd}
+			</if>
+			<if test="deptNm != null and deptNm != '' ">
+			 	AND B.DEPTNAME LIKE '%'||#{deptNm}||'%'
+			</if>
+			<if test="labSeYn != null and labSeYn != '' ">
+            	<if test="labSeYn == 'Y'.toString() ">
+            		AND A.LAB_SE_YN = #{labSeYn}
+            	</if>
+            	<if test="labSeYn == 'N'.toString() ">
+            		AND (A.LAB_SE_YN IS NULL OR A.LAB_SE_YN = 'N')
+            	</if>
+            </if>
+            <if test="labSeYn == null or labSeYn == '' ">
+            	AND (A.LAB_SE_YN IS NULL OR A.LAB_SE_YN = 'N')
+            </if>
+		</where>
+	</select>
+
+	<select id="sm04.selectDrmUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.USERID       AS USER_ID,
+               A.USERKEY      AS USER_KEY,
+               A.USERNAME     AS USER_NM,
+               A.DEPTCODE     AS DEPT_CD ,
+               B.DEPTNAME     AS DEPT_NM,
+               A.POSITIONCODE AS POSITON_CD,
+               C.POSITIONNAME AS POSIION_NM,
+               A.ROLECODE     AS ROLE_CD,
+               D.ROLENAME     AS ROLE_NM,
+               A.USERMAIL     AS USER_MAIL,
+               A.OFFICE_TEL,
+               A.MOBILE_TEL,
+               A.HD_ORGCHT_JOB_YN,
+               A.SORTKEY,
+               SGP.ROLE_GROUP_NM AS ROLE_GROUP_NM,
+               'Y' AS USE_YN,
+               (
+                SELECT CODE
+                  FROM DRMONE_DEPT X1
+                  LEFT OUTER JOIN (
+                                   SELECT *
+                                    FROM COM_CODE_DTL
+                                   WHERE PRE_CODE = 'P05'
+                                  ) X2
+                    ON X1.DEPTCODE = X2.EX_CODE1
+                 WHERE X1.PARENTCODE ='BBFFAA' -- 현대백화점 영업본부
+                 START WITH X1.DEPTCODE = A.DEPTCODE
+                CONNECT BY PRIOR X1.PARENTCODE = X1.DEPTCODE
+               ) AS BROFC
+          FROM (
+                SELECT USERID||'-'||DEPTCODE AS USERKEY, USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, 'N' AS HD_ORGCHT_JOB_YN, SORTKEY
+                  FROM DRMONE_USER
+                 UNION ALL
+                SELECT EMPID||'-'||DEPTCODE AS USERKEY, EMPID AS USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, '', '', 'Y' AS HD_ORGCHT_JOB_YN, 0 AS SORTKEY
+                  FROM DRMONE_USER2
+               ) A
+          LEFT OUTER JOIN DRMONE_DEPT B
+            ON A.DEPTCODE = B.DEPTCODE
+          LEFT OUTER JOIN DRMONE_POSITION C
+            ON A.POSITIONCODE = C.POSITIONCODE
+          LEFT OUTER JOIN DRMONE_ROLE D
+            ON A.ROLECODE = D.ROLECODE
+          LEFT OUTER JOIN SM_USER E
+            ON A.USERKEY = E.USER_ID||'-'||E.DEPT_CD
+          LEFT JOIN
+          (
+          	SELECT
+          	  MIN(ROLE_NO) AS ROLE_NO
+          	, USER_CD
+          	FROM SMWP_ROLE_GP_USER
+          	GROUP BY USER_CD
+          ) RGP ON RGP.USER_CD = E.USER_CD
+          LEFT JOIN SMWP_ROLE_GP SGP ON RGP.ROLE_NO = SGP.ROLE_NO
+		 WHERE E.USER_CD IS NULL
+			<if test="userId != null and userId != '' ">
+			 	AND A.USERID Like '%'||#{userId}||'%'
+			</if>
+			<if test="userNm != null and userNm != '' ">
+			 	AND A.USERNAME Like '%'||#{userNm}||'%'
+			</if>
+			<if test="deptCd != null and deptCd != '' ">
+			 	AND A.DEPTCODE = #{deptCd}
+			</if>
+			<if test="deptNm != null and deptNm != '' ">
+			 	AND B.DEPTNAME LIKE '%'||#{deptNm}||'%'
+			</if>
+	</select>
+
+	<!-- 부서별 drm 사용자 정보 -->
+	<select id="sm04.selectSelDrmUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT A.USERID       AS USER_ID,
+               A.USERKEY      AS USER_KEY,
+               A.USERNAME     AS USER_NM,
+               A.DEPTCODE     AS DEPT_CD ,
+               B.DEPT_NAME    AS DEPT_NM,
+               A.POSITIONCODE AS POSITON_CD,
+               A.ROLECODE     AS ROLE_CD,
+               A.USERMAIL     AS USER_MAIL,
+               A.OFFICE_TEL,
+               A.MOBILE_TEL,
+               A.HD_ORGCHT_JOB_YN,
+               A.SORTKEY,
+               'Y' AS USE_YN,
+               (
+                SELECT CODE
+                  FROM DRMONE_DEPT X1
+                  LEFT OUTER JOIN (
+                                   SELECT *
+                                    FROM COM_CODE_DTL
+                                   WHERE PRE_CODE = 'P05'
+                                  ) X2
+                    ON X1.DEPTCODE = X2.EX_CODE1
+                 WHERE X1.PARENTCODE ='BBFFAA' -- 현대백화점 영업본부
+                 START WITH X1.DEPTCODE = A.DEPTCODE
+                CONNECT BY PRIOR X1.PARENTCODE = X1.DEPTCODE
+               ) AS BROFC
+          FROM (
+                SELECT USERID||'-'||DEPTCODE AS USERKEY, USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, 'N' AS HD_ORGCHT_JOB_YN, SORTKEY
+                  FROM DRMONE_USER
+                 UNION ALL
+                SELECT EMPID||'-'||DEPTCODE AS USERKEY, EMPID AS USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, '', '', 'Y' AS HD_ORGCHT_JOB_YN, 0 AS SORTKEY
+                  FROM DRMONE_USER2
+               ) A
+          JOIN (
+                      SELECT  DEPTCODE AS DEPT_CODE
+                            , DEPTNAME AS DEPT_NAME
+                        FROM (
+                        SELECT
+                            ROWnUM AS ROW_NOO
+                            , DEPTCODE
+                            , LEVEL LV
+                            , DEPTNAME DEPTNAME
+                            --, '' USERNAME
+                            --, SUBSTR(SYS_CONNECT_BY_PATH(DEPTNAME, '-'), 2) DEPT
+                            FROM DRMONE_DEPT D
+                            START WITH DEPTCODE IN (
+                            <foreach collection="list" item="item" separator=",">
+						        #{item.deptCd}
+						    </foreach>
+                            )
+                            CONNECT BY D.PARENTCODE = PRIOR D.DEPTCODE
+                     )
+               ) B
+            ON A.DEPTCODE = B.DEPT_CODE
+          LEFT OUTER JOIN SM_USER C
+            ON A.USERKEY = C.USER_ID||'-'||C.DEPT_CD
+         WHERE C.USER_CD IS NULL
+	</select>
+
+	<select id="sm04.selectSelUserList" parameterType="egovMap" resultType="egovMap">
+		SELECT U.USER_CD,
+		       U.USER_ID||'-'||U.DEPT_CD AS USER_KEY,
+		       U.HD_ORGCHT_JOB_YN,
+		       U.USER_ID,
+		       U.LAB_SE_YN,
+		       U.LAB_DEPT_CD,
+		       U.USER_NM,
+		       U.PASSWORD,
+		       U.BROFC,
+		       U.DEPT_CD,
+		       U.POSITON_CD,
+		       U.ROLE_CD,
+		       U.USER_MAIL,
+		       U.OFFICE_TEL,
+		       U.MOBILE_TEL,
+		       U.SORTKEY,
+		       TO_CHAR(U.ACC_TERMS_DATE,'YYYY-MM-DD') AS ACC_TERMS_DATE,
+		       U.SUBST_ID,
+		       U.SUBST_START_DT,
+		       U.SUBST_END_DT,
+		       U.USE_YN,
+		       U.VRTL_REQ_YN,
+		       U.SAFETY_YN,
+		       D.DEPT_NAME    AS DEPT_NM,
+               P.POSITIONNAME AS POSITON_NM,
+               R.ROLENAME AS ROLE_NM,
+               SGP.ROLE_GROUP_NM AS ROLE_GROUP_NM,
+		       U.END_USER
+			FROM SM_USER U
+			LEFT JOIN
+	          (
+	          	SELECT
+	          	  MIN(ROLE_NO) AS ROLE_NO
+	          	, USER_CD
+	          	FROM SMWP_ROLE_GP_USER
+	          	GROUP BY USER_CD
+	          ) RGP ON RGP.USER_CD = U.USER_CD
+	          LEFT JOIN SMWP_ROLE_GP SGP ON RGP.ROLE_NO = SGP.ROLE_NO
+	        JOIN (
+						SELECT  DEPTCODE AS DEPT_CODE
+						      , DEPTNAME AS DEPT_NAME
+						FROM (
+						SELECT
+						    ROWnUM AS ROW_NOO
+						    , DEPTCODE
+						    , LEVEL LV
+						    , DEPTNAME DEPTNAME
+						    FROM DRMONE_DEPT D
+						    <if test="deptCd == null or deptCd == '' ">
+						    	START WITH PARENTCODE IS NULL
+			   				</if>
+						    <if test="deptCd != null and deptCd != '' ">
+						    	START WITH DEPTCODE = #{deptCd}
+						    </if>
+						    CONNECT BY PRIOR D.DEPTCODE = D.PARENTCODE <!-- 부모에서 자식으로 트리구성 -->
+						)
+					) D ON U.DEPT_CD = D.DEPT_CODE
+		LEFT OUTER JOIN DRMONE_POSITION P ON P.POSITIONCODE = U.POSITON_CD
+		LEFT OUTER JOIN DRMONE_ROLE R ON R.ROLECODE = U.ROLE_CD
+		<where>
+			<if test="userId != null and userId != '' ">
+			 	AND U.USER_ID Like '%'||#{userId}||'%'
+			</if>
+			<if test="userNm != null and userNm != '' ">
+			 	AND U.USER_NM Like '%'||#{userNm}||'%'
+			</if>
+			<if test="deptNm != null and deptNm != '' ">
+			 	AND D.DEPT_NAME Like '%'||#{deptNm}||'%'
+			</if>
+			<if test="useYn != null and useYn != ''">
+				AND U.USE_YN = #{useYn}
+			</if>
+		</where>
+	</select>
+
+	<update id="sm04.saveSmUser" parameterType="egovMap">
+		MERGE INTO (
+		           SELECT USER_ID||'-'||DEPT_CD AS USER_KEY, A.*
+  					 FROM SM_USER A
+		           ) A
+		USING (
+			   SELECT CASE
+			   WHEN (USER_CD IS NULL OR USER_CD = 0)
+			   THEN NVL((SELECT MAX(USER_CD)
+			        FROM SM_USER), 0) + ROWNUM
+			        ELSE USER_CD
+			        END AS USER_CD,
+			          USER_KEY,
+					  HD_ORGCHT_JOB_YN,
+					  USER_ID,
+					  NVL(LAB_SE_YN, 'N') AS LAB_SE_YN,
+					  LAB_DEPT_CD,
+					  USER_NM,
+					  BROFC,
+					  DEPT_CD,
+					  POSITON_CD,
+					  ROLE_CD,
+					  USER_MAIL,
+					  OFFICE_TEL,
+					  MOBILE_TEL,
+					  SORTKEY,
+					  VRTL_REQ_YN,
+					  SAFETY_YN,
+					  USE_YN,
+					  END_USER
+			     FROM (
+			           <foreach collection="list" item="item" index="idx" separator="UNION ALL">
+							SELECT #{item.userCd}        AS USER_CD,
+								   #{item.userKey}       AS USER_KEY,
+							       #{item.hdOrgchtJobYn} AS HD_ORGCHT_JOB_YN,
+							       #{item.userId}        AS USER_ID,
+							       #{item.labSeYn}       AS LAB_SE_YN,
+							       #{item.labDeptCd}     AS LAB_DEPT_CD,
+							       NVL(#{item.userNm}, '미입력')  AS USER_NM,
+							       #{item.brofc}         AS BROFC,
+							       #{item.deptCd}        AS DEPT_CD,
+							       #{item.positonCd}     AS POSITON_CD,
+							       #{item.roleCd}        AS ROLE_CD,
+							       #{item.userMail}      AS USER_MAIL,
+							       #{item.officeTel}     AS OFFICE_TEL,
+							       #{item.mobileTel}     AS MOBILE_TEL,
+							       #{item.sortkey}       AS SORTKEY,
+							       #{item.vrtlReqYn}     AS VRTL_REQ_YN,
+							       #{item.safetyYn}      AS SAFETY_YN,
+							       #{item.useYn}         AS USE_YN,
+  					               #{item.endUser}       AS END_USER
+			  				  FROM DUAL
+						</foreach>
+			          )
+			) B
+			ON (A.USER_KEY = B.USER_KEY)
+			WHEN NOT MATCHED THEN
+			INSERT(
+				USER_CD,
+				HD_ORGCHT_JOB_YN,
+				USER_ID,
+				PASSWORD,
+				LAB_SE_YN,
+				LAB_DEPT_CD,
+				USER_NM,
+				BROFC,
+				DEPT_CD,
+				POSITON_CD,
+				ROLE_CD,
+				USER_MAIL,
+				OFFICE_TEL,
+				MOBILE_TEL,
+				SORTKEY,
+				USE_YN,
+				VRTL_REQ_YN,
+				SAFETY_YN,
+				CREATE_ID,
+			    CREATE_DATE,
+			    END_USER
+			) VALUES (
+				B.USER_CD,
+				B.HD_ORGCHT_JOB_YN,
+				B.USER_ID,
+				'MDAwMA==',
+				B.LAB_SE_YN,
+				B.LAB_DEPT_CD,
+				B.USER_NM,
+				B.BROFC,
+				B.DEPT_CD,
+				B.POSITON_CD,
+				B.ROLE_CD,
+				B.USER_MAIL,
+				B.OFFICE_TEL,
+				B.MOBILE_TEL,
+				B.SORTKEY,
+				B.USE_YN,
+				B.VRTL_REQ_YN,
+				B.SAFETY_YN,
+				#{sessionId},
+			    SYSDATE,
+			    B.END_USER
+			)
+			WHEN MATCHED THEN
+			UPDATE SET
+				HD_ORGCHT_JOB_YN = B.HD_ORGCHT_JOB_YN,
+				USER_ID          = B.USER_ID,
+				LAB_SE_YN        = B.LAB_SE_YN,
+				LAB_DEPT_CD      = B.LAB_DEPT_CD,
+				BROFC 			 = B.BROFC,
+				DEPT_CD 		 = B.DEPT_CD,
+				POSITON_CD		 = B.POSITON_CD,
+				ROLE_CD			 = B.ROLE_CD,
+				USER_MAIL		 = B.USER_MAIL,
+				OFFICE_TEL		 = B.OFFICE_TEL,
+				MOBILE_TEL		 = B.MOBILE_TEL,
+				SORTKEY			 = B.SORTKEY,
+				USE_YN			 = B.USE_YN,
+				VRTL_REQ_YN      = B.VRTL_REQ_YN,
+				SAFETY_YN        = B.SAFETY_YN,
+				UPDATE_ID		 = #{sessionId},
+				UPDATE_DATE		 = SYSDATE,
+			    END_USER         = B.END_USER
+	</update>
+
+	<update id="sm04.smUserPwReSet" parameterType="egovMap">
+		UPDATE SM_USER
+		   SET PASSWORD 	= #{password},
+		       UPDATE_ID	= #{sessionId},
+			   UPDATE_DATE	= SYSDATE,
+			   ACC_TERMS_DATE	= null,
+			   LGN_FAIL_CNT = 0
+		 WHERE USER_CD = #{userCd}
+	</update>
+
+	<update id="sm04.resetEndUser" parameterType="egovMap">
+		UPDATE SM_USER
+		   SET END_USER = 'N',
+			   UPDATE_DATE	= SYSDATE
+		 WHERE
+		   USER_CD IN
+		   (
+                <foreach collection="list"  index="idx" item="item" separator=",">
+			        #{item.userCd}
+   			    </foreach>
+		   )
+	</update>
+
+</mapper>

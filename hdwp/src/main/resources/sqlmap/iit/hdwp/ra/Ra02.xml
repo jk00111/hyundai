@@ -1,0 +1,408 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ra02">
+	<!-- 시료 등록 -->
+	<insert id="ra02.vrtlReqSave" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		 INTO AV_VRTL_SAMPLE (
+			VRTL_REQ_IDX
+			, VRTL_REQ_SAMPLE_SEQ
+			, PRDLST_NM
+			, PRDLST_CD
+			, SAMPLE_QY
+			, SHLIFE_DT
+			, PACK_DT
+			, SAMPLE_RM
+			, SAMPLE_NM
+			, FILE_ID
+			, WIS_CD
+		) VALUES (
+			 #{vrtlReqIdx}
+			, (SELECT NVL(MAX(VRTL_REQ_SAMPLE_SEQ), 0)+(${index}+1) FROM AV_VRTL_SAMPLE)
+			, TRIM(#{item.prdlstNm})
+			, #{item.prdlstCd}
+			, #{item.sampleQy}
+			, #{item.shlifeDt}
+			, #{item.packDt}
+			, #{item.sampleRm}
+			, #{item.sampleNm}
+			, DECODE(#{item.fileId},0,null,#{item.fileId})
+			, #{item.wisCd}
+		)
+		</foreach>
+	</insert>
+
+	<!-- 시험의뢰 시료 등록 -->
+	<insert id="ra02.vrtlReqSaveSampleReal" parameterType="egovMap">
+		<foreach collection="addGridData" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+		 INTO AR_SMP (
+			REQ_NO
+			, SMP_NO
+			, PRDLST_NM
+			, PRDLST_CD
+			, SMP_QY
+			, SHLIFE_DT
+			, PACK_DT
+			, SMP_RM
+			, SMP_NM
+			, LM_FILE_ID
+			, WIS_CD
+		) VALUES (
+			 #{reqNo}
+			, (SELECT TO_CHAR(SYSDATE, 'YY')|| (SELECT LPAD(NVL(MAX(SUBSTR(X1.SMP_NO,3,8)),0)+(${index}+1),5,0) FROM AR_SMP X1 WHERE SMP_NO LIKE TO_CHAR(SYSDATE, 'YY')||'%' ) FROM DUAL)
+			, TRIM(#{item.prdlstNm})
+			, #{item.prdlstCd}
+			, #{item.sampleQy}
+			, #{item.shlifeDt}
+			, #{item.packDt}
+			, #{item.sampleRm}
+			, #{item.sampleNm}
+			, #{item.fileId}
+			, #{item.wisCd}
+		)
+		</foreach>
+	</insert>
+
+
+	<!-- 시료 수정 -->
+	<delete id="ra02.delGridData" parameterType="egovMap">
+		DELETE AV_VRTL_SAMPLE
+		WHERE VRTL_REQ_IDX = #{vrtlReqIdx} AND VRTL_REQ_SAMPLE_SEQ IN (
+       	<foreach collection="delGridData" item="item" separator=",">
+        	#{item.vrtlReqSampleSeq}
+        </foreach>
+		)
+	</delete>
+	<insert id="ra02.addGridDataInsert" parameterType="egovMap">
+		<foreach collection="addGridDataInsert" item="item" open="INSERT ALL" separator="" index="index" close="SELECT * FROM DUAL">
+			 INTO AV_VRTL_SAMPLE (
+			VRTL_REQ_IDX
+			, VRTL_REQ_SAMPLE_SEQ
+			, PRDLST_NM
+			, PRDLST_CD
+			, SAMPLE_QY
+			, SHLIFE_DT
+			, PACK_DT
+			, SAMPLE_RM
+			, SAMPLE_NM
+			, FILE_ID
+			, WIS_CD
+		) VALUES (
+			 #{vrtlReqIdx}
+			, (SELECT NVL(MAX(VRTL_REQ_SAMPLE_SEQ), 0)+(${index}+1) FROM AV_VRTL_SAMPLE)
+			, TRIM(#{item.prdlstNm})
+			, #{item.prdlstCd}
+			, #{item.sampleQy}
+			, #{item.shlifeDt}
+			, #{item.packDt}
+			, #{item.sampleRm}
+			, #{item.sampleNm}
+			, DECODE(#{item.fileId},0,null,#{item.fileId})
+			, #{item.wisCd}
+		)
+		</foreach>
+	</insert>
+	<update id="ra02.updateGridData" parameterType="egovMap">
+		<foreach collection="updateGridData" item="item" separator=";" index="index" open="BEGIN" close=";END;">
+			UPDATE AV_VRTL_SAMPLE
+			<set>
+				  PRDLST_NM = TRIM(#{item.prdlstNm})
+				, PRDLST_CD = #{item.prdlstCd}
+				, SAMPLE_QY = #{item.sampleQy}
+				, SHLIFE_DT = #{item.shlifeDt}
+				, PACK_DT 	= #{item.packDt}
+				, SAMPLE_RM = #{item.sampleRm}
+				, SAMPLE_NM = #{item.sampleNm}
+				, FILE_ID = DECODE(#{item.fileId},0,null,#{item.fileId})
+				, WIS_CD = #{item.wisCd}
+			</set>
+			<where>
+				VRTL_REQ_IDX = #{vrtlReqIdx} AND VRTL_REQ_SAMPLE_SEQ = #{item.vrtlReqSampleSeq}
+			</where>
+		</foreach>
+
+	</update>
+
+	<!-- 의뢰정보 등록 -->
+	<insert id="ra02.avVrtlReqSave" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="vrtlReqIdx" order="BEFORE">
+			SELECT NVL(MAX(TO_NUMBER(VRTL_REQ_IDX)),0)+1 FROM AV_VRTL_REQ
+		</selectKey>
+		MERGE INTO AV_VRTL_REQ
+		USING DUAL
+			ON (VRTL_REQ_IDX = NVL(#{vrtlReqIdx},''))
+		WHEN NOT MATCHED THEN
+		INSERT (
+			VRTL_REQ_IDX
+			, REQ_TITLE
+			, ENTP_NM
+			, ENTP_CHRG
+			, ENTP_CHRG_TEL
+			, REQ_OBJ_SE
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_FAX
+			, ENTP_REG_NO
+			, REQ_DT
+			, ENTP_ADDR
+			, SPCL_CMT
+			, REQ_DEPT_CD
+			, REQ_USER_ID
+			, VRTL_STATE
+			, CREATE_DATE
+		) VALUES (
+			  #{vrtlReqIdx}
+			, #{reqTitle}
+			, #{entpNm}
+			, #{entpChrg}
+			, #{entpChrgTel}
+			, #{reqObjSe}
+			, #{entpCeo}
+			, #{entpTel}
+			, #{entpFax}
+			, #{entpRegNo}
+			, #{reqDt}
+			, #{entpAddr}
+			, #{spclCmt}
+			, #{reqDeptCd}
+			, #{reqUserId}
+			, 'P29002'
+			, SYSDATE
+		)
+		 WHEN MATCHED THEN
+	   	 UPDATE SET
+	   	 	REQ_TITLE = #{reqTitle}
+	   	 	, ENTP_NM = #{entpNm}
+	   	 	, ENTP_CHRG = #{entpChrg}
+	   	 	, ENTP_CHRG_TEL = #{entpChrgTel}
+	   	 	, REQ_OBJ_SE = #{reqObjSe}
+	   	 	, ENTP_CEO = #{entpCeo}
+	   	 	, ENTP_TEL = #{entpTel}
+	   	 	, ENTP_FAX = #{entpFax}
+	   	 	, ENTP_REG_NO = #{entpRegNo}
+	   	 	, REQ_DT = #{reqDt}
+	   	 	, ENTP_ADDR = #{entpAddr}
+	   	 	, SPCL_CMT = #{spclCmt}
+	   	 WHERE VRTL_REQ_IDX = #{vrtlReqIdx}
+	</insert>
+
+	<!-- 시험의뢰 의뢰정보 등록 -->
+	<insert id="ra02.vrtlReqSaveReal" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="reqNo" order="BEFORE">
+			(SELECT TO_CHAR(SYSDATE,'YYYY') || LPAD(NVL((SELECT MAX(SUBSTR(REQ_NO, 5, 5))+1
+                                                    FROM AR_REQ
+                                                    WHERE SUBSTR(REQ_NO, 1, 4) = TO_CHAR(SYSDATE, 'YYYY')),1),5,0)
+                                                    FROM DUAL)
+		</selectKey>
+		INSERT INTO AR_REQ(
+			REQ_NO
+			, REQ_TITLE
+			, ENTP_NM
+			, ENTP_CHRG
+			, ENTP_CHRG_TEL
+			, REQ_OBJ_SE
+			, ENTP_CEO
+			, ENTP_TEL
+			, ENTP_FAX
+			, ENTP_REG_NO
+			, REQ_DT
+			, ENTP_ADDR
+			, SPCL_CMT
+			, REQ_DEPT_CD
+			, REQ_USER_ID
+			, RCEPT_DATE
+			, RCEPT_USER_ID
+			, REQ_VRTL_YN
+			, REQ_STATE
+		) VALUES (
+			  #{reqNo}
+			, #{reqTitle}
+			, #{entpNm}
+			, #{entpChrg}
+			, #{entpChrgTel}
+			, #{reqObjSe}
+			, #{entpCeo}
+			, #{entpTel}
+			, #{entpFax}
+			, #{entpRegNo}
+			, #{reqDt}
+			, #{entpAddr}
+			, #{spclCmt}
+			, #{reqDeptCd}
+			, #{reqUserId}
+			, SYSDATE
+			, #{reqUserId}
+			, 'Y'
+			, 'L09010'
+		)
+	</insert>
+
+	<!-- 가접수 조회 -->
+	<select id="ra02.avVrtlReqSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			A.REQ_NO
+			, A.REQ_TITLE
+			, A.REQ_DT
+			, A.ENTP_NM
+			, A.REQ_OBJ_SE
+			, A.VRTL_STATE
+			, A.VRTL_REQ_IDX
+			, S.USER_NM AS USER_NM
+			, D.DEPTNAME AS REQ_DEPT_NM
+			, A.ENTP_CHRG
+			, A.ENTP_CHRG_TEL
+			, A.ENTP_CEO
+			, A.ENTP_TEL
+			, A.ENTP_FAX
+			, A.ENTP_REG_NO
+			, A.ENTP_ADDR
+			, A.SPCL_CMT
+			, A.REQ_USER_ID
+			, A.REQ_DEPT_CD
+		FROM
+			AV_VRTL_REQ A
+		JOIN SM_USER_VIEW S ON A.REQ_USER_ID = S.USER_ID
+		JOIN DRMONE_DEPT D ON S.DEPT_CD = D.DEPTCODE
+		<where>
+			A.REQ_DT BETWEEN #{datepicker1} AND #{datepicker2}
+			<if test="reqObjSe != null and reqObjSe !='' ">
+				AND A.REQ_OBJ_SE = #{reqObjSe}
+			</if>
+			<if test="reqNo != null and reqNo !='' ">
+				AND A.REQ_NO = #{reqNo}
+			</if>
+			<if test="reqTitle != null and reqTitle !='' ">
+				AND A.REQ_TITLE = #{reqTitle}
+			</if>
+			<if test="reqUserId != null and reqUserId !='' ">
+				AND S.USER_NM = #{reqUserId}
+			</if>
+			<if test="entpNm != null and entpNm !='' ">
+				AND A.ENTP_NM = #{entpNm}
+			</if>
+			<if test="vrtlState != null and vrtlState !='' ">
+				AND A.VRTL_STATE = #{vrtlState}
+			</if>
+			<if test="reqDeptCd != null and reqDeptCd !='' ">
+				AND D.DEPTNAME = #{reqDeptCd}
+			</if>
+		</where>
+		ORDER BY A.REQ_DT DESC, A.CREATE_DATE DESC
+	</select>
+	<!-- 시료 조회.. -->
+	<select id="ra02.sampleGridList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			S.SAMPLE_NM
+			, NVL(S.PRDLST_NM, ' ') AS PRDLST_NM
+			, S.PRDLST_CD
+			, S.SAMPLE_QY
+			, S.SHLIFE_DT
+			, S.PACK_DT
+			, S.SAMPLE_RM
+			, S.VRTL_REQ_SAMPLE_SEQ
+			, DECODE(S.FILE_ID, null, 0, S.FILE_ID) AS FILE_ID
+			, DECODE (CFI.FILE_ID, NULL, 0, CFI.FILE_ID) AS FILE_ID_CHK
+			<if test='reqNo !=null and reqNo !=""'>
+			, ASP.SMP_NO
+			</if>
+            , AVR.REQ_NO
+            , S.WIS_CD
+		FROM
+			AV_VRTL_SAMPLE S
+			JOIN AV_VRTL_REQ AVR ON S.VRTL_REQ_IDX = AVR.VRTL_REQ_IDX
+			<if test='reqNo !=null and reqNo !=""'>
+        	JOIN AR_SMP ASP ON ASP.REQ_NO = AVR.REQ_NO AND ASP.SMP_NM = S.SAMPLE_NM
+        	</if>
+			LEFT OUTER JOIN (
+			    SELECT FILE_ID
+			    FROM CM_FILE_INFO
+			    WHERE DEL_YN != 'Y'
+			    GROUP BY FILE_ID
+			) CFI ON CFI.FILE_ID = S.FILE_ID
+		WHERE
+			S.VRTL_REQ_IDX = #{vrtlReqIdx}
+		ORDER BY S.VRTL_REQ_IDX, S.VRTL_REQ_SAMPLE_SEQ
+	</select>
+
+	<!--의뢰정보 수정 -->
+	<update id="ra02.vrtlReqModify" parameterType="egovMap">
+		 UPDATE AV_VRTL_REQ SET
+	   	 	REQ_TITLE = #{reqTitle}
+	   	 	, ENTP_NM = #{entpNm}
+	   	 	, ENTP_CHRG = #{entpChrg}
+	   	 	, ENTP_CHRG_TEL = #{entpChrgTel}
+	   	 	, REQ_OBJ_SE = #{reqObjSe}
+	   	 	, ENTP_CEO = #{entpCeo}
+	   	 	, ENTP_TEL = #{entpTel}
+	   	 	, ENTP_FAX = #{entpFax}
+	   	 	, ENTP_REG_NO = #{entpRegNo}
+	   	 	, REQ_DT = #{reqDt}
+	   	 	, ENTP_ADDR = #{entpAddr}
+	   	 	, SPCL_CMT = #{spclCmt}
+	   	 WHERE VRTL_REQ_IDX = #{vrtlReqIdx}
+	</update>
+
+	<!--의뢰번호 업데이트 -->
+	<update id="ra02.reqNoSave" parameterType="egovMap">
+		UPDATE AV_VRTL_REQ SET
+			REQ_NO = #{reqNo}
+			, VRTL_STATE = 'P29004'
+		WHERE VRTL_REQ_IDX = #{vrtlReqIdx}
+	</update>
+
+	<!--의뢰정보 삭제 -->
+	<update id="ra02.vrtlReqDelete" parameterType="egovMap">
+		 UPDATE AV_VRTL_REQ SET VRTL_STATE = 'P29003'
+	   	 WHERE VRTL_REQ_IDX = #{vrtlReqIdx}
+	</update>
+
+	<!--시료정보 삭제 -->
+	<delete id="ra02.vrtlReqDeleteSample" parameterType="egovMap">
+		 DELETE FROM AV_VRTL_SAMPLE
+	   	 WHERE VRTL_REQ_IDX = #{vrtlReqIdx}
+	</delete>
+
+	<!-- 림스파일저장 -->
+	<insert id="ra02.insertListFile" parameterType="egovMap">
+		<!-- fileKey생성 -->
+		<selectKey resultType="Integer" keyProperty="fileId" order="BEFORE">
+			SELECT CM_FILE_INFO_SEQ.NEXTVAL FROM DUAL
+		</selectKey>
+		<foreach collection="fList" item="item" open="BEGIN" separator=";" index="index" close=";END;">
+			INSERT INTO CM_FILE_INFO(
+				FILE_ID,
+				FILE_SEQ,
+				FILE_SE,
+				FILE_NM,
+				FILE_SIZE,
+				FILE_MASK,
+				DEL_YN,
+				CREATE_DATE
+			)
+			VALUES(
+				#{fileId},
+				CM_FILE_INFO_SEQ2.NEXTVAL ,
+				#{item.fileSe},
+				#{item.fileNm},
+				#{item.size},
+				#{item.fileMask},
+				NVL(#{item.delYn}, 'N'),
+				SYSDATE
+			)
+		</foreach>
+	</insert>
+	<!-- 파일키 저장 -->
+	<update id="ra02.updateSmpFileId" parameterType="egovMap">
+		UPDATE AR_SMP SET
+		LM_FILE_ID = #{fileId}
+		WHERE REQ_NO = #{reqNo} AND SMP_NO IN (SELECT SMP_NO FROM AR_SMP WHERE A_ECO_YN = #{bFileId})
+	</update>
+
+	<!-- 이전 파일키 지움 -->
+	<update id="ra02.updateSmpTempCd" parameterType="egovMap">
+		UPDATE AR_SMP SET
+		A_ECO_YN = NULL
+		WHERE REQ_NO = #{reqNo}
+	</update>
+
+</mapper>

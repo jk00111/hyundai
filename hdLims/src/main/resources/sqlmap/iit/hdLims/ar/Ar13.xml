@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar13">
+	<!-- 결과승인 의뢰목록 -->
+	<select id="ar13.selectListApprReq" parameterType="egovMap" resultType="egovMap">
+		SELECT ' ' AS RDMS_ID,
+		       A.REQ_NO,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID
+		       ) AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       (
+		       	SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REF_USER1_ID
+		       ) AS REF_USER1_NM,
+		       A.REF_USER2_ID,
+		       (
+		       	SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REF_USER2_ID
+		       ) AS REF_USER2_NM,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+		       ) AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       B.APPR_SEQ,
+		       CASE WHEN B.PROS_STATE ='P04001' THEN B.APPR_NO / LD.APPR_DTL_COUNT * 100
+               ELSE (B.APPR_NO -1) / LD.APPR_DTL_COUNT * 100
+               END AS APPR_DEGREE,
+               LD.APPR_DTL_COUNT,
+		       B.APPR_NO,
+		       B.PROS_STATE,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L04' AND X3.CODE = A.REQ_OBJ_SE
+               ) AS REQ_OBJ_SE_NM,
+		       A.SAMPLE_INFO_SE,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01'
+		           AND X3.CODE = A.REQ_SE1
+		       ) AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02'
+		           AND X3.CODE = A.REQ_SE2
+		       ) AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03'
+		           AND X3.CODE = A.REQ_SE3
+		       ) AS REQ_SE3_NM,
+		       A.COMPLAIN_IDX,
+		       A.TKAWY_IDX,
+		       A.RE_REQ_IDX,
+		       A.REPORT_SE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L06'
+		           AND X3.CODE = A.REPORT_SE
+		       ) AS REPORT_SE_NM,
+		       A.TPRT,
+		       A.TRSPT_STATE,
+		       A.SAMPLE_ARIV_DT,
+		       A.DEADLINE_DT,
+		       A.REQ_FEE,
+		       A.REQ_FEE_SE,
+		       NVL(A.FILE_ID, 0) AS FILE_ID,
+		       (SELECT CODE_NAME
+		       		FROM COM_CODE_DTL X
+		       		WHERE X.PRE_CODE = 'L09'
+		       		AND X.CODE =  A.REQ_STATE
+		       	) AS REQ_STATE,
+		       A.RCEPT_DATE,
+		       A.RCEPT_USER_ID,
+		       A.BROFC_ID,
+		       A.APPR_ID,
+		       TRIM(A.REQ_JDG) AS REQ_JDG,
+		       A.QULT_ID,
+		       A.QULT_DT,
+		       A.REQ_REAS,
+		       A.REQ_VRTL_YN,
+		       b.appr_user_id,
+		       #{userId} as user_id
+		  FROM AR_REQ A
+		  JOIN (
+            SELECT
+              COUNT(APPR_ID) AS APPR_DTL_COUNT
+            , APPR_ID
+            FROM CML_APPR_LINE_DTL
+            GROUP BY APPR_ID
+          ) LD ON LD.APPR_ID = A.APPR_ID
+		  JOIN CML_APPR_LINE_DTL B
+		   ON A.APPR_ID = B.APPR_ID
+		  JOIN SM_USER_VIEW C
+		   ON B.APPR_USER_ID = C.USER_ID
+		  AND B.NOWPOS = 'Y'
+		  AND B.APPR_USER_ID = CASE WHEN C.SUBST_ID = #{userId} AND C.OUT_YN = 'Y' THEN C.USER_ID
+		                       ELSE #{userId}
+		                       END
+	     <where>
+	     	<if test="reqState != null and reqState != '' and reqState != 'L09051'.toString()" >
+		    	 AND B.USE_YN = 'Y' AND A.REQ_STATE = #{reqState}
+		    </if>
+		    <if test="reqState == 'L09051'.toString()">
+		    	 AND B.USE_YN = 'N' AND A.REQ_STATE = #{reqState}
+		    </if>
+	     	<if test="reqDtStr == null or reqDtStr == ''">
+				AND REQ_DT IS NULL
+	     	</if>
+	     	<if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	     		AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	     	</if>
+	     	<if test="reqNo != null and reqNo != ''">
+		    	AND A.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="entpNm != null and entpNm != ''">
+		    	AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		    </if>
+		    <if test="reqDeptCd != null and reqDeptCd != ''">
+		    	AND A.REQ_DEPT_CD = #{reqDeptCd}
+		    </if>
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
+	     </where>
+	</select>
+
+	<!-- 결과승인 결재 상세조회 -->
+	<select id="ar13.selectListRstApprDtl" parameterType="egovMap" resultType="egovMap">
+		SELECT   A.APPR_ID
+		       , A.APPR_NO
+		       , A.APPR_USER_ID
+		       , B.USER_NM AS APPR_USER_NM
+		       , A.SUBST_ID
+		       , TO_CHAR(A.APPR_DT, 'YYYY-MM-DD') AS APPR_DT
+		       , A.PROS_STATE
+		       , (SELECT CODE_NAME FROM COM_CODE_DTL X2 WHERE X2.PRE_CODE = 'P04' AND X2.CODE = A.PROS_STATE ) AS PROS_STATE_NM
+		       , (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE X1.USER_ID = A.SUBST_ID) AS SUBST_NM
+		       , C.RSFC_SE , case when a.rsfc_nm is null then D.CODE_NAME else a.rsfc_nm end as rsfc_se_nm
+		       , SUM(DECODE(A.PROS_STATE, 'P04001', 1,0)) OVER(PARTITION BY A.APPR_ID) AS APPR_DEGREE
+		       , LD.APPR_DTL_COUNT
+	      FROM CML_APPR_LINE_DTL A
+	       JOIN (
+            SELECT
+              COUNT(APPR_ID) AS APPR_DTL_COUNT
+            , APPR_ID
+            FROM CML_APPR_LINE_DTL
+            GROUP BY APPR_ID
+          ) LD ON LD.APPR_ID = A.APPR_ID
+	      LEFT OUTER JOIN SM_USER B
+	        ON A.APPR_USER_ID = B.USER_ID
+	       AND B.LAB_SE_YN = 'Y'
+	       AND B.USE_YN ='Y'
+           AND B.HD_ORGCHT_JOB_YN = 'N'
+	      LEFT OUTER JOIN SM_RSCR_INFO C
+	        ON B.USER_CD = C.USER_CD
+	       <!-- AND C.RSFC_SE IN ('L30003', 'L30004') -->
+	      LEFT OUTER JOIN COM_CODE_DTL D
+	        ON C.RSFC_SE = D.CODE
+	       AND D.PRE_CODE = 'L30'
+	     WHERE A.APPR_ID = #{apprId}
+	     ORDER BY A.APPR_ID, A.APPR_NO
+	</select>
+
+	<!-- 일괄결재 현차수 -->
+	<update id="ar13.updateRstAllApprDtl" parameterType="egovMap" >
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT APPR_ID, APPR_SEQ, APPR_NO, PROS_STATE, NOWPOS
+				  FROM (
+				        <foreach collection="list" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.apprId}    AS APPR_ID,
+				        	       #{item.apprSeq}   AS APPR_SEQ,
+				        	       #{item.apprNo}    AS APPR_NO,
+				        	       'P04001'          AS PROS_STATE,
+				        	       'N'  	         AS NOWPOS
+				        	FROM DUAL
+						</foreach>
+				       )
+		      ) B
+		   ON (    A.APPR_ID  = B.APPR_ID
+		       AND A.APPR_SEQ = B.APPR_SEQ
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+		 	A.PROS_STATE = B.PROS_STATE,
+		 	A.APPR_DT    = SYSDATE,
+		 	A.NOWPOS     = B.NOWPOS,
+		 	A.SUBST_ID   = CASE WHEN A.APPR_USER_ID = #{userId} THEN NULL
+		                   ELSE #{userId}
+		                   END,
+		    a.rsfc_nm =
+		      (select c.code_name from SM_RSCR_INFO s
+ 				join com_code_dtl c on s.rsfc_se = c.code where user_cd = #{userCd})
+	</update>
+
+	<!-- 일괄결재 다음차수상태 -->
+	<update id="ar13.updateRstAllApprDtlNext" parameterType="egovMap" >
+		MERGE INTO CML_APPR_LINE_DTL A
+		USING (
+				SELECT *
+				  FROM (
+				        <foreach collection="list" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.apprId}  AS APPR_ID,
+						           TO_NUMBER(#{item.apprNo})+1  AS APPR_NO
+				        	  FROM DUAL
+						</foreach>
+				       )
+		      ) B
+		   ON (    A.APPR_ID = B.APPR_ID
+		       AND A.APPR_NO = B.APPR_NO
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+		 	A.NOWPOS  = 'Y'
+	</update>
+
+	<!-- 일괄 승인 END -->
+	<update id="ar13.updateRstAllApprEnd" parameterType="egovMap">
+		MERGE INTO CML_APPR_LINE A
+		USING (
+				SELECT *
+				  FROM (
+				  		<foreach collection="list" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.apprId}    AS APPR_ID
+				        	  FROM DUAL
+						</foreach>
+				       )
+		      ) B
+		   ON (    A.APPR_ID = B.APPR_ID
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+		 	A.STATE = CASE WHEN (SELECT MAX(PROS_STATE) FROM CML_APPR_LINE_DTL X1 WHERE X1.APPR_ID = A.APPR_ID  ) = 'P04001' THEN 'P03002'
+		 			  ELSE A.STATE
+		 			   END
+	</update>
+
+	<!-- 일괄 승인 이후 의뢰진행상황 변경(결재 최종완료) -->
+	<update id="ar13.updateRstAllState" parameterType="egovMap">
+		MERGE INTO AR_REQ A
+		USING(
+		      SELECT *
+				  FROM (
+				  		<foreach collection="list" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.apprId}    AS APPR_ID,
+				        		   #{item.reqNo}    AS REQ_NO
+				        	  FROM DUAL
+						</foreach>
+				       )
+		      ) B
+		   ON (     A.REQ_NO  = B.REQ_NO
+		        AND A.APPR_ID = B.APPR_ID
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.REQ_STATE = CASE WHEN (SELECT STATE FROM CML_APPR_LINE S1 WHERE S1.APPR_ID = B.APPR_ID) = 'P03002' THEN 'L09090' ELSE A.REQ_STATE END
+	</update>
+	<!-- 결재할 것이 있는지 확인 -->
+	<select id="ar13.selectApprDtlNoList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  D.APPR_NO
+		, D.APPR_ID
+		, D.APPR_SEQ
+		, R.REQ_NO
+		FROM CML_APPR_LINE_DTL D
+		LEFT JOIN AR_REQ R ON R.APPR_ID = D.APPR_ID
+		WHERE D.NOWPOS = 'Y'
+		AND (D.APPR_ID, D.APPR_NO, D.APPR_SEQ, R.REQ_NO) IN (
+			<foreach collection="list" item="item" index="idx" separator=",">
+				(#{item.apprId}, #{item.apprNo}, #{item.apprSeq}, #{item.reqNo})
+			</foreach>
+		)
+	</select>
+
+	<!-- 분석결재완료 팝업 노출Y로 업데이트 220513 -->
+	<update id="ar13.updatePopCnfmYn" parameterType="egovMap">
+		UPDATE AR_ITM SET
+			POP_HIDING_DT = SYSDATE - 1
+		WHERE REQ_NO = #{reqNo}
+	</update>
+
+	<!-- 성적서발행완료된 건이 있는지 확인 -->
+	<select id="ar13.selectReqStateLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			REQ_NO,
+			REQ_STATE
+		FROM AR_REQ
+		WHERE REQ_STATE = 'L09090'
+		AND REQ_NO IN (
+			<foreach collection="list" item="item" index="idx" separator=",">
+				#{item.reqNo}
+			</foreach>
+		)
+	</select>
+
+	<!-- 일괄 승인 이후 의뢰진행상황 성적서발행완료 시 메인팝업노출여부 설정 220513 -->
+	<update id="ar13.updateRstAllPopCnfmYn" parameterType="egovMap">
+		UPDATE AR_ITM SET
+			POP_HIDING_DT = SYSDATE - 1
+		WHERE REQ_NO IN (
+			<foreach collection="list" item="item" index="idx" separator=",">
+				#{item.reqNo}
+			</foreach>
+		)
+	</update>
+</mapper>

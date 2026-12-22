@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm06">
+	<select id="selectUseLogMenu" parameterType="egovMap" resultType="String">
+		SELECT MAX(M.MENU_NM) AS MENU_NM
+		FROM SMWP_MENU M
+        WHERE M.MENU_URL = #{menuUrl} GROUP BY M.MENU_URL
+	</select>
+	<insert id="useLogSave" parameterType="egovMap">
+		INSERT INTO SM_WP_USE_LOG (
+		  USE_LOG_IDX
+		, USE_ID
+		, USE_DATE
+		, USE_MENU_NM
+		, USE_IP
+		, ETC
+		) VALUES (
+		  (SELECT NVL(MAX(USE_LOG_IDX),0)+1 FROM SM_WP_USE_LOG)
+		, #{userId}
+		, SYSDATE
+		, #{menuNm}
+		, #{userIp}
+		, #{etc}
+		)
+	</insert>
+	<select id="selectWpUseLog" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  L.USE_LOG_IDX
+		, L.USE_ID
+		, V.USER_NM AS USE_NM
+		, TO_CHAR(L.USE_DATE, 'YYYY-MM-DD HH24:MI:SS') AS USE_DATE
+		, L.USE_MENU_NM
+		, L.USE_IP
+		, L.ETC
+		, ROWNUM
+		FROM SM_WP_USE_LOG L
+		LEFT JOIN SM_USER_VIEW V ON V.USER_ID = L.USE_ID
+		<where>
+			<if test='useId != null and useId != ""'>
+				AND L.USE_ID LIKE '%' || #{useId} || '%'
+			</if>
+			<if test='useNm != null and useNm != ""'>
+				AND V.USER_NM LIKE '%' || #{useNm} || '%'
+			</if>
+			<if test='useIp != null and useIp != ""'>
+				AND L.USE_IP LIKE '%' || #{useIp} || '%'
+			</if>
+			<if test='(searchDate1 != null and searchDate1 != "") or (searchDate2 != null and searchDate2 != "")'>
+	     		AND TO_CHAR(L.USE_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{searchDate1},'0000-01-01') AND NVL(#{searchDate2},'9999-12-31')
+	     	</if>
+		</where>
+		ORDER BY L.USE_DATE DESC
+	</select>
+</mapper>

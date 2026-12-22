@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="rs06">
+	<select id="selectRsMdumDiarCnfmList" parameterType="egovMap" resultType="egovMap">
+		SELECT
+          M.MDUM_CD
+        , RM.MDUM_NM
+        , RM.MDUM_BRAND_NM
+        , M.MAKE_DT
+        , M.LOT_NO
+        , M.MAKE_LOT_NO
+        , D.PASG_CD
+        , D.CHNG_ID
+        , TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') AS CHNG_DATE
+        , V.USER_NM AS CHNG_NM
+        , D.VERI_DT
+        , D.CMPL_DT
+        , D.RST_VAL || ' / ' || D.SPEC AS RST_VAL
+        , D.SKIL_ID
+        , V2.USER_NM AS SKIL_NM
+        , D.SUBST_ID
+        , V3.USER_NM AS SUBST_NM
+        , TO_CHAR(D.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE
+        , D.STATE
+        , D.MDUM_DIAR_IDX
+        , M.MDUM_MAKE_IDX
+        FROM RS_MDUM_DIAR D
+        LEFT JOIN SM_USER_VIEW V ON V.USER_ID = D.CHNG_ID
+        LEFT JOIN SM_USER_VIEW V2 ON V2.USER_ID = D.SKIL_ID
+        LEFT JOIN SM_USER_VIEW V3 ON V3.USER_ID = D.SUBST_ID
+        LEFT JOIN RS_MDUM_MAKE M ON M.MDUM_DIAR_IDX = D.MDUM_DIAR_IDX
+        LEFT JOIN RS_MDUM RM ON RM.MDUM_CD = M.MDUM_CD
+        LEFT JOIN (
+        	SELECT
+              MAX(U.USER_CD) AS USER_CD
+            , U.USER_ID
+            , MAX(U.SUBST_ID) AS SUBST_ID
+            , MAX(U.OUT_YN) AS OUT_YN
+            FROM SM_USER U
+            LEFT JOIN SM_RSCR_INFO I ON U.USER_CD = I.USER_CD
+            WHERE U.LAB_SE_YN = 'Y' AND I.RSFC_SE = 'L30002'
+            GROUP BY U.USER_ID, U.USER_NM
+        ) U ON U.USER_ID = D.SKIL_ID
+        <where>
+        	<!-- 대리자 조건 -->
+             DECODE(U.OUT_YN, 'Y', U.SUBST_ID, D.SKIL_ID) = #{userId}
+	        <if test='state != null and state != "L33002"'>
+	        	AND D.SKIL_CNFM_DATE IS NULL
+	        </if>
+	        <if test='state != null and state != ""'>
+	        	AND D.STATE = #{state}
+	        </if>
+	        <if test='lotNo != null and lotNo != ""'>
+	        	AND UPPER(M.LOT_NO) LIKE '%' || UPPER(#{lotNo}) || '%'
+	        </if>
+	        <if test='mdumNm != null and mdumNm != ""'>
+	        	AND UPPER(RM.MDUM_NM) LIKE '%' || UPPER(#{mdumNm}) || '%'
+	        </if>
+	        <if test='mdumBrandNm != null and mdumBrandNm != ""'>
+	        	AND UPPER(RM.MDUM_BRAND_NM) LIKE '%' || UPPER(#{mdumBrandNm}) || '%'
+	        </if>
+	        <if test='makeLotNo != null and makeLotNo != ""'>
+	        	AND UPPER(M.MAKE_LOT_NO) LIKE '%' || UPPER(#{makeLotNo}) || '%'
+	        </if>
+	        <if test="(chngDate1 != null and chngDate1 != '') or (chngDate2 != null and chngDate2 != '') ">
+	     		AND TO_CHAR(D.CHNG_DATE, 'YYYY-MM-DD') BETWEEN NVL(#{chngDate1},'0000-01-01') AND NVL(#{chngDate2},'9999-12-31')
+	     	</if>
+		</where>
+	</select>
+	<update id="updateRs0601McnfmLst" parameterType="egovMap">
+		<foreach collection="uptDiarDtlList" item="item" separator=";" open="BEGIN" close=";END;">
+			UPDATE RS_MDUM_DIAR SET
+			  SKIL_CNFM_DATE = SYSDATE
+			, SUBST_ID = #{item.substId}
+			, STATE = 'L33002'
+			WHERE MDUM_DIAR_IDX = #{item.mdumDiarIdx}
+		</foreach>
+	</update>
+</mapper>

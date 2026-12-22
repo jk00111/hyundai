@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ap09">
+	<!-- 알람 array -->
+	<select id="ap09.selectArrayAlertInfo" parameterType="egovMap" resultType="String">
+		  SELECT
+			LISTAGG (DEPTNAME || ':' || USER_NM, ', ') WITHIN GROUP (ORDER BY TRGET_ID) AS ALERT_ARRAY
+			FROM (
+			    SELECT
+			     TRGET_ID
+			    ,COUNT(*) AS CNT
+			    ,MAX(DEPTNAME) AS DEPTNAME
+			    ,MAX(USER_NM) AS USER_NM
+			    FROM CM_ALERT_INFO A
+			    JOIN SM_USER_VIEW B ON A.TRGET_ID = B.USER_ID
+			    JOIN DRMONE_DEPT C ON B.DEPT_CD = C.DEPTCODE
+			    WHERE ALERT_ID = #{alertId}
+			GROUP BY TRGET_ID
+			)
+	</select>
+
+	<!-- sms array -->
+	<select id="ap09.selectArraySmsInfo" parameterType="egovMap" resultType="String">
+		SELECT LISTAGG(DEPTNAME||':'||USER_NM, ', ') WITHIN GROUP(ORDER BY SMS_SEQ) AS SMS_ARRAY
+		  FROM CM_SMS_INFO_DTL A
+		  JOIN SM_USER_VIEW B
+		    ON A.SMS_USER_ID = B.USER_ID
+		  JOIN DRMONE_DEPT C
+		    ON B.DEPT_CD = C.DEPTCODE
+		 WHERE SMS_ID = #{smsId}
+		 GROUP BY SMS_ID
+	</select>
+
+	<!-- appr Info -->
+	<select id="ap09.selectApprInfo" parameterType="egovMap" resultType="egovMap">
+		    SELECT  A.APPR_ID
+		    	  , DD.USER_NM AS APPR_USER_ID
+		    	  , TO_CHAR(B.APPR_DT,'YYYY-MM-DD') AS APPR_DT
+		          , B.APPR_NO
+		    	  , B.RTN_REAS
+	              , B.APPR_SEQ
+	              , A.APPR_SE
+	              , CASE WHEN A.APPR_SE = 'IN04' THEN '교육자료'
+	                     WHEN A.APPR_SE = 'IN06' THEN '공지사항'
+	                     WHEN A.APPR_SE = 'IN08' THEN '관리지침'
+	                     WHEN A.APPR_SE = 'SC01' THEN '체크리스트'
+	                     WHEN A.APPR_SE = 'SC02' THEN '일일점검'
+	                     WHEN A.APPR_SE = 'QA01' THEN '질의답변'
+	                     WHEN A.APPR_SE = 'LM01' THEN '표시사항'
+	                 END AS APPR_SE_NM
+	              , A.STATE
+	              , TO_CHAR(A.APPR_DATE, 'YYYY-MM-DD') AS APPR_DATE
+	              , (SELECT USER_NM FROM SM_USER_VIEW X1 WHERE X1.USER_ID = B.APPR_USER_ID ) AS APPR_USER_NM
+	              , C.KEY_ID
+	              , C.KEY_ID_NM
+	              , C.SUBJECT
+	              , B.PROS_STATE
+	              , CD.CODE_NAME AS CODE_NAME
+	              , C.CREATE_ID AS RAFTER
+	              , D.USER_NM   AS RAFTER_NM
+	              , SUM(DECODE(PROS_STATE, 'P04001', 1,0)) OVER(PARTITION BY A.APPR_ID) AS APPR_DEGREE
+	              , COUNT(*) OVER() AS MAX_APPR_NO
+	  		  FROM CM_APPR_LINE A
+	  		  JOIN CM_APPR_LINE_DTL B
+	    		ON A.APPR_ID = B.APPR_ID
+	  		  JOIN (
+	                SELECT TO_CHAR(EDC_DTA_IDX) AS KEY_ID,'edcDtaIdx' AS KEY_ID_NM, APPR_ID, 'IN04' AS APPR_SE, SUBJECT, CREATE_ID
+                           ,'교육자료' APPR_SE_NM
+	                  FROM IN_EDC_DTA WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(MNG_GUDL_IDX) AS KEY_ID, 'mngGudlIdx' AS KEY_ID_NM, APPR_ID, 'IN06' AS APPR_SE, SUBJECT, CREATE_ID
+	                       ,'공지사항' APPR_SE_NM
+	                  FROM  IN_MNG_GUDL WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(MNG_GUDL_IDX) AS KEY_ID, 'mngGudlIdx' AS KEY_ID_NM, APPR_ID, 'IN08' AS APPR_SE, SUBJECT, CREATE_ID
+	                       ,'관리지침' APPR_SE_NM
+	                  FROM  IN_MNG_GUDL2 WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(DIARY_CHCK_IDX) AS KEY_ID,'diaryChckIdx' AS KEY_ID_NM, APPR_ID, 'SC02' AS APPR_SE, SUBJECT, CREATE_ID
+	                      ,'일일점검' APPR_SE_NM
+	                  FROM SC_DIARY_CHCK WHERE APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(QNA_IDX) AS KEY_ID, 'qnaIdx' AS KEY_ID_NM, APPR_ID, 'QA01' AS APPR_SE, QUEST_SUBJECT AS SUBJECT, ANSWER_USER_ID AS CREATE_ID
+	                      ,'질의답변' APPR_SE_NM
+	                  FROM QA_QNA WHERE APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(LABEL_REQ_IDX) AS KEY_ID,'labelReqIdx' AS KEY_ID_NM, APPR_ID, 'LM01' AS APPR_SE, SUBJECT , EXMNT_ID AS CREATE_ID
+	                      ,'표시사항' APPR_SE_NM
+	                  FROM LM_LABEL_REQ WHERE DEL_YN = 'N' AND APPR_ID IS NOT NULL
+	                UNION ALL
+	                SELECT TO_CHAR(H.APPR_ID) AS KEY_ID
+                    ,'chekLstKey' AS KEY_ID_NM, H.APPR_ID, 'SC01' AS APPR_SE, C.SUBJECT AS SUBJECT , C.APPR_REQ_ID AS CREATE_ID
+                    , '체크리스트' APPR_SE_NM
+                   FROM TB_HSCHK004H H
+                   LEFT JOIN CM_APPR_LINE C ON H.APPR_ID = C.APPR_ID WHERE H.APPR_ID IS NOT NULL
+	               ) C
+	            ON A.APPR_ID    = C.APPR_ID
+	          JOIN SM_USER_VIEW D
+	            ON C.CREATE_ID = D.USER_ID
+	          JOIN SM_USER_VIEW DD
+	          	ON B.APPR_USER_ID = DD.USER_ID
+	          JOIN COM_CODE_DTL CD
+	          	ON B.PROS_STATE = CD.CODE
+	         WHERE A.APPR_ID = #{apprId}
+	           AND A.DEL_YN  = 'N'
+	           AND B.USE_YN  = 'Y'
+	         ORDER BY B.APPR_NO ASC
+	</select>
+
+	<!-- 결재 1 단계 해당 결재차수 진행상태 업데이트 -->
+	<update id="ap09.saveApprDtl" parameterType="egovMap">
+		MERGE INTO CM_APPR_LINE_DTL A
+		USING (
+				SELECT *
+				  FROM (
+				        <foreach collection="list" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.apprId}    AS APPR_ID,
+				        	       #{item.apprSeq}   AS APPR_SEQ,
+				        	       #{item.apprNo}    AS APPR_NO,
+				        	       #{item.prosState} AS PROS_STATE,
+				        	       CASE WHEN #{item.prosState} = 'P04001' THEN 'N'
+				        	       		WHEN #{item.prosState} = 'P04002' THEN 'Y'
+				        	        END             AS NOWPOS,
+				        	       #{item.rtnReas}    AS RTN_REAS,
+				        	       #{item.etc}        AS ETC
+				        	FROM DUAL
+						</foreach>
+				       )
+		      ) B
+		   ON (A.APPR_ID = B.APPR_ID AND A.APPR_SEQ = B.APPR_SEQ )
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	A.PROS_STATE = B.PROS_STATE,
+		 	A.APPR_DT    = SYSDATE,
+		 	A.NOWPOS     = B.NOWPOS,
+		 	A.RTN_REAS   = B.RTN_REAS,
+		 	A.ETC	     = B.ETC
+	</update>
+
+	<!-- 결재 2 단계 다음 결재차수 NOWPOS->Y 업데이트 -->
+	<update id="ap09.saveApprNextDtl" parameterType="egovMap">
+		MERGE INTO CM_APPR_LINE_DTL A
+		USING (
+				SELECT X1.*
+				      ,(
+				        SELECT COUNT(1)
+				          FROM CM_APPR_LINE_DTL XX1
+				         WHERE XX1.APPR_ID    = X1.APPR_ID
+				           AND XX1.PROS_STATE = 'P04002'
+				           AND USE_YN = 'Y'
+				       )  AS REJECT_CNT
+				  FROM CM_APPR_LINE_DTL X1
+				 WHERE X1.USE_YN = 'Y'
+				   AND (X1.APPR_ID, X1.APPR_NO) IN (
+								                    <foreach collection="list" item="item" index="idx" separator=",">
+											       	   (#{item.apprId}, #{item.apprNo}+1)
+									    			</foreach>
+								                    )
+		      ) B
+		   ON (    A.APPR_ID    = B.APPR_ID
+		       AND A.APPR_SEQ   = B.APPR_SEQ
+		       AND B.REJECT_CNT = 0 )
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	A.NOWPOS     = 'Y'
+	</update>
+
+	<!-- 결재 3 단계 결재 전체 진행상태값에 따라 결재라인 결재상태 업데이트  -->
+	<update id="ap09.saveAppr" parameterType="egovMap">
+		MERGE INTO CM_APPR_LINE A
+		USING (
+				SELECT X1.APPR_ID,
+				       CASE WHEN MAX(X1.PROS_STATE) = 'P04001' THEN 'P03002'
+				    		WHEN MAX(X1.PROS_STATE) = 'P04004' AND #{item.prosState} = 'P04001' THEN 'P03001'
+				    		WHEN MAX(X1.PROS_STATE) = 'P04002' AND #{item.prosState} = 'P04002' THEN 'P03003'
+				    		WHEN MAX(X1.PROS_STATE) = 'P04004' AND #{item.prosState} = 'P04002' THEN 'P03003'
+				        END AS STATE
+				  FROM CM_APPR_LINE_DTL X1
+				 WHERE X1.USE_YN = 'Y'
+				   AND X1.APPR_ID IN (
+				                      <foreach collection="list" item="item" index="idx" separator=",">
+							             #{item.apprId}
+					    			  </foreach>
+				                     )
+
+				 GROUP BY X1.APPR_ID
+		      ) B
+		   ON (A.APPR_ID = B.APPR_ID )
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	A.STATE = B.STATE
+
+	</update>
+
+	<!-- 체크리스트 완결건 조회 -->
+	<select id="ap09.selectListChkLst" parameterType="egovMap" resultType="egovMap">
+		SELECT
+		  APPR_ID
+		  FROM CM_APPR_LINE
+		 WHERE APPR_SE = 'SC01'
+		   AND STATE = 'P03002'
+		   AND APPR_ID IN (
+		   				   <foreach collection="chkLst" item="item" index="idx" separator=",">
+						      #{item.apprId}
+					       </foreach>
+		                  )
+	</select>
+
+</mapper>

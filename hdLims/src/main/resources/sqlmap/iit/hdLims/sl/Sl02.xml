@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sl02">
+
+	<!-- 자사기준 조회 -->
+	<select id="sl02.selectListKdSpec" parameterType="egovMap" resultType="egovMap">
+		SELECT PRDLST_CD,
+		       KD_SPEC_SEQ,
+		       TESTITM_CD,
+		       REPS_ITM_CD,
+		       REPS_ITM_NM,
+		       ITM_NM,
+		       DTL_ITM_YN,
+		       PIAM_KOR_NM,
+		       SPEC_VAL,
+		       SPEC_VAL_SUMUP,
+		       JDG_FOM_CD,
+		       CHOIC_FIT,
+		       CHOIC_IMPROPT,
+		       MCRN_2M,
+		       MCRN_2N,
+		       MCRN_2C,
+		       MCRN_3M,
+		       MXMM_VAL,
+		       MXMM_SE,
+		       MIMM_VAL,
+		       MIMM_SE,
+		       VALD_MANLI,
+		       UNIT_CD,
+		       USE_YN,
+		       ITM_ORDER,
+		       ITM_GRP_SEQ
+		  FROM KD_SPEC
+		 WHERE PRDLST_CD = #{prdlstCd}
+		   AND USE_YN = 'Y'
+		 ORDER BY ITM_ORDER ASC
+	</select>
+
+	<!-- 자사기준 등록 -->
+	<insert id="sl02.insertKdSpecs" parameterType="egovMap">
+		INSERT INTO KD_SPEC
+		(
+		   PRDLST_CD,
+	       KD_SPEC_SEQ,
+	       ITM_ORDER,
+	       ITM_GRP_SEQ,
+	       TESTITM_CD,
+	       REPS_ITM_CD,
+	       REPS_ITM_NM,
+	       ITM_NM,
+	       DTL_ITM_YN,
+	       PIAM_KOR_NM,
+	       SPEC_VAL,
+	       SPEC_VAL_SUMUP,
+	       JDG_FOM_CD,
+	       CHOIC_FIT,
+	       CHOIC_IMPROPT,
+	       MCRN_2M,
+	       MCRN_2N,
+	       MCRN_2C,
+	       MCRN_3M,
+	       MXMM_VAL,
+	       MXMM_SE,
+	       MIMM_VAL,
+	       MIMM_SE,
+	       VALD_MANLI,
+	       UNIT_CD,
+	       USE_YN,
+	       CHNG_ID,
+	       CHNG_DATE
+		)
+		SELECT PRDLST_CD,
+		       NVL((
+		         	SELECT MAX(X1.KD_SPEC_SEQ)
+		           	  FROM KD_SPEC X1
+		          	 WHERE X1.PRDLST_CD = A.PRDLST_CD
+		       ), 0) + IDX AS KD_SPEC_SEQ,
+		       ITM_ORDER,
+		       ITM_GRP_SEQ,
+		       TESTITM_CD,
+		       REPS_ITM_CD,
+		       REPS_ITM_NM,
+		       ITM_NM,
+		       DTL_ITM_YN,
+		       PIAM_KOR_NM,
+		       SPEC_VAL,
+		       SPEC_VAL_SUMUP,
+		       JDG_FOM_CD,
+		       CHOIC_FIT,
+		       CHOIC_IMPROPT,
+		       MCRN_2M,
+		       MCRN_2N,
+		       MCRN_2C,
+		       MCRN_3M,
+		       MXMM_VAL,
+		       MXMM_SE,
+		       MIMM_VAL,
+		       MIMM_SE,
+		       VALD_MANLI,
+		       UNIT_CD,
+		       USE_YN,
+		       #{userId} AS CHNG_ID,
+	           SYSDATE   AS CHNG_DATE
+		  FROM (
+			    <foreach collection="addList" item="item" index="idx" separator="UNION ALL">
+			    	SELECT #{item.prdlstCd} AS PRDLST_CD,
+					       #{idx}+1 AS IDX,
+					       #{item.itmOrder}  AS ITM_ORDER,
+					       #{item.itmGrpSeq} AS ITM_GRP_SEQ,
+					       #{item.testitmCd} AS TESTITM_CD,
+					       #{item.repsItmCd} AS REPS_ITM_CD,
+					       #{item.repsItmNm} AS REPS_ITM_NM,
+					       #{item.itmNm} AS ITM_NM,
+					       #{item.dtlItmYn} AS DTL_ITM_YN,
+					       #{item.piamKorNm} AS PIAM_KOR_NM,
+					       #{item.specVal} AS SPEC_VAL,
+					       #{item.specValSumup} AS SPEC_VAL_SUMUP,
+					       #{item.jdgFomCd} AS JDG_FOM_CD,
+					       #{item.choicFit} AS CHOIC_FIT,
+					       #{item.choicImpropt} AS CHOIC_IMPROPT,
+					       #{item.mcrn2m} AS MCRN_2M,
+					       #{item.mcrn2n} AS MCRN_2N,
+					       #{item.mcrn2c} AS MCRN_2C,
+					       #{item.mcrn3m} AS MCRN_3M,
+					       #{item.mxmmVal} AS MXMM_VAL,
+					       #{item.mxmmSe} AS MXMM_SE,
+					       #{item.mimmVal} AS MIMM_VAL,
+					       #{item.mimmSe} AS MIMM_SE,
+					       #{item.valdManli} AS VALD_MANLI,
+					       #{item.unitCd} AS UNIT_CD,
+					       #{item.useYn} AS USE_YN
+			    	  FROM DUAL
+			    </foreach>
+		       ) A
+
+	</insert>
+
+	<!-- 자사기준 수정 -->
+	<update id="sl02.updateKdSpecs" parameterType="egovMap">
+		MERGE INTO KD_SPEC A
+		USING (
+			    SELECT PRDLST_CD,
+				       KD_SPEC_SEQ,
+				       TESTITM_CD,
+				       REPS_ITM_CD,
+				       REPS_ITM_NM,
+				       ITM_NM,
+				       DTL_ITM_YN,
+				       PIAM_KOR_NM,
+				       SPEC_VAL,
+				       SPEC_VAL_SUMUP,
+				       JDG_FOM_CD,
+				       CHOIC_FIT,
+				       CHOIC_IMPROPT,
+				       MCRN_2M,
+				       MCRN_2N,
+				       MCRN_2C,
+				       MCRN_3M,
+				       MXMM_VAL,
+				       MXMM_SE,
+				       MIMM_VAL,
+				       MIMM_SE,
+				       VALD_MANLI,
+				       UNIT_CD,
+				       USE_YN
+				  FROM (
+				        <foreach collection="editList" item="item" index="idx" separator="UNION ALL">
+				        	SELECT #{item.prdlstCd} AS PRDLST_CD,
+							       #{item.kdSpecSeq} AS KD_SPEC_SEQ,
+							       #{item.testitmCd} AS TESTITM_CD,
+							       #{item.repsItmCd} AS REPS_ITM_CD,
+							       #{item.repsItmNm} AS REPS_ITM_NM,
+							       #{item.repsItmNm} AS ITM_NM,
+							       #{item.dtlItmYn} AS DTL_ITM_YN,
+							       #{item.piamKorNm} AS PIAM_KOR_NM,
+							       #{item.specVal} AS SPEC_VAL,
+							       #{item.specValSumup} AS SPEC_VAL_SUMUP,
+							       #{item.jdgFomCd} AS JDG_FOM_CD,
+							       #{item.choicFit} AS CHOIC_FIT,
+							       #{item.choicImpropt} AS CHOIC_IMPROPT,
+							       #{item.mcrn2m} AS MCRN_2M,
+							       #{item.mcrn2n} AS MCRN_2N,
+							       #{item.mcrn2c} AS MCRN_2C,
+							       #{item.mcrn3m} AS MCRN_3M,
+							       #{item.mxmmVal} AS MXMM_VAL,
+							       #{item.mxmmSe} AS MXMM_SE,
+							       #{item.mimmVal} AS MIMM_VAL,
+							       #{item.mimmSe} AS MIMM_SE,
+							       #{item.valdManli} AS VALD_MANLI,
+							       #{item.unitCd} AS UNIT_CD,
+							       #{item.useYn} AS USE_YN
+					    	  FROM DUAL
+				        </foreach>
+				       )
+			  ) B
+		   ON (
+				   A.PRDLST_CD   = B.PRDLST_CD
+			   AND A.KD_SPEC_SEQ = B.KD_SPEC_SEQ
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.PIAM_KOR_NM    = B.PIAM_KOR_NM,
+			A.SPEC_VAL 		 = B.SPEC_VAL,
+			A.SPEC_VAL_SUMUP = B.SPEC_VAL_SUMUP,
+			A.JDG_FOM_CD 	 = B.JDG_FOM_CD,
+			A.CHOIC_FIT 	 = B.CHOIC_FIT,
+			A.CHOIC_IMPROPT  = B.CHOIC_IMPROPT,
+			A.MCRN_2M 	 = B.MCRN_2M,
+			A.MCRN_2N 	 = B.MCRN_2N,
+			A.MCRN_2C 	 = B.MCRN_2C,
+			A.MCRN_3M    = B.MCRN_3M,
+			A.MXMM_VAL   = B.MXMM_VAL,
+			A.MXMM_SE    = B.MXMM_SE,
+			A.MIMM_VAL   = B.MIMM_VAL,
+			A.MIMM_SE    = B.MIMM_SE,
+			A.VALD_MANLI = B.VALD_MANLI,
+			A.UNIT_CD    = B.UNIT_CD,
+			A.USE_YN	 = B.USE_YN
+	</update>
+
+	<!-- 자사기준 삭제 -->
+	<delete id="sl02.deleteKdSpecs" parameterType="egovMap">
+		DELETE FROM KD_SPEC
+		WHERE (PRDLST_CD, KD_SPEC_SEQ) IN (
+		                                   <foreach collection="delList" item="item" index="idx" separator=",">
+		                                   	( #{item.prdlstCd}, #{item.kdSpecSeq})
+		                                   </foreach>
+										   )
+
+	</delete>
+
+</mapper>

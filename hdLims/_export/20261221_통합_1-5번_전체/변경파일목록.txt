@@ -1,0 +1,16 @@
+M	src/main/java/iit/hdLims/ar/vo/ArItmVO.java
+M	src/main/java/iit/hdLims/ar/vo/ArSmpVO.java
+M	src/main/java/iit/hdLims/mg/vo/Mg01VO.java
+M	src/main/resources/sqlmap/iit/hdLims/ar/Ar01.xml
+M	src/main/resources/sqlmap/iit/hdLims/ar/Ar09.xml
+M	src/main/resources/sqlmap/iit/hdLims/ar/Ar16.xml
+M	src/main/resources/sqlmap/iit/hdLims/mg/Mg04.xml
+M	src/main/resources/sqlmap/iit/hdLims/mg/Mg05.xml
+M	src/main/webapp/WEB-INF/jsp/ar/ar0201I.jsp
+M	src/main/webapp/WEB-INF/jsp/ar/ar1601M.jsp
+M	src/main/webapp/WEB-INF/jsp/cm/pop/cm1301P.jsp
+M	src/main/webapp/WEB-INF/jsp/mg/mg0401M.jsp
+M	src/main/webapp/WEB-INF/jsp/mg/mg0501M.jsp
+M	src/main/webapp/WEB-INF/jsp/sm/sm1301I.jsp
+M	src/main/webapp/js/ar/rstInput.js
+M	src/main/webapp/js/layout/ar/ar0101ILayout.js

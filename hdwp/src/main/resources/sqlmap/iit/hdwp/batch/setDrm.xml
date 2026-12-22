@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="setDrm">
+
+	<update id="saveDrmDept" parameterType="egovMap">
+		MERGE INTO DRMONE_DEPT A
+		USING (
+		       SELECT PARENTCODE, DEPTCODE, DEPTNAME, DEPTORDER
+				  FROM (
+				        SELECT   #{parentcode}    AS PARENTCODE
+				       	       , #{deptcode}      AS DEPTCODE
+				       	       , #{deptname}      AS DEPTNAME
+				       	       , #{deptorder}     AS DEPTORDER
+				       	  FROM DUAL
+				       )
+		      ) B
+		   ON ( A.DEPTCODE = B.DEPTCODE)
+		WHEN NOT MATCHED THEN
+		INSERT(
+			PARENTCODE, DEPTCODE, DEPTNAME, DEPTORDER, CREATE_DATE
+		)VALUES(
+			 B.PARENTCODE
+		   , B.DEPTCODE
+		   , B.DEPTNAME
+		   , B.DEPTORDER
+		   , SYSDATE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+		     A.PARENTCODE = B.PARENTCODE
+		   , A.DEPTNAME   = B.DEPTNAME
+           , A.DEPTORDER  = B.DEPTORDER
+           , A.UPDATE_DATE = SYSDATE
+	</update>
+
+	<update id="saveDrmPosition" parameterType="egovMap">
+
+		MERGE INTO DRMONE_POSITION A
+		USING (
+		       SELECT POSITIONCODE, POSITIONNAME, POSITIONORDER
+				  FROM (
+				        SELECT  #{positioncode}    AS POSITIONCODE
+				       	      , #{positionname}    AS POSITIONNAME
+				       	      , #{positionorder}    AS POSITIONORDER
+				       	  FROM DUAL
+				       )
+		      ) B
+		   ON ( A.POSITIONCODE = B.POSITIONCODE )
+		WHEN NOT MATCHED THEN
+		INSERT(
+			POSITIONCODE, POSITIONNAME, POSITIONORDER, CREATE_DATE
+		)VALUES(
+			B.POSITIONCODE, B.POSITIONNAME, B.POSITIONORDER , SYSDATE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			 A.POSITIONNAME = B.POSITIONNAME
+		   , A.POSITIONORDER = B.POSITIONORDER
+		   , A.UPDATE_DATE  = SYSDATE
+	</update>
+
+	<update id="saveDrmRole" parameterType="egovMap">
+
+		MERGE INTO DRMONE_ROLE A
+		USING (
+		       SELECT ROLECODE, ROLENAME, ROLEORDER
+				  FROM (
+				        SELECT   #{rolecode}    AS ROLECODE
+				               , #{rolename}    AS ROLENAME
+				               , #{roleorder}   AS ROLEORDER
+				          FROM DUAL
+				       )
+		      ) B
+		   ON ( A.ROLECODE = B.ROLECODE)
+		WHEN NOT MATCHED THEN
+		INSERT(
+			ROLECODE, ROLENAME, ROLEORDER, CREATE_DATE
+		)VALUES(
+			B.ROLECODE, B.ROLENAME, B.ROLEORDER, SYSDATE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.ROLENAME = B.ROLENAME
+		  , A.ROLEORDER = B.ROLEORDER
+		  , A.UPDATE_DATE = SYSDATE
+	</update>
+
+	<update id="saveDrmUser" parameterType="egovMap">
+
+	INSERT INTO DRMONE_USER(
+		USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, SORTKEY, CREATE_DATE,UPDATE_DATE
+	)VALUES(
+		#{userid} , #{username} , #{deptcode} , #{positioncode} , #{rolecode} , #{usermail} , #{officeTel}  , #{mobileTel} , #{sortkey} ,SYSDATE    ,SYSDATE
+	)
+
+<!--	BEGIN
+	DELETE FROM DRMONE_USER
+	;
+	INSERT INTO DRMONE_USER(
+		USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, SORTKEY, CREATE_DATE,UPDATE_DATE
+	)VALUES(
+		#{userid} , #{username} , #{deptcode} , #{positioncode} , #{rolecode} , #{usermail} , #{officeTel}  , #{mobileTel} , #{sortkey} ,SYSDATE    ,SYSDATE
+	)
+	;END;
+ MERGE INTO DRMONE_USER A
+		USING (
+		       SELECT  #{userid}       AS USERID
+				     , #{username}     AS USERNAME
+				     , #{deptcode}     AS DEPTCODE
+				     , #{positioncode} AS POSITIONCODE
+				     , #{rolecode}     AS ROLECODE
+				     , #{usermail}     AS USERMAIL
+				     , #{officeTel}    AS OFFICE_TEL
+				     , #{mobileTel}    AS MOBILE_TEL
+				     , #{sortkey}      AS SORTKEY
+				 FROM DUAL
+		      ) B
+		   ON (A.USERID = B.USERID)
+		WHEN NOT MATCHED THEN
+		INSERT(
+			USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, SORTKEY, CREATE_DATE
+		)VALUES(
+			B.USERID, B.USERNAME, B.DEPTCODE, B.POSITIONCODE, B.ROLECODE, B.USERMAIL, B.OFFICE_TEL, B.MOBILE_TEL, B.SORTKEY, SYSDATE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.USERNAME     = B.USERNAME
+		  , A.DEPTCODE     = B.DEPTCODE
+		  , A.POSITIONCODE = B.POSITIONCODE
+		  , A.ROLECODE     = B.ROLECODE
+		  , A.USERMAIL     = B.USERMAIL
+		  , A.OFFICE_TEL   = B.OFFICE_TEL
+		  , A.MOBILE_TEL   = B.MOBILE_TEL
+		  , A.SORTKEY      = B.SORTKEY
+		  , A.UPDATE_DATE  = SYSDATE -->
+	</update>
+
+	<update id="saveDrmUser2" parameterType="egovMap">
+
+	INSERT INTO DRMONE_USER2(
+		EMPID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, CREATE_DATE,UPDATE_DATE
+	)VALUES(
+		#{userid} , #{username} , #{deptcode} , #{positioncode} , #{rolecode} , #{usermail} ,SYSDATE    ,SYSDATE
+	)
+<!--BEGIN
+	DELETE FROM DRMONE_USER2
+	;
+	INSERT INTO DRMONE_USER2(
+		EMPID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, CREATE_DATE,UPDATE_DATE
+	)VALUES(
+		#{userid} , #{username} , #{deptcode} , #{positioncode} , #{rolecode} , #{usermail} ,SYSDATE    ,SYSDATE
+	)
+	;END;
+
+ MERGE INTO DRMONE_USER2 A
+		USING (
+				SELECT EMPID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL
+				  FROM (
+				        SELECT  #{userid}       AS EMPID
+				       	      , #{username}     AS USERNAME
+				       	      , #{deptcode}     AS DEPTCODE
+				       	      , #{positioncode} AS POSITIONCODE
+				       	      , #{rolecode}     AS ROLECODE
+				              , #{usermail}     AS USERMAIL
+				          FROM DUAL
+				       )
+				  where rownum = 1
+		      ) B
+		   ON (     A.EMPID    = B.EMPID
+		        AND A.DEPTCODE = B.DEPTCODE
+		      )
+		WHEN NOT MATCHED THEN
+		INSERT(
+			EMPID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, CREATE_DATE
+		)VALUES(
+			B.EMPID, B.USERNAME, B.DEPTCODE, B.POSITIONCODE, B.ROLECODE, B.USERMAIL, SYSDATE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.USERNAME     = B.USERNAME
+		  , A.POSITIONCODE = B.POSITIONCODE
+		  , A.ROLECODE     = B.ROLECODE
+		  , A.USERMAIL     = B.USERMAIL
+		  , A.UPDATE_DATE  = SYSDATE -->
+	</update>
+
+	<update id="updateSmUserJob" parameterType="egovMap">
+		MERGE INTO SM_USER A
+		USING (
+		       SELECT USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, HD_ORGCHT_JOB_YN, SORTKEY
+		         FROM (
+		             	 SELECT USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, OFFICE_TEL, MOBILE_TEL, 'N' AS HD_ORGCHT_JOB_YN, SORTKEY
+						   FROM DRMONE_USER
+						  WHERE TO_CHAR(UPDATE_DATE, 'YYYY-MM-DD') = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+						  UNION ALL
+						 SELECT EMPID AS USERID, USERNAME, DEPTCODE, POSITIONCODE, ROLECODE, USERMAIL, '', '', 'Y' AS HD_ORGCHT_JOB_YN, 0 AS SORTKEY
+						   FROM DRMONE_USER2
+					      WHERE TO_CHAR(UPDATE_DATE, 'YYYY-MM-DD') = TO_CHAR(SYSDATE, 'YYYY-MM-DD')
+		              )
+		      ) B
+		   ON (     A.USER_ID = B.USERID
+		        AND A.DEPT_CD = B.DEPTCODE
+		      )
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.POSITON_CD = B.POSITIONCODE
+		  , A.ROLE_CD    = B.ROLECODE
+		  , A.USER_MAIL  = B.USERMAIL
+		  , A.OFFICE_TEL = B.OFFICE_TEL
+		  , A.MOBILE_TEL = B.MOBILE_TEL
+		  , A.SORTKEY    = B.SORTKEY
+		  , A.UPDATE_ID    = 'BATCH'
+		  , A.UPDATE_DATE  = SYSDATE
+	</update>
+
+	<update id="updateNotUseUserJob" parameterType="egovMap">
+		UPDATE SM_USER A
+		   SET   A.END_USER = 'Y'
+		       , A.UPDATE_ID    = 'BATCH'
+		       , A.UPDATE_DATE  = SYSDATE
+		 WHERE (A.SAFETY_YN = 'N' OR A.SAFETY_YN IS NULL)
+  		   AND A.USE_YN    = 'Y'
+  		   AND A.USER_ID NOT IN ('interface')
+  		   AND (A.USER_ID, A.DEPT_CD) IN (
+  		                                   SELECT USER_ID, DEPT_CD
+											 FROM SM_USER
+										     MINUS
+										    SELECT USERID, DEPTCODE
+											  FROM (
+											        SELECT USERID, DEPTCODE
+											          FROM DRMONE_USER
+											         UNION ALL
+											        SELECT EMPID AS USERID, DEPTCODE
+											          FROM DRMONE_USER2
+											       )
+  		                                 )
+	</update>
+
+	<update id="deleteDrmUser" parameterType="egovMap">
+		DELETE FROM DRMONE_USER
+	</update>
+
+	<update id="deleteDrmUser2" parameterType="egovMap">
+		DELETE FROM DRMONE_USER2
+	</update>
+
+
+    <update id="deleteSubstUserByEndDate" parameterType="egovMap">
+        UPDATE SM_USER SU
+        SET SU.SUBST_ID       = '',
+            SU.SUBST_START_DT = '',
+            SU.SUBST_END_DT   = '',
+            SU.OUT_YN         = 'N',
+            SU.UPDATE_DATE    = SYSDATE,
+            SU.UPDATE_ID      = 'BATCH'
+        WHERE SU.SUBST_ID IS NOT NULL
+          AND SU.OUT_YN = 'Y'
+          AND TO_DATE(SU.SUBST_END_DT)
+        <![CDATA[<]]> TRUNC(SYSDATE + 1)
+    </update>
+</mapper>

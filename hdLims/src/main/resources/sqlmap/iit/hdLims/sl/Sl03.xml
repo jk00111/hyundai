@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sl03">
+	<!-- 시험방법 저장 -->
+	<insert id="sl03.slTestMthSave"  parameterType="egovMap">		
+		MERGE INTO SL_TEST_MTH
+		USING DUAL
+			ON(TEST_MTH_IDX = NVL(#{testMthIdx},''))
+		WHEN NOT MATCHED THEN
+		INSERT 
+		(
+			TEST_MTH_IDX
+			, TEST_MTH_NM
+			, QUOT_SPEC
+			, GUDL_NM
+			, DOC_NM
+			, PREC
+			, TEST_MTH
+			, FILE_ID
+			, USE_YN
+			, CHNG_ID
+			, CHNG_DATE
+		)VALUES (
+			  (SELECT NVL(MAX(TEST_MTH_IDX),0)+1 FROM SL_TEST_MTH)
+			  , #{testMthNm}
+			  , #{quotSpec}
+			  , #{gudlNm}
+			  , #{docNm}
+			  , #{prec}
+			  , #{testMth}
+			  , #{fileId}
+			  , #{useAt}
+			  , #{createId}
+			  , SYSDATE			 
+		) 
+		 WHEN MATCHED THEN
+		 UPDATE SET
+		 	 TEST_MTH_NM = #{testMthNm}
+			, QUOT_SPEC = #{quotSpec}
+			, GUDL_NM = #{gudlNm}
+			, DOC_NM = #{docNm}
+			, PREC = #{prec}
+			, TEST_MTH = #{testMth}
+			, FILE_ID = #{fileId}
+			, USE_YN = #{useAt}
+			, CHNG_ID = #{createId}
+			, CHNG_DATE = SYSDATE
+		WHERE TEST_MTH_IDX = #{testMthIdx}
+	</insert>	
+	
+	<!-- 시헝방법 조회 -->
+	<select id="sl03.slTestMthSelect" parameterType="egovMap" resultType="egovMap">
+		SELECT
+			TEST_MTH_IDX
+			, TEST_MTH_NM
+			, QUOT_SPEC
+			, GUDL_NM
+			, DOC_NM
+			, PREC
+			, TEST_MTH
+			, FILE_ID
+			, USE_YN AS USE_AT
+		FROM
+			SL_TEST_MTH				
+		<where>		
+			1=1	
+			<if test="testMthNm != null and testMthNm != '' ">
+		    	AND TEST_MTH_NM LIKE '%'||#{testMthNm}||'%'
+		    </if>
+		    <if test="quotSpec != null and quotSpec != '' ">
+		    	AND QUOT_SPEC LIKE '%'||#{quotSpec}||'%'
+		    </if>
+		    <if test="useAt != null and useAt != '' ">
+		    	AND USE_YN = #{useAt}
+		    </if>		   
+		</where>
+		ORDER BY TEST_MTH_NM
+	</select>
+</mapper>
