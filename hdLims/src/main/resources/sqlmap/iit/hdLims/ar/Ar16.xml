@@ -32,7 +32,8 @@
           ARI.SPEC_VAL,
           ARS.SMP_RM,
           ARS.WIS_CD,
-          ARS.MNFCT
+          ARS.MNFCT,
+          ARS.SMP_ENTP_NM
      FROM AR_REQ A
      LEFT OUTER JOIN COM_CODE_DTL B
         ON A.REQ_OBJ_SE = B.CODE
@@ -128,7 +129,8 @@
           ) AS RST_NM,
           ARI.RST_VAL,
           ARI.MARK_VAL,
-          ARI.ITM_JDG
+          ARI.ITM_JDG,
+          ARS.SMP_ENTP_NM
      FROM AR_REQ A
      LEFT OUTER JOIN COM_CODE_DTL B
         ON A.REQ_OBJ_SE = B.CODE

@@ -83,7 +83,7 @@
                 <td>
                     <input type="text" id="reqTitle" name="reqTitle" class="wd100p"/>
                 </td>
-                <th class="wd8p">업체명</th>
+                <th class="wd8p">의뢰업체명</th>
                 <td>
                     <input type="text" id="entpNm" name="entpNm" class="wd100p"/>
                 </td>
@@ -141,7 +141,7 @@
             {dataField: "sampleArivDt", headerText: "시료도착일", width: 80},
             {dataField: "reqDeptNm", headerText: "의뢰부서", width: "12%", style: "tbLft"},
             {dataField: "reqUserNm", headerText: "의뢰자", width: 80},
-            {dataField: "entpNm", headerText: "업체명", width: "7%", style: "tbLft"},
+            {dataField: "entpNm", headerText: "의뢰업체명", width: "7%", style: "tbLft"},
             {dataField: "skilId", headerText: "기술책임자아이디", visible: false}
         ];
 

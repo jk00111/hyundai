@@ -27,7 +27,7 @@
 			    <span class="mgL5 mgR5"> ~ </span>
 			    <div class="dateBox dateBox2"><input type="text" id="reqDtEnd" name="reqDtEnd" /></div>
 			</td>
-			<th class="wd8p">업체명</th>
+			<th class="wd8p">의뢰업체명</th>
 			<td>
 				<input type="text" id="entpNm" name="entpNm" class="wd60p"/>
 			</td>
@@ -91,7 +91,7 @@ function initGrid(){
 	                    { dataField : "reqDt",         headerText : "의뢰일자", width : "7%",} ,
 	                    { dataField : "reqDeptNm",     headerText : "의뢰부서", width : "12%",} ,
 	                    { dataField : "reqUserNm",     headerText : "의뢰담당자", width : "7%",} ,
-	                    { dataField : "entpNm",        headerText : "업체명", width : "7%",}
+	                    { dataField : "entpNm",        headerText : "의뢰업체명", width : "7%",}
 	                   ];
 
 

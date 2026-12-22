@@ -38,7 +38,7 @@
 			<td >
 				<input type="text" id="reqUserNm" name="reqUserNm" class="wd100p"/>
 			</td>
-			<th class="wd8p">업체명</th>
+			<th class="wd8p">의뢰업체명</th>
 			<td >
 				<input type="text" id="entpNm" name="entpNm" class="wd100p"/>
 			</td>
@@ -86,7 +86,7 @@ function initGrid(){
 	                    /* { dataField : "reqStateNm",    headerText : "진행상황", width: 80}, */
 	                    { dataField : "reqDeptNm",     headerText : "의뢰부서", width : 150, style : "tbLft"} ,
 	                    { dataField : "reqUserNm",     headerText : "의뢰자", width : 80,} ,
-	                    { dataField : "entpNm",        headerText : "업체명", width : 150, style : "tbLft"}
+	                    { dataField : "entpNm",        headerText : "의뢰업체명", width : 150, style : "tbLft"}
 	                   ];
 
 	AUIGrid.create("#gridL_wrap", columnLayout, { //의뢰 그리드

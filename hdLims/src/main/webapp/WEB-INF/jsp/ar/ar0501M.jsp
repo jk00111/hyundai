@@ -191,7 +191,7 @@ function btnEvent(){
 					<td>
 						<input type="text" id="reqDeptNm" name="reqDeptNm" >
 					</td>
-					<th>업체명</th>
+					<th>의뢰업체명</th>
 					<td>
 						<input type="text" id="entpNm" name="entpNm" >
 					</td>

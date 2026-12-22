@@ -99,7 +99,7 @@ TODO 2. WIS 코드 팝업
                 </td>
             </tr>
             <tr>
-                <th class="thAccordion">업체명</th>
+                <th class="thAccordion">의뢰업체명</th>
                 <td colspan="5">
                     <input type="text" id="entpNm" name="entpNm" class="wd90p"
                            value="<c:out value='${arReqVO.entpNm}'/>">
@@ -451,7 +451,7 @@ TODO 2. WIS 코드 팝업
             {dataField: "aSlthuNm", headerText: "도축장", visible: false},
             {dataField: "aPrcplantNm", headerText: "가공장", visible: false},
             {dataField: "mnfct", headerText: "제조원", width: 80},
-            {dataField: "smpEntpNm", headerText: "업체명", width: 80},
+            {dataField: "smpEntpNm", headerText: "시료업체명", width: 80},
             {
                 dataField: "packDt", headerText: "제조일", visible: false, width: 110,
                 dataType: "date", formatString: "yyyy-mm-dd", editRenderer: calendarRenderer

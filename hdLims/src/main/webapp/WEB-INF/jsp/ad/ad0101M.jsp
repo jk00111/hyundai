@@ -601,7 +601,7 @@
                 <td>
                     <input type="text" id="reqNo" name="reqNo" class="wd100p"/>
                 </td>
-                <th class="wd10p"><label for="entpNm">업체명</label></th>
+                <th class="wd10p"><label for="entpNm">의뢰업체명</label></th>
                 <td>
                     <input type="text" id="entpNm" name="entpNm" class="wd100p"/>
                 </td>

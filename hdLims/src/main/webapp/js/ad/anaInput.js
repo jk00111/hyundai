@@ -70,7 +70,7 @@ function getReqGridcolumnLayout(){
 				return item.apprNo+' / '+2
 			}
 		} ,
-		{ dataField : "entpNm",        headerText : "업체명", 		width : "18%", 	style : "tbLft"} ,
+		{ dataField : "entpNm",        headerText : "의뢰업체명", 		width : "18%", 	style : "tbLft"} ,
 		{ dataField : "reqObjSeNm",    headerText : "검사목적", 		width : "10%", 	style : "tbLft", visible : false}, //검사목적_L04
 		{ dataField : "reqSe1Nm",      headerText : "의뢰구분1", 		width : "7%", 	style : "tbLft"},
 		{ dataField : "reqSe2Nm",      headerText : "의뢰구분2", 		width : "7%", 	style : "tbLft"},

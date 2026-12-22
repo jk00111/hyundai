@@ -43,7 +43,7 @@
                 </td>
             </tr>
             <tr>
-                <th class="wd12p">업체명</th>
+                <th class="wd12p">의뢰업체명</th>
                 <td>
                     <c:out value='${arReqVO.entpNm}'/>
                 </td>
