@@ -27,6 +27,7 @@ public class Om03VO {
     private String dstr;
     private String unit;
     private String prdtSpec;
+    private String spclCmt; // 구매요청 특이사항 (OM_ORDR_REQ.SPCL_CMT)
 
     /************************************************************************************/
 
@@ -196,5 +197,13 @@ public class Om03VO {
 
     public void setPrdtSpec(String prdtSpec) {
         this.prdtSpec = prdtSpec;
+    }
+
+    public String getSpclCmt() {
+        return spclCmt;
+    }
+
+    public void setSpclCmt(String spclCmt) {
+        this.spclCmt = spclCmt;
     }
 }

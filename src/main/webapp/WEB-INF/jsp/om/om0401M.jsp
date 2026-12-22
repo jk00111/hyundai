@@ -211,6 +211,11 @@
             width: "5%",
             editable: false,
         }, {
+            dataField: "spclCmt",
+            headerText: "특이사항",
+            style: "tbLft",
+            editable: false,
+        }, {
             dataField: "totalCost",
             headerText: "총계",
             style: "tbRgt",

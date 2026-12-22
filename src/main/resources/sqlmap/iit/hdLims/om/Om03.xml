@@ -61,6 +61,7 @@
                H.PRDT_UNITNAME,
                H.PRDT_UNITCOST,
                R.ORDR_REQ_QY,
+               R.SPCL_CMT,
                C.MTLR_CL_NM,
                M.PRPR_STOCK,
                I.IN_COUNT,
@@ -99,7 +100,8 @@
                 UNIT,
                 ORDR_REQ_ID,
                 ORDR_REQ_DT,
-                STATE)
+                STATE,
+                SPCL_CMT)
                 VALUES
                 (#{item.ordrNo},
                 #{item.ordrIdx},
@@ -109,7 +111,8 @@
                 #{item.prdtUnitname},
                 #{ordrReqId},
                 TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
-                #{state})
+                #{state},
+                #{item.spclCmt})
         </foreach>
     </insert>
 
@@ -121,7 +124,8 @@
                 UNIT = #{item.prdtUnitname},
                 ORDR_REQ_ID = #{ordrReqId},
                 ORDR_REQ_DT = TO_CHAR(SYSDATE, 'YYYY-MM-DD'),
-                STATE = #{state}
+                STATE = #{state},
+                SPCL_CMT = #{item.spclCmt}
             WHERE ORDR_NO = #{item.ordrNo}
               AND ORDR_IDX = #{item.ordrIdx}
               AND MTLR_CD = #{item.mtlrCd}

@@ -122,6 +122,11 @@
             headerText: "비고",
             editable: false,
         }, {
+            dataField: "spclCmt",
+            headerText: "특이사항",
+            style: "tbLft",
+            editable: false,
+        }, {
             dataField: "skilId",
             headerText: "기술책임자",
             width: "10%",

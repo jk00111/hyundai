@@ -106,6 +106,10 @@
             dataField: "etc",
             headerText: "비고",
             editable: false,
+        }, {
+            dataField: "spclCmt",
+            headerText: "특이사항",
+            style: "tbLft",
         }];
 
         const msg = "구매요청 목록이 없습니다.";

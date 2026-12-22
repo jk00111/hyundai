@@ -56,6 +56,7 @@
                R.ORDR_REQ_ID,
                R.ORDR_REQ_DT,
                R.STATE,
+               R.SPCL_CMT,
                M.MTLR_CHRG_ID,
                V3.USER_NM                              AS MTLR_CHRG_NM,
                R.SKIL_ID,
