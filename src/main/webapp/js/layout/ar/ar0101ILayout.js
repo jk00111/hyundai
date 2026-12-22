@@ -63,11 +63,8 @@ $(document).ready(function () {
     initGrid(codeList);
     initCombo(codeList);
     initEvent(fileObj);
-    const SAMPLE_TYPE = {
-        PROCESSED_FOOD_WITH_EXPIRATION_DATE_AND_CONSUMPTION_DATE: "L05005",
-        PROCESSED_FOOD_WITH_CONSUMPTION_DATE: "L05008",
-    };
-    smpLayout(SAMPLE_TYPE.PROCESSED_FOOD_WITH_EXPIRATION_DATE_AND_CONSUMPTION_DATE);
+    // 시료 그리드 구조는 시료정보구분 콤보에 선택된 값(저장된 의뢰는 저장값, 신규는 첫 항목)에 맞춘다.
+    smpLayout($('#ar01InfoForm').find('#sampleInfoSe').val());
 
     if (!fnIsEmpty(reqNo)) {
         fn_search_grid_data("/ar01/selectListSmp.lims", "#grid_wrap", {reqNo: reqNo});
