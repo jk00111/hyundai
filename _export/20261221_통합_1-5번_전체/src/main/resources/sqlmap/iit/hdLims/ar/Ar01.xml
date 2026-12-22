@@ -1,0 +1,1749 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="ar01">
+
+	<!-- 연구원정보 -->
+	<select id="ar01.selectListRscrInfo" parameterType="egovMap" resultType="egovMap">
+		SELECT A.USER_CD,
+		       B.USER_ID,
+		       B.USER_NM,
+		       A.RSFC_SE,
+		       A.ACAD,
+		       A.MAJOR,
+		       A.JOINC_DT,
+		       A.BRTD_DT,
+		       A.CRTFC_NO,
+		       A.SEX_MW
+		       CHNG_DATE
+		  FROM SM_RSCR_INFO A
+		  LEFT OUTER JOIN SM_USER B ON A.USER_CD = B.USER_CD
+		 WHERE RSFC_SE = #{rsfcSe}
+	</select>
+
+	<!-- 의뢰 -->
+    <!-- SELECT A.REQ_NO,
+A.REQ_TITLE,
+A.REQ_USER_ID,
+  ' '
+|| (SELECT USER_NM
+     FROM SM_USER_VIEW X1
+    WHERE X1.USER_ID = A.REQ_USER_ID)
+  AS REQ_USER_NM,
+A.REF_USER1_ID,
+  ' '
+|| (SELECT USER_NM
+     FROM SM_USER_VIEW X1
+    WHERE X1.USER_ID = A.REF_USER1_ID)
+  AS REF_USER1_NM,
+A.REF_USER2_ID,
+  ' '
+|| (SELECT USER_NM
+     FROM SM_USER_VIEW X1
+    WHERE X1.USER_ID = A.REF_USER2_ID)
+  AS REF_USER2_NM,
+A.SPCL_CMT,
+A.REQ_DEPT_CD,
+(SELECT X2.DEPTNAME
+  FROM DRMONE_DEPT X2
+ WHERE X2.DEPTCODE = A.REQ_DEPT_CD)
+  AS REQ_DEPT_NM,
+A.REQ_DT,
+A.REF_DEPT1_CD,
+A.REF_DEPT2_CD,
+(SELECT X2.DEPTNAME
+  FROM DRMONE_DEPT X2
+ WHERE X2.DEPTCODE = A.REF_DEPT1_CD)
+  AS REF_DEPT1_NM,
+(SELECT X2.DEPTNAME
+  FROM DRMONE_DEPT X2
+ WHERE X2.DEPTCODE = A.REF_DEPT2_CD)
+  AS REF_DEPT2_NM,
+A.ENTP_NM,
+A.ENTP_CHRG,
+A.ENTP_CHRG_TEL,
+A.ENTP_ADDR,
+A.ENTP_CEO,
+A.ENTP_TEL,
+A.ENTP_FAX,
+A.ENTP_REG_NO,
+A.REQ_OBJ_SE,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L04' AND X3.CODE = A.REQ_OBJ_SE)
+  AS REQ_OBJ_SE_NM,
+A.SAMPLE_INFO_SE,
+A.REQ_SE1,
+A.REQ_SE2,
+A.REQ_SE3,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L01' AND X3.CODE = A.REQ_SE1)
+  AS REQ_SE1_NM,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L02' AND X3.CODE = A.REQ_SE2)
+  AS REQ_SE2_NM,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L03' AND X3.CODE = A.REQ_SE3)
+  AS REQ_SE3_NM,
+A.COMPLAIN_IDX,
+(SELECT CPD.DEPTNAME || ',' || CPA.PRDLST_NM || ',' || CPC.BRAND_NM
+          AS COMPLAIN_NM
+  FROM CP_COMPLAIN CPA
+       LEFT OUTER JOIN SM_BRAND_MST CPB
+          ON CPA.BRAND_MST_CD = CPB.BRAND_MST_CD
+       LEFT JOIN SM_BRAND_INFO CPC
+          ON CPB.BRAND_CD = CPC.BRAND_CD
+       LEFT OUTER JOIN DRMONE_DEPT CPD
+          ON CPA.REQ_DEPT_CD = CPD.DEPTCODE
+ WHERE CPA.COMPLAIN_IDX = A.COMPLAIN_IDX)
+  AS COMPLAIN_NM,
+TKAWY_IDX,
+(SELECT IOA.TKAWY_OBJ || ',' || IOB.CODE_NAME || ',' || IOA.TKAWY_NM
+          AS TKAWY_NM
+  FROM    IO_TKAWY IOA
+       LEFT OUTER JOIN
+          COM_CODE_DTL IOB
+       ON IOB.CODE = IOA.TKAWY_INSTT AND IOB.PRE_CODE = 'P08'
+ WHERE IOA.TKAWY_IDX = A.TKAWY_IDX)
+  AS TKAWY_NM,
+A.RE_REQ_IDX,
+(SELECT REQ_TITLE
+  FROM AR_REQ X6
+ WHERE X6.REQ_NO = A.RE_REQ_IDX)
+  AS RE_REQ_NM,
+A.REPORT_SE,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L06' AND X3.CODE = REPORT_SE)
+  AS REPORT_SE_NM,
+A.TPRT,
+A.TRSPT_STATE,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L07' AND X3.CODE = TRSPT_STATE)
+  TRSPT_STATE_NM,
+A.SAMPLE_ARIV_DT,
+A.DEADLINE_DT,
+A.REQ_FEE,
+A.REQ_FEE_SE,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL X3
+ WHERE X3.PRE_CODE = 'L08' AND X3.CODE = REQ_FEE_SE)
+  REQ_FEE_SE_NM,
+DECODE(AVS.FILE_ID, null, 0, AVS.FILE_ID) AS FILE_ID,
+DECODE (CFI.FILE_ID, NULL, 0, CFI.FILE_ID) AS FILE_ID_CHK,
+A.REQ_STATE,
+A.RCEPT_DATE,
+A.RCEPT_USER_ID,
+(SELECT USER_NM
+  FROM SM_USER_VIEW
+ WHERE USER_ID = RCEPT_USER_ID)
+  AS RCEPT_USER_NM,
+A.BROFC_ID,
+(SELECT USER_NM
+  FROM SM_USER_VIEW X5
+ WHERE X5.USER_ID = BROFC_ID)
+  BROFC_NM,
+A.APPR_ID,
+A.REQ_JDG,
+A.QULT_ID,
+(SELECT USER_NM
+  FROM SM_USER_VIEW X5
+ WHERE X5.USER_ID = QULT_ID)
+  QULT_NM,
+A.QULT_DT,
+A.REQ_REAS,
+A.CHNG_ID,
+A.CHNG_DATE,
+A.REQ_VRTL_YN,
+<if test="rsfcSe == '010100'.toString()">
+(
+SELECT SKIL_ID
+  FROM AR_REQ_LAB X4
+ WHERE A.REQ_NO  = X4.REQ_NO
+   AND X4.LAB_CD = #{labDeptCd}
+) AS SKIL_ID
+</if>
+A.REQ_FEE_PAY,
+A.REQ_BROFC,
+(SELECT CODE_NAME
+  FROM COM_CODE_DTL
+ WHERE PRE_CODE = 'P05' AND CODE = A.REQ_BROFC)
+  AS REQ_BROFC_NM,
+A.SMP_DSUS_SE
+FROM AR_REQ A
+LEFT JOIN AV_VRTL_REQ AVR
+  ON AVR.REQ_NO = A.REQ_NO
+LEFT JOIN AV_VRTL_SAMPLE AVS
+  ON AVS.VRTL_REQ_IDX = AVR.VRTL_REQ_IDX
+LEFT OUTER JOIN (
+    SELECT FILE_ID
+    FROM CM_FILE_INFO
+    WHERE DEL_YN != 'Y'
+    GROUP BY FILE_ID
+) CFI ON CFI.FILE_ID = AVS.FILE_ID
+WHERE A.REQ_NO = #{reqNo} -->
+
+	<select id="ar01.selectArReq" parameterType="egovMap" resultType="egovMap">
+		SELECT REQ_NO,
+			   REQ_TITLE,
+			   REQ_USER_ID,
+			   ' ' || (SELECT USER_NM
+					   FROM SM_USER_VIEW X1
+					   WHERE X1.USER_ID = A.REQ_USER_ID) AS REQ_USER_NM,
+			   REF_USER1_ID,
+			   '' || (SELECT USER_NM
+					  FROM SM_USER_VIEW X1
+					  WHERE X1.USER_ID = A.REF_USER1_ID) AS REF_USER1_NM,
+			   REF_USER2_ID,
+			   '' || (SELECT USER_NM
+					  FROM SM_USER_VIEW X1
+					  WHERE X1.USER_ID = A.REF_USER2_ID) AS REF_USER2_NM,
+			   SPCL_CMT,
+			   REQ_DEPT_CD,
+			   (SELECT X2.DEPTNAME
+				FROM DRMONE_DEPT X2
+				WHERE X2.DEPTCODE = A.REQ_DEPT_CD)       AS REQ_DEPT_NM,
+			   REQ_DT,
+			   REF_DEPT1_CD,
+			   REF_DEPT2_CD,
+			   (SELECT X2.DEPTNAME
+				FROM DRMONE_DEPT X2
+				WHERE X2.DEPTCODE = A.REF_DEPT1_CD)      AS REF_DEPT1_NM,
+			   (SELECT X2.DEPTNAME
+				FROM DRMONE_DEPT X2
+				WHERE X2.DEPTCODE = A.REF_DEPT2_CD)      AS REF_DEPT2_NM,
+			   ENTP_NM,
+			   ENTP_CHRG,
+			   ENTP_CHRG_TEL,
+			   ENTP_ADDR,
+			   ENTP_CEO,
+			   ENTP_TEL,
+			   ENTP_FAX,
+			   ENTP_REG_NO,
+			   REQ_OBJ_SE,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L04'
+				  AND X3.CODE = REQ_OBJ_SE)              AS REQ_OBJ_SE_NM,
+			   SAMPLE_INFO_SE,
+			   REQ_SE1,
+			   REQ_SE2,
+			   REQ_SE3,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L01'
+				  AND X3.CODE = A.REQ_SE1)               AS REQ_SE1_NM,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L02'
+				  AND X3.CODE = A.REQ_SE2)               AS REQ_SE2_NM,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L03'
+				  AND X3.CODE = A.REQ_SE3)               AS REQ_SE3_NM,
+			   COMPLAIN_IDX,
+			   (SELECT CPD.DEPTNAME || ','
+						   || CPA.PRDLST_NM || ','
+						   || CPC.BRAND_NM AS COMPLAIN_NM
+				FROM CP_COMPLAIN CPA
+						 LEFT OUTER JOIN SM_BRAND_MST CPB ON CPA.BRAND_MST_CD = CPB.BRAND_MST_CD
+						 LEFT JOIN SM_BRAND_INFO CPC ON CPB.BRAND_CD = CPC.BRAND_CD
+						 LEFT OUTER JOIN DRMONE_DEPT CPD ON CPA.REQ_DEPT_CD = CPD.DEPTCODE
+				where CPA.COMPLAIN_IDX = A.COMPLAIN_IDX) AS COMPLAIN_NM,
+			   TKAWY_IDX,
+			   (SELECT IOA.TKAWY_OBJ || ','
+						   || IOB.CODE_NAME || ','
+						   || IOA.TKAWY_NM AS TKAWY_NM
+				FROM IO_TKAWY IOA
+						 LEFT OUTER JOIN COM_CODE_DTL IOB ON IOB.CODE = IOA.TKAWY_INSTT
+					AND IOB.PRE_CODE = 'P08'
+				WHERE IOA.TKAWY_IDX = A.TKAWY_IDX)       AS TKAWY_NM,
+			   RE_REQ_IDX,
+			   (SELECT REQ_TITLE
+				FROM AR_REQ X6
+				WHERE X6.REQ_NO = A.RE_REQ_IDX)          AS RE_REQ_NM,
+			   REPORT_SE,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L06'
+				  AND X3.CODE = REPORT_SE)               AS REPORT_SE_NM,
+			   A.TPRT,
+			   TRSPT_STATE,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L07'
+				  AND X3.CODE = TRSPT_STATE)                TRSPT_STATE_NM,
+			   SAMPLE_ARIV_DT,
+			   DEADLINE_DT,
+			   CASE
+				   WHEN
+						   (SELECT COUNT(AI2.TEST_MTH_IDX)
+							FROM AR_ITM AI2
+							WHERE AI2.REQ_NO = A.REQ_NO) > 0
+					   THEN (SELECT LISTAGG(DISTINCT AI3.REPS_ITM_NM, ', ')
+											WITHIN GROUP (ORDER BY REPS_ITM_NM)
+							 FROM AR_ITM AI3
+							 WHERE AI3.REQ_NO = A.REQ_NO)
+				   END                                   AS TEST_ITM_NM_LST,
+
+			   REQ_FEE,
+			   REQ_FEE_SE,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL X3
+				WHERE X3.PRE_CODE = 'L08'
+				  AND X3.CODE = REQ_FEE_SE)                 REQ_FEE_SE_NM,
+			   FILE_ID,
+			   REQ_STATE,
+			   RCEPT_DATE,
+			   RCEPT_USER_ID,
+			   (SELECT USER_NM
+				FROM SM_USER_VIEW
+				WHERE USER_ID = RCEPT_USER_ID)           AS RCEPT_USER_NM,
+			   BROFC_ID,
+			   (SELECT USER_NM
+				FROM SM_USER_VIEW X5
+				WHERE X5.USER_ID = BROFC_ID)                BROFC_NM,
+			   APPR_ID,
+			   REQ_JDG,
+			   QULT_ID,
+			   (SELECT USER_NM
+				FROM SM_USER_VIEW X5
+				WHERE X5.USER_ID = QULT_ID)                 QULT_NM,
+			   QULT_DT,
+			   REQ_REAS,
+			   CHNG_ID,
+			   CHNG_DATE,
+			   REQ_VRTL_YN,
+		<if test="rsfcSe == '010100'.toString()">
+			(
+			SELECT SKIL_ID
+			FROM AR_REQ_LAB X4
+			WHERE A.REQ_NO  = X4.REQ_NO
+			AND X4.LAB_CD = #{labDeptCd}
+			) AS SKIL_ID
+		</if>
+			   REQ_FEE_PAY,
+			   REQ_BROFC,
+			   (SELECT CODE_NAME
+				FROM COM_CODE_DTL
+				WHERE PRE_CODE = 'P05'
+				  AND CODE = A.REQ_BROFC)                AS REQ_BROFC_NM,
+			   SMP_DSUS_SE,
+			   (SELECT COUNT(1)
+				FROM AR_SMP X5
+				WHERE X5.REQ_NO = A.REQ_NO)              AS SMP_CNT
+		FROM AR_REQ A
+		WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 의뢰 -->
+	<select id="ar01.selectListArReq" parameterType="egovMap" resultType="egovMap">
+		SELECT A.REQ_NO,
+		       A.REQ_TITLE,
+		       A.REQ_USER_ID,
+		       (
+		        SELECT USER_NM
+		          FROM SM_USER_VIEW X1
+		         WHERE X1.USER_ID = A.REQ_USER_ID
+		       ) AS REQ_USER_NM,
+		       A.REF_USER1_ID,
+		       A.REF_USER2_ID,
+		       A.SPCL_CMT,
+		       A.REQ_DEPT_CD,
+		       (
+		       	SELECT X2.DEPTNAME
+		       	  FROM DRMONE_DEPT X2
+		       	 WHERE X2.DEPTCODE = A.REQ_DEPT_CD
+		       ) AS REQ_DEPT_NM,
+		       A.REQ_DT,
+		       A.REF_DEPT1_CD,
+		       A.REF_DEPT2_CD,
+		       A.ENTP_NM,
+		       A.ENTP_CHRG,
+		       A.ENTP_CHRG_TEL,
+		       A.ENTP_ADDR,
+		       A.ENTP_CEO,
+		       A.ENTP_TEL,
+		       A.ENTP_FAX,
+		       A.ENTP_REG_NO,
+		       A.REQ_OBJ_SE,
+		       B.CODE_NAME AS REQ_OBJ_SE_NM ,
+		       A.SAMPLE_INFO_SE,
+		       A.REQ_SE1,
+		       A.REQ_SE2,
+		       A.REQ_SE3,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L01'
+		           AND X3.CODE = A.REQ_SE1
+		       ) AS REQ_SE1_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L02'
+		           AND X3.CODE = A.REQ_SE2
+		       ) AS REQ_SE2_NM,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L03'
+		           AND X3.CODE = A.REQ_SE3
+		       ) AS REQ_SE3_NM,
+		       A.COMPLAIN_IDX,
+		       A.TKAWY_IDX,
+		       A.RE_REQ_IDX,
+		       A.REPORT_SE,
+		       A.TPRT,
+		       A.TRSPT_STATE,
+		       A.SAMPLE_ARIV_DT,
+		       A.DEADLINE_DT,
+		       A.REQ_FEE,
+		       A.REQ_FEE_SE,
+		       A.FILE_ID,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X3
+		         WHERE X3.PRE_CODE = 'L09'
+		           AND X3.CODE = A.REQ_STATE
+		       ) AS REQ_STATE_NM,
+		       A.REQ_STATE,
+		       A.RCEPT_DATE,
+		       A.RCEPT_USER_ID,
+		       A.BROFC_ID,
+		       A.APPR_ID,
+		       A.REQ_JDG,
+		       A.QULT_ID,
+		       A.QULT_DT,
+		       A.REQ_REAS,
+		       A.REQ_VRTL_YN,
+		       <if test="srcMenuCd !=null and srcMenuCd != ''">
+		          <!-- 접수목록(기술책임자) -->
+		    	  <if test="srcMenuCd == '010301'.toString()">
+		    	  (
+		    	   SELECT X4.SKIL_ID
+		    	     FROM AR_REQ_LAB X4
+		    	    WHERE X4.REQ_NO  = A.REQ_NO
+		    	      AND X4.SKIL_ID = ( SELECT CASE WHEN S2.SUBST_ID = #{userId} AND OUT_YN = 'Y' THEN S2.USER_ID
+							    		        ELSE #{userId}
+							    		        END USER_ID
+							    		   FROM SM_USER_VIEW S2
+							    		  WHERE S2.USER_ID = X4.SKIL_ID
+							    	   )
+		    	      AND ROWNUM = 1
+		    	   ) AS SKIL_ID,
+		    	  </if>
+		       </if>
+		       A.CHNG_ID,
+		       A.CHNG_DATE,
+		       (SELECT COUNT(SKIL_ID) FROM AR_REQ_LAB ARL WHERE ARL.REQ_NO = A.REQ_NO) AS CNT
+		  FROM AR_REQ A
+		 LEFT OUTER JOIN COM_CODE_DTL B
+		   ON A.REQ_OBJ_SE = B.CODE
+		  AND B.PRE_CODE   = 'L04'
+		 LEFT OUTER JOIN DRMONE_DEPT D
+		   ON A.REQ_DEPT_CD = D.DEPTCODE
+		 LEFT OUTER JOIN SM_USER_VIEW S
+		   ON A.REQ_USER_ID = S.USER_ID
+	     <where>
+	     	<if test="reqDtStr == null or reqDtStr == ''">
+				AND REQ_DT IS NULL
+	     	</if>
+	     	<if test="(reqDtStr != null and reqDtStr != '') or (reqDtEnd != null and reqDtEnd != '') ">
+	     		AND REQ_DT BETWEEN NVL(#{reqDtStr},'0000-01-01') AND NVL(#{reqDtEnd},'9999-12-31')
+	     	</if>
+	     	<if test="reqNo != null and reqNo != ''">
+		    	AND A.REQ_NO = #{reqNo}
+		    </if>
+		    <if test="reqTitle != null and reqTitle != ''">
+		    	AND A.REQ_TITLE LIKE '%'||#{reqTitle}||'%'
+		    </if>
+		    <if test="entpNm != null and entpNm != ''">
+		    	AND A.ENTP_NM LIKE '%'||#{entpNm}||'%'
+		    </if>
+		    <if test="reqDeptNm != null and reqDeptNm != ''">
+		    	AND D.DEPTNAME LIKE '%'||#{reqDeptNm}||'%'
+		    </if>
+		    <if test="srcMenuCd !=null and srcMenuCd != ''">
+		   		<!-- 의뢰 목록 -->
+		    	<if test="srcMenuCd == '010100'.toString()">
+		    		AND A.REQ_STATE IN ('L09010', 'L09011')
+		    	</if>
+		    	<!-- 접수 목록 -->
+		    	<if test="srcMenuCd == '010200'.toString()">
+		    		AND A.REQ_STATE IN ('L09020', 'L09021')
+		    		AND A.REQ_NO IN (
+		    		                 SELECT S1.REQ_NO
+							           FROM AR_REQ_LAB S1
+							          WHERE S1.REQ_NO = A.REQ_NO
+							            AND S1.LAB_CD = #{labDeptCd}
+							            AND SKIL_ID IS NULL
+		    		                )
+		    	</if>
+		    	<!-- 접수목록(기술책임자) -->
+		    	<if test="srcMenuCd == '010301'.toString()">
+		    		AND A.REQ_STATE IN ('L09020', 'L09021')
+		    		AND A.REQ_NO IN (
+		    		                 SELECT S1.REQ_NO
+							           FROM AR_REQ_LAB S1
+							          WHERE S1.REQ_NO = A.REQ_NO
+							            AND S1.SKIL_ID = ( SELECT CASE WHEN S2.SUBST_ID = #{userId} AND OUT_YN = 'Y'
+							    								  THEN S2.USER_ID
+							    		                          ELSE #{userId}
+							    		                          END USER_ID
+							    		                     FROM SM_USER_VIEW S2
+							    		                    WHERE S2.USER_ID = S1.SKIL_ID
+							    		                 )
+		    		                )
+		    	</if>
+		    	<!-- 접수목록(품질책임자) -->
+		    	<if test="srcMenuCd == '010302'.toString()">
+		    		AND A.REQ_STATE = 'L09030'
+		    		AND A.QULT_ID = ( SELECT CASE WHEN S2.SUBST_ID = #{userId} AND OUT_YN = 'Y'
+							    				  THEN S2.USER_ID
+							    		          ELSE #{userId}
+							    		           END USER_ID
+							            FROM SM_USER_VIEW S2
+							           WHERE S2.USER_ID = A.QULT_ID
+							        )
+		    	</if>
+		    </if>
+		    <if test="reqSe1 !=null and reqSe1 != ''">
+		    	AND A.REQ_SE1 = #{reqSe1}
+		    </if>
+		    <if test="reqSe2 !=null and reqSe2 != ''">
+		    	AND A.REQ_SE2 = #{reqSe2}
+		    </if>
+		    <if test="reqSe3 !=null and reqSe3 != ''">
+		    	AND A.REQ_SE3 = #{reqSe3}
+		    </if>
+		    <if test="reqUserNm !=null and reqUserNm != ''">
+		    	AND S.USER_NM = #{reqUserNm}
+		    </if>
+
+		 </where>
+		 ORDER BY A.REQ_NO DESC
+	</select>
+
+
+
+	<!-- 의뢰_시료 -->
+	<select id="ar01.selectListArSmp" parameterType="egovMap" resultType="egovMap">
+		SELECT A.SMP_NO,
+		       A.SMP_QY,
+		       A.SMP_UNIT,
+		       A.SMP_RM,
+		       NVL(A.WIS_CD, ' ') AS WIS_CD,
+		       ' ' AS WIS_IMG,
+		       A.PRDLST_CD,
+		       NVL(A.PRDLST_NM, ' ') AS PRDLST_NM,
+		       ' ' AS PRDLST_IMG,
+		       NVL(A.LM_FILE_ID, 0) AS LM_FILE_ID,
+		       A.SHLIFE_DT,
+		       A.PACK_DT,
+		       A.REQ_NO,
+		       A.SMP_NM,
+		       A.P_BRAND_MST_CD,
+		       A.MNFCT,
+		       A.SMP_ENTP_NM,
+		       NVL((
+		       SELECT  X2.BRAND_NM
+			     FROM SM_BRAND_MST X1
+				 LEFT JOIN SM_BRAND_INFO X2
+			       ON X1.BRAND_CD = X2.BRAND_CD
+			    WHERE X1.BRAND_MST_CD = A.P_BRAND_MST_CD
+		       ), ' ')  AS P_BRAND_MST_NM,
+		       ' ' AS P_BRAND_MST_IMG,
+		       A.P_ITEM_MNFT_NO,
+		       A.P_LABEL_REQ_YN,
+		       A.F_FARM_PLANT_CD,
+		       NVL((SELECT FARM_PLANT_NM
+		          FROM PO_FARM_PLANT X3
+		         WHERE X3.FARM_PLANT_CD = A.F_FARM_PLANT_CD
+		       ), ' ') AS F_FARM_PLANT_NM,
+		       ' ' AS F_FARM_PLANT_IMG,
+		       A.F_MKER_NM,
+		       A.F_ECO_YN,
+		       A.F_TRTMT_CRTFC_NO,
+		       A.F_MAKER_CRTFC_NO,
+		       A.M_FARM_FISH_CD,
+		       NVL((
+		       		SELECT FARM_FISH_NM
+		       		  FROM PO_FARM_FISH X4
+		       		 WHERE X4.FARM_FISH_CD = A.M_FARM_FISH_CD
+		       ), ' ')AS M_FARM_FISH_NM,
+		       ' ' AS M_FARM_FISH_IMG,
+		       A.A_PRCPLANT_NM,
+		       A.A_SLTHU_NM,
+		       A.A_IDNTFC_NO,
+		       A.A_ECO_YN,
+		       A.A_TRTMT_CRTFC_NO,
+		       A.A_MAKER_CRTFC_NO,
+		       A.SMP_JDG
+		  FROM AR_SMP A
+		 WHERE A.REQ_NO = #{reqNo}
+		 ORDER BY A.SMP_NO
+	</select>
+
+	<!-- 의뢰_시료_항목 -->
+	<select id="ar01.selectListArItm" parameterType="egovMap" resultType="egovMap">
+		SELECT REQ_NO,
+		       SMP_NO,
+		       ITM_SEQ,
+		       ITM_GRP_SEQ,
+		       LAB_CD,
+		       TEST_MTH_IDX,
+		       ITM_CD,
+		       NVL(FILE_ID, 0) AS FILE_ID,
+		       MCRN_DIAR_IDX,
+		       REPS_ITM_CD,
+		       REPS_ITM_NM,
+		       DTL_ITM_YN,
+		       ITM_NM,
+		       NVL(RST_ID, #{userId}) AS RST_ID,
+		       (SELECT USER_NM FROM SM_USER_VIEW X4 WHERE X4.USER_ID = A.RST_ID) AS RST_NM,
+		       RST_DATE,
+		       PIAM_KOR_NM,
+		       SORC,
+		       SPEC_VAL,
+		       JDG_FOM_CD,
+		       CHOIC_FIT,
+		       CHOIC_IMPROPT,
+		       MCRN_2M,
+		       MCRN_2N,
+		       MCRN_2C,
+		       MCRN_3M,
+		       MXMM_VAL,
+		       MXMM_SE,
+		       MIMM_VAL,
+		       MIMM_SE,
+		       VALD_MANLI,
+		       ITM_JDG,
+		       RST_VAL,
+		       MARK_VAL,
+		       UNIT_NM,
+		       UNIT_CD,
+		       CHNG_ID,
+		       CHNG_DATE,
+		       STDR_SE,
+		       ITM_FEE
+		  FROM AR_ITM A
+		 WHERE A.REQ_NO = #{reqNo}
+		   AND A.SMP_NO = #{smpNo}
+		   <if test="labCd != null and labCd != ''">
+		   	  AND A.LAB_CD = #{labCd}
+		   </if>
+		   <if test="skilId != null and skilId != ''">
+		   	  AND A.LAB_CD IN (
+		   	                   SELECT S1.LAB_CD
+		   	                     FROM AR_REQ_LAB S1
+		   	                    WHERE S1.REQ_NO  = A.REQ_NO
+		   	                      AND S1.SKIL_ID = #{skilId}
+		   	                  )
+		   </if>
+		  ORDER BY A.ITM_ORDER ASC
+	</select>
+
+	<!-- 수수료 총합 -->
+	<select id="ar01.selectReqFeeSum" parameterType="egovMap" resultType="Integer">
+		SELECT SUM(ITM_FEE) AS REQ_FEE
+          FROM AR_ITM
+         WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 의뢰 접수부서 -->
+	<select id="ar01.selectListArLabDept" parameterType="egovMap" resultType="egovMap">
+		SELECT A.LAB_DEPT_CD,
+		       A.LAB_DEPT_NM,
+		       A.TEST_YN,
+		       B.REQ_NO,
+		       B.LAB_CD,
+		       B.LAB_STATE,
+		       (SELECT CODE_NAME
+		          FROM COM_CODE_DTL X1
+		         WHERE X1.PRE_CODE = 'L10'
+		           AND X1.CODE = B.LAB_STATE
+		       ) AS LAB_STATE_NM,
+		       B.LAB_ID,
+		       B.EXMNT_DATE,
+		       B.SKIL_ID,
+		       (SELECT USER_NM
+		          FROM SM_USER_VIEW X2
+		         WHERE X2.USER_ID = B.SKIL_ID
+		       ) AS SKIL_NM,
+		       TO_CHAR(B.SKIL_CNFM_DATE, 'YYYY-MM-DD') AS SKIL_CNFM_DATE
+		  FROM SM_LAB_DEPT A
+		  LEFT OUTER JOIN AR_REQ_LAB B
+		    ON B.REQ_NO      = #{reqNo}
+		   AND A.LAB_DEPT_CD = B.LAB_CD
+		 WHERE A.TEST_YN = 'Y'
+		 AND A.LAB_DEPT_CD = 'A' OR A.LAB_DEPT_CD = 'B'
+	</select>
+
+	<!-- 시험항목 접수부서 검사 -->
+	<select id="ar01.selectNotLabCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM (
+		        SELECT ITM_SEQ
+				  FROM AR_ITM A
+				 WHERE A.REQ_NO = #{reqNo}
+				 MINUS
+				 SELECT ITM_SEQ
+				  FROM AR_ITM A
+				 WHERE A.REQ_NO = #{reqNo}
+				   AND A.LAB_CD IN (
+				      		        <foreach collection="labLst" item="item" index="idx" separator="," >
+								 	  #{item.labCd}
+								    </foreach>
+				                   )
+				  UNION ALL
+				SELECT ITM_SEQ
+				  FROM AR_ITM A
+				 WHERE A.REQ_NO = #{reqNo}
+				   AND A.LAB_CD IS NULL
+		        )
+	</select>
+
+	<!-- 총 시험항목수 -->
+	<select id="ar01.selectTotalItmCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM AR_ITM
+		 WHERE REQ_NO = #{reqNo}
+	</select>
+
+	<!-- 의뢰 저장 -->
+	<update id="ar01.saveArReq" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="reqNoKey" order="BEFORE">
+			(SELECT TO_CHAR(SYSDATE,'YYYY') || LPAD(NVL((SELECT MAX(SUBSTR(REQ_NO, 5, 5))+1
+                                                    FROM AR_REQ
+                                                    WHERE SUBSTR(REQ_NO, 1, 4) = TO_CHAR(SYSDATE, 'YYYY')),1),5,0)
+                                                    FROM DUAL)
+		</selectKey>
+
+		MERGE INTO AR_REQ A
+		USING (
+                 SELECT #{reqNo}		 AS REQ_NO,
+						#{reqTitle}		 AS REQ_TITLE,
+						#{reqUserId}	 AS REQ_USER_ID,
+						#{refUser1Id}	 AS REF_USER1_ID,
+						#{refUser2Id}	 AS REF_USER2_ID,
+						#{spclCmt} 		 AS SPCL_CMT,
+						#{reqDeptCd} 	 AS REQ_DEPT_CD,
+						#{reqDt} 		 AS REQ_DT,
+						#{refDept1Cd} 	 AS REF_DEPT1_CD,
+						#{refDept2Cd} 	 AS REF_DEPT2_CD,
+						#{entpNm} 		 AS ENTP_NM,
+						#{entpChrg} 	 AS ENTP_CHRG,
+						#{entpChrgTel} 	 AS ENTP_CHRG_TEL,
+						#{entpAddr} 	 AS ENTP_ADDR,
+						#{entpCeo} 		 AS ENTP_CEO,
+						#{entpTel} 		 AS ENTP_TEL,
+						#{entpFax} 		 AS ENTP_FAX,
+						#{entpRegNo} 	 AS ENTP_REG_NO,
+						#{reqObjSe} 	 AS REQ_OBJ_SE,
+						#{sampleInfoSe}  AS SAMPLE_INFO_SE,
+						#{reqSe1} 		 AS REQ_SE1,
+						#{reqSe2} 		 AS REQ_SE2,
+						#{reqSe3} 		 AS REQ_SE3,
+						#{complainIdx} 	 AS COMPLAIN_IDX,
+						#{tkawyIdx} 	 AS TKAWY_IDX,
+						#{reReqIdx} 	 AS RE_REQ_IDX,
+						#{reportSe} 	 AS REPORT_SE,
+						#{tprt} 		 AS TPRT,
+						#{trsptState} 	 AS TRSPT_STATE,
+						#{sampleArivDt}  AS SAMPLE_ARIV_DT,
+						#{deadlineDt} 	 AS DEADLINE_DT,
+						#{reqFee} 		 AS REQ_FEE,
+						#{reqFeeSe} 	 AS REQ_FEE_SE,
+						#{fileId} 		 AS FILE_ID,
+						#{reqState} 	 AS REQ_STATE,
+						#{rceptDate} 	 AS RCEPT_DATE,
+						#{rceptUserId}   AS RCEPT_USER_ID,
+						#{brofcId} 		 AS BROFC_ID,
+						#{apprId} 		 AS APPR_ID,
+						#{reqJdg} 		 AS REQ_JDG,
+						#{qultId} 		 AS QULT_ID,
+						#{qultDt} 		 AS QULT_DT,
+						#{reqReas} 		 AS REQ_REAS,
+						#{userId} 		 AS CHNG_ID,
+						#{chngDate} 	 AS CHNG_DATE,
+						#{reqBrofc} 	 AS REQ_BROFC,
+						#{smpDsusSe} 	 AS SMP_DSUS_SE
+                  FROM DUAL
+			  ) B
+		   ON ( A.REQ_NO = B.REQ_NO)
+		WHEN NOT MATCHED THEN
+		INSERT(
+			REQ_NO,
+			REQ_TITLE,
+			REQ_USER_ID,
+			REF_USER1_ID,
+			REF_USER2_ID,
+			SPCL_CMT,
+			REQ_DEPT_CD,
+			REQ_DT,
+			REF_DEPT1_CD,
+			REF_DEPT2_CD,
+			ENTP_NM,
+			ENTP_CHRG,
+			ENTP_CHRG_TEL,
+			ENTP_ADDR,
+			ENTP_CEO,
+			ENTP_TEL,
+			ENTP_FAX,
+			ENTP_REG_NO,
+			REQ_OBJ_SE,
+			SAMPLE_INFO_SE,
+			REQ_SE1,
+			REQ_SE2,
+			REQ_SE3,
+			COMPLAIN_IDX,
+			TKAWY_IDX,
+			RE_REQ_IDX,
+			REPORT_SE,
+			TPRT,
+			TRSPT_STATE,
+			SAMPLE_ARIV_DT,
+			DEADLINE_DT,
+			REQ_FEE,
+			REQ_FEE_SE,
+			FILE_ID,
+			REQ_STATE,
+			RCEPT_DATE,
+			RCEPT_USER_ID,
+			BROFC_ID,
+			APPR_ID,
+			REQ_JDG,
+			QULT_ID,
+			QULT_DT,
+			REQ_REAS,
+			CHNG_ID,
+			CHNG_DATE,
+			REQ_VRTL_YN,
+			REQ_BROFC,
+			SMP_DSUS_SE
+		)VALUES(
+			#{reqNoKey},
+			B.REQ_TITLE,
+			B.REQ_USER_ID,
+			B.REF_USER1_ID,
+			B.REF_USER2_ID,
+			B.SPCL_CMT,
+			B.REQ_DEPT_CD,
+			B.REQ_DT,
+			B.REF_DEPT1_CD,
+			B.REF_DEPT2_CD,
+			B.ENTP_NM,
+			B.ENTP_CHRG,
+			B.ENTP_CHRG_TEL,
+			B.ENTP_ADDR,
+			B.ENTP_CEO,
+			B.ENTP_TEL,
+			B.ENTP_FAX,
+			B.ENTP_REG_NO,
+			B.REQ_OBJ_SE,
+			B.SAMPLE_INFO_SE,
+			B.REQ_SE1,
+			B.REQ_SE2,
+			B.REQ_SE3,
+			B.COMPLAIN_IDX,
+			B.TKAWY_IDX,
+			B.RE_REQ_IDX,
+			B.REPORT_SE,
+			B.TPRT,
+			B.TRSPT_STATE,
+			B.SAMPLE_ARIV_DT,
+			B.DEADLINE_DT,
+			B.REQ_FEE,
+			B.REQ_FEE_SE,
+			B.FILE_ID,
+			B.REQ_STATE,
+			SYSDATE,
+			B.CHNG_ID,
+			B.BROFC_ID,
+			B.APPR_ID,
+			B.REQ_JDG,
+			B.QULT_ID,
+			B.QULT_DT,
+			B.REQ_REAS,
+			B.CHNG_ID,
+			B.CHNG_DATE,
+			'N',
+			B.REQ_BROFC,
+			B.SMP_DSUS_SE
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+			A.REQ_TITLE 	 = B.REQ_TITLE,
+			A.REQ_USER_ID	 = B.REQ_USER_ID,
+			A.REF_USER1_ID   = B.REF_USER1_ID,
+			A.REF_USER2_ID   = B.REF_USER2_ID,
+			A.SPCL_CMT 		 = B.SPCL_CMT,
+			A.REQ_DEPT_CD 	 = B.REQ_DEPT_CD,
+			A.REQ_DT 		 = B.REQ_DT,
+			A.REF_DEPT1_CD   = B.REF_DEPT1_CD,
+			A.REF_DEPT2_CD   = B.REF_DEPT2_CD,
+			A.ENTP_NM 		 = B.ENTP_NM,
+			A.ENTP_CHRG 	 = B.ENTP_CHRG,
+			A.ENTP_CHRG_TEL  = B.ENTP_CHRG_TEL,
+			A.ENTP_ADDR 	 = B.ENTP_ADDR,
+			A.ENTP_CEO 		 = B.ENTP_CEO,
+			A.ENTP_TEL 		 = B.ENTP_TEL,
+			A.ENTP_FAX 		 = B.ENTP_FAX,
+			A.ENTP_REG_NO 	 = B.ENTP_REG_NO,
+			A.REQ_OBJ_SE 	 = B.REQ_OBJ_SE,
+			A.SAMPLE_INFO_SE = B.SAMPLE_INFO_SE,
+			A.REQ_SE1 		 = B.REQ_SE1,
+			A.REQ_SE2 		 = B.REQ_SE2,
+			A.REQ_SE3 		 = B.REQ_SE3,
+			A.COMPLAIN_IDX 	 = B.COMPLAIN_IDX,
+			A.TKAWY_IDX 	 = B.TKAWY_IDX,
+			A.RE_REQ_IDX 	 = B.RE_REQ_IDX,
+			A.REPORT_SE 	 = B.REPORT_SE,
+			A.TPRT 			 = B.TPRT,
+			A.TRSPT_STATE 	 = B.TRSPT_STATE,
+			A.SAMPLE_ARIV_DT = B.SAMPLE_ARIV_DT,
+			A.DEADLINE_DT 	 = B.DEADLINE_DT,
+			A.REQ_FEE 		 = B.REQ_FEE,
+			A.REQ_FEE_SE 	 = B.REQ_FEE_SE,
+			A.FILE_ID 		 = B.FILE_ID,
+			A.REQ_STATE 	 = B.REQ_STATE,
+			<if test="reqState == 'L09010'.toString()">
+			A.RCEPT_DATE 	 = SYSDATE,
+			A.RCEPT_USER_ID  = B.CHNG_ID,
+			</if>
+			A.BROFC_ID 		 = B.BROFC_ID,
+			A.APPR_ID 		 = B.APPR_ID,
+			A.REQ_JDG 		 = B.REQ_JDG,
+			A.QULT_ID 		 = B.QULT_ID,
+			A.QULT_DT 		 = B.QULT_DT,
+			A.REQ_REAS 		 = B.REQ_REAS,
+			A.CHNG_ID 		 = B.CHNG_ID,
+			A.CHNG_DATE 	 = SYSDATE,
+			A.REQ_BROFC      = B.REQ_BROFC,
+			A.SMP_DSUS_SE      = B.SMP_DSUS_SE
+	</update>
+
+	<!-- 의뢰 수수료 수정 -->
+	<update id="ar01.updateReqFee" parameterType="egovMap">
+		UPDATE AR_REQ
+		   SET  REQ_FEE    = #{reqFee}
+		      , REQ_FEE_SE = #{reqFeeSe}
+		      , CHNG_ID    = #{chngId}
+		      , CHNG_DATE  = SYSDATE
+		 WHERE REQ_NO = #{reqNo}
+	</update>
+
+	<delete id="ar01.deleteReqLab" parameterType="egovMap">
+		DELETE FROM AR_REQ_LAB WHERE REQ_NO = #{reqNo}
+	</delete>
+
+	<!-- 의뢰 접수부서 저장 -->
+	<insert id="ar01.saveReqLab" parameterType="egovMap">
+
+		INSERT INTO AR_REQ_LAB(
+			REQ_NO,
+			LAB_CD,
+			LAB_STATE,
+			LAB_ID,
+			EXMNT_DATE,
+			SKIL_ID,
+			SKIL_CNFM_DATE
+		)
+		<foreach collection="labLst" item="item" index="idx" separator="UNION ALL">
+			SELECT  #{reqNo}		     AS REQ_NO,
+					#{item.labCd}		 AS LAB_CD,
+					#{item.labState}	 AS LAB_STATE,
+					#{item.labId} 		 AS LAB_ID,
+					#{item.exmntDate} 	 AS EXMNT_DATE,
+					#{item.skilId}		 AS SKIL_ID,
+					#{item.skilCnfmDate} AS SKIL_CNFM_DATE
+		      FROM DUAL
+		</foreach>
+
+	</insert>
+
+	<!-- 의뢰 시료 저장 -->
+	<update id="ar01.saveReqSmp" parameterType="egovMap">
+		<foreach collection="smpLst" item="item" index="idx" separator=";" open="BEGIN" close=";END;">
+		MERGE INTO AR_SMP A
+		USING (
+				SELECT TB.*, ROWNUM AS IDX
+				  FROM (
+			      		SELECT  #{reqNo}		      AS REQ_NO,
+			      		        #{item.smpNo} 		  AS SMP_NO,
+								TO_NUMBER(#{item.smpQy}) 		  AS SMP_QY,
+								#{item.smpUnit} AS SMP_UNIT,
+								#{item.smpRm} 		  AS SMP_RM,
+								#{item.wisCd} 		  AS WIS_CD,
+								#{item.prdlstCd}	  AS PRDLST_CD,
+								#{item.prdlstNm} 	  AS PRDLST_NM,
+								TO_NUMBER(#{item.lmFileId}) 	  AS LM_FILE_ID,
+								#{item.shlifeDt} 	  AS SHLIFE_DT,
+								#{item.packDt} 		  AS PACK_DT,
+								NVL(#{item.smpNm}, '미입력') 		  AS SMP_NM,
+								TO_NUMBER(#{item.pBrandMstCd})   AS P_BRAND_MST_CD,
+								#{item.mnfct} AS MNFCT,
+								#{item.smpEntpNm} AS SMP_ENTP_NM,
+								#{item.pItemMnftNo}   AS P_ITEM_MNFT_NO,
+								#{item.pLabelReqYn}   AS P_LABEL_REQ_YN,
+								TO_NUMBER(#{item.fFarmPlantCd})  AS F_FARM_PLANT_CD,
+								#{item.fMkerNm} 	  AS F_MKER_NM,
+								#{item.fEcoYn}		  AS F_ECO_YN,
+								#{item.fTrtmtCrtfcNo} AS F_TRTMT_CRTFC_NO,
+								#{item.fMakerCrtfcNo} AS F_MAKER_CRTFC_NO,
+								TO_NUMBER(#{item.mFarmFishCd})   AS M_FARM_FISH_CD,
+								#{item.aPrcplantNm}   AS A_PRCPLANT_NM,
+								#{item.aSlthuNm} 	  AS A_SLTHU_NM,
+								#{item.aIdntfcNo} 	  AS A_IDNTFC_NO,
+								#{item.aEcoYn} 		  AS A_ECO_YN,
+								#{item.aTrtmtCrtfcNo} AS A_TRTMT_CRTFC_NO,
+								#{item.aMakerCrtfcNo} AS A_MAKER_CRTFC_NO,
+								#{item.smpJdg} 		  AS SMP_JDG
+			      		  FROM DUAL
+				       ) TB
+			      ) B
+			   ON ( A.REQ_NO = B.REQ_NO AND A.SMP_NO = B.SMP_NO )
+			WHEN NOT MATCHED THEN
+			INSERT(
+				REQ_NO,
+				SMP_NO,
+				SMP_QY,
+				SMP_UNIT,
+				SMP_RM,
+				WIS_CD,
+				PRDLST_CD,
+				PRDLST_NM,
+				LM_FILE_ID,
+				SHLIFE_DT,
+				PACK_DT,
+				SMP_NM,
+				P_BRAND_MST_CD,
+				MNFCT,
+				SMP_ENTP_NM,
+				P_ITEM_MNFT_NO,
+				P_LABEL_REQ_YN,
+				F_FARM_PLANT_CD,
+				F_MKER_NM,
+				F_ECO_YN,
+				F_TRTMT_CRTFC_NO,
+				F_MAKER_CRTFC_NO,
+				M_FARM_FISH_CD,
+				A_PRCPLANT_NM,
+				A_SLTHU_NM,
+				A_IDNTFC_NO,
+				A_ECO_YN,
+				A_TRTMT_CRTFC_NO,
+				A_MAKER_CRTFC_NO,
+				SMP_JDG
+			)VALUES(
+				B.REQ_NO,
+				TO_CHAR(SYSDATE, 'YY')||LPAD(NVL( ( SELECT MAX(SUBSTR(X1.SMP_NO,3,8))
+													  FROM AR_SMP X1
+												     WHERE X1.SMP_NO LIKE TO_CHAR(SYSDATE, 'YY')||'%'
+												   ) , 0) + 1, 5 ,'0') ,
+				B.SMP_QY,
+				B.SMP_UNIT,
+				B.SMP_RM,
+				B.WIS_CD,
+				B.PRDLST_CD,
+				B.PRDLST_NM,
+				B.LM_FILE_ID,
+				B.SHLIFE_DT,
+				B.PACK_DT,
+				B.SMP_NM,
+				B.P_BRAND_MST_CD,
+				B.MNFCT,
+				B.SMP_ENTP_NM,
+				B.P_ITEM_MNFT_NO,
+				B.P_LABEL_REQ_YN,
+				B.F_FARM_PLANT_CD,
+				B.F_MKER_NM,
+				B.F_ECO_YN,
+				B.F_TRTMT_CRTFC_NO,
+				B.F_MAKER_CRTFC_NO,
+				B.M_FARM_FISH_CD,
+				B.A_PRCPLANT_NM,
+				B.A_SLTHU_NM,
+				B.A_IDNTFC_NO,
+				B.A_ECO_YN,
+				B.A_TRTMT_CRTFC_NO,
+				B.A_MAKER_CRTFC_NO,
+				B.SMP_JDG
+			)
+			WHEN MATCHED THEN
+			UPDATE SET
+				A.SMP_QY 		   = B.SMP_QY,
+				A.SMP_UNIT	   = B.SMP_UNIT,
+				A.SMP_RM 		   = B.SMP_RM,
+				A.WIS_CD 		   = B.WIS_CD,
+				A.PRDLST_CD 	   = B.PRDLST_CD,
+				A.PRDLST_NM		   = B.PRDLST_NM,
+				A.LM_FILE_ID 	   = B.LM_FILE_ID,
+				A.SHLIFE_DT 	   = B.SHLIFE_DT,
+				A.PACK_DT 		   = B.PACK_DT,
+				A.SMP_NM 		   = NVL(B.SMP_NM, '미입력'),
+				A.P_BRAND_MST_CD   = B.P_BRAND_MST_CD,
+				A.MNFCT 		   = B.MNFCT,
+				A.SMP_ENTP_NM	   = B.SMP_ENTP_NM,
+				A.P_ITEM_MNFT_NO   = B.P_ITEM_MNFT_NO,
+				A.P_LABEL_REQ_YN   = B.P_LABEL_REQ_YN,
+				A.F_FARM_PLANT_CD  = B.F_FARM_PLANT_CD,
+				A.F_MKER_NM		   = B.F_MKER_NM,
+				A.F_ECO_YN 		   = B.F_ECO_YN,
+				A.F_TRTMT_CRTFC_NO = B.F_TRTMT_CRTFC_NO,
+				A.F_MAKER_CRTFC_NO = B.F_MAKER_CRTFC_NO,
+				A.M_FARM_FISH_CD   = B.M_FARM_FISH_CD,
+				A.A_PRCPLANT_NM    = B.A_PRCPLANT_NM,
+				A.A_SLTHU_NM	   = B.A_SLTHU_NM,
+				A.A_IDNTFC_NO 	   = B.A_IDNTFC_NO,
+				A.A_ECO_YN 		   = B.A_ECO_YN,
+				A.A_TRTMT_CRTFC_NO = B.A_TRTMT_CRTFC_NO,
+				A.A_MAKER_CRTFC_NO = B.A_MAKER_CRTFC_NO,
+				A.SMP_JDG 		   = B.SMP_JDG
+				</foreach>
+	</update>
+
+	<!-- 의뢰 항목 저장 -->
+	<update id="ar01.saveReqSmpItm" parameterType="egovMap">
+		MERGE INTO AR_ITM A
+		USING (
+				SELECT TB.*, ROW_NUMBER() OVER(PARTITION BY TB.ITM_SEQ ORDER BY TB.ITM_SEQ) AS IDX
+				  FROM (
+				         <foreach collection="itmLst" item="item" index="idx" separator="UNION ALL">
+							SELECT  TO_CHAR(#{reqNo})	    	AS REQ_NO,
+							        TO_CHAR(#{item.smpNo})  	AS SMP_NO,
+									TO_NUMBER(#{item.itmSeq})   AS ITM_SEQ,
+									TO_CHAR(#{item.itmGrpSeq})  AS ITM_GRP_SEQ,
+									TO_NUMBER(#{item.itmOrder}) AS ITM_ORDER,
+									#{item.labCd} 				AS LAB_CD,
+									#{item.repsItmCd} 			AS REPS_ITM_CD,
+									#{item.repsItmNm} 			AS REPS_ITM_NM,
+									#{item.itmCd} 				AS ITM_CD,
+									#{item.itmNm} 				AS ITM_NM,
+									#{item.dtlItmYn} 			AS DTL_ITM_YN,
+									NVL(#{item.rstId}, #{chngId})     AS RST_ID,
+									TO_NUMBER(#{item.itmFee})	AS ITM_FEE,
+									#{item.jdgFomCd}	 		AS JDG_FOM_CD,
+									#{item.specVal} 			AS SPEC_VAL,
+									#{item.unitNm} 				AS UNIT_NM,
+									#{item.unitCd} 				AS UNIT_CD,
+									TO_NUMBER(#{item.valdManli}) AS VALD_MANLI,
+									#{item.mxmmVal}				AS MXMM_VAL,
+									#{item.mxmmSe}				AS MXMM_SE,
+									#{item.mimmVal}				AS MIMM_VAL,
+									#{item.mimmSe} 				AS MIMM_SE,
+									#{item.choicFit} 			AS CHOIC_FIT,
+									#{item.choicImpropt} 		AS CHOIC_IMPROPT,
+									#{item.mcrn2m} 				AS MCRN_2M,
+									#{item.mcrn2n} 				AS MCRN_2N,
+									#{item.mcrn2c} 				AS MCRN_2C,
+									#{item.mcrn3m}				AS MCRN_3M,
+									TO_NUMBER(#{item.fileId})	AS FILE_ID,
+									#{item.sorc} 				AS SORC,
+									#{item.chngId} 				AS CHNG_ID,
+									#{item.piamKorNm} 			AS PIAM_KOR_NM
+							  FROM DUAL
+						</foreach>
+				       ) TB
+		      ) B
+		   ON (
+		   		     A.REQ_NO  = B.REQ_NO
+		   		AND  A.SMP_NO  = B.SMP_NO
+		   		AND  A.ITM_SEQ = B.ITM_SEQ
+		      )
+		WHEN NOT MATCHED THEN
+		INSERT(
+			REQ_NO,
+			SMP_NO,
+			ITM_SEQ,
+			ITM_GRP_SEQ,
+			ITM_ORDER,
+			LAB_CD,
+			REPS_ITM_CD,
+			REPS_ITM_NM,
+			ITM_CD,
+			ITM_NM,
+			DTL_ITM_YN,
+			RST_ID,
+			ITM_FEE,
+			JDG_FOM_CD,
+			SPEC_VAL,
+			UNIT_NM,
+			UNIT_CD,
+			VALD_MANLI,
+			MXMM_VAL,
+			MXMM_SE,
+			MIMM_VAL,
+			MIMM_SE,
+			CHOIC_FIT,
+			CHOIC_IMPROPT,
+			MCRN_2M,
+			MCRN_2N,
+			MCRN_2C,
+			MCRN_3M,
+			FILE_ID,
+			SORC,
+			PIAM_KOR_NM
+		)VALUES(
+			B.REQ_NO,
+			B.SMP_NO,
+			NVL(
+			    (
+				 SELECT MAX(X1.ITM_SEQ)
+				   FROM AR_ITM X1
+				  WHERE X1.REQ_NO = B.REQ_NO
+				    AND X1.SMP_NO = B.SMP_NO
+			    )
+			    , 1)+B.IDX,
+			B.ITM_GRP_SEQ,
+			B.ITM_ORDER,
+			B.LAB_CD,
+			B.REPS_ITM_CD,
+			B.REPS_ITM_NM,
+			B.ITM_CD,
+			B.ITM_NM,
+			B.DTL_ITM_YN,
+			B.RST_ID,
+			B.ITM_FEE,
+			B.JDG_FOM_CD,
+			B.SPEC_VAL,
+			B.UNIT_NM,
+			B.UNIT_CD,
+			B.VALD_MANLI,
+			B.MXMM_VAL,
+			B.MXMM_SE,
+			B.MIMM_VAL,
+			B.MIMM_SE,
+			B.CHOIC_FIT,
+			B.CHOIC_IMPROPT,
+			B.MCRN_2M,
+			B.MCRN_2N,
+			B.MCRN_2C,
+			B.MCRN_3M,
+			B.FILE_ID,
+			B.SORC,
+			B.PIAM_KOR_NM
+		)
+		WHEN MATCHED THEN
+		UPDATE SET
+		    A.ITM_ORDER     = B.ITM_ORDER,
+			A.ITM_FEE 		= B.ITM_FEE,
+			A.SPEC_VAL 		= B.SPEC_VAL,
+			A.LAB_CD 		= B.LAB_CD,
+			A.ITM_CD 		= B.ITM_CD,
+			A.FILE_ID 		= B.FILE_ID,
+			A.REPS_ITM_CD 	= B.REPS_ITM_CD,
+			A.REPS_ITM_NM 	= B.REPS_ITM_NM,
+			A.DTL_ITM_YN 	= B.DTL_ITM_YN,
+			A.ITM_NM 		= B.ITM_NM,
+			A.RST_ID 		= B.RST_ID,
+			A.SORC 			= B.SORC,
+			A.JDG_FOM_CD 	= B.JDG_FOM_CD,
+			A.CHOIC_FIT 	= B.CHOIC_FIT,
+			A.CHOIC_IMPROPT = B.CHOIC_IMPROPT,
+			A.MCRN_2M 		= B.MCRN_2M,
+			A.MCRN_2N 		= B.MCRN_2N,
+			A.MCRN_2C 		= B.MCRN_2C,
+			A.MCRN_3M 		= B.MCRN_3M,
+			A.MXMM_VAL 		= B.MXMM_VAL,
+			A.MXMM_SE 		= B.MXMM_SE,
+			A.MIMM_VAL 		= B.MIMM_VAL,
+			A.MIMM_SE 		= B.MIMM_SE,
+			A.VALD_MANLI 	= B.VALD_MANLI,
+			A.UNIT_NM 		= B.UNIT_NM,
+			A.UNIT_CD 		= B.UNIT_CD,
+			A.CHNG_ID 		= B.CHNG_ID,
+			A.CHNG_DATE 	= SYSDATE
+	</update>
+
+	<delete id="ar01.deleteSmp" parameterType="egovMap">
+		DELETE FROM AR_SMP
+		WHERE (REQ_NO, SMP_NO) IN (
+		 <foreach collection="smpLst" item="item" index="idx" separator="," >
+		 	(#{item.reqNo}, #{item.smpNo})
+		 </foreach>
+		 )
+	</delete>
+
+	<delete id="ar01.deleteAllItm" parameterType="egovMap">
+		DELETE FROM AR_ITM
+		WHERE (REQ_NO, SMP_NO) IN (
+		 <foreach collection="smpLst" item="item" index="idx" separator="," >
+		 	(#{item.reqNo}, #{item.smpNo})
+		 </foreach>
+		 )
+		 <if test=" labDeptCd != null and  labDeptCd != '' and '010200'.toString() ==  srcMenuCd ">
+		    AND LAB_CD  = #{labDeptCd}
+		 </if>
+	</delete>
+
+	<delete id="ar01.deleteItm" parameterType="egovMap">
+		DELETE FROM AR_ITM
+		WHERE (REQ_NO, SMP_NO, ITM_SEQ) IN (
+		 <foreach collection="itmLst" item="item" index="idx" separator="," >
+		 	(#{item.reqNo}, #{item.smpNo}, #{item.itmSeq})
+		 </foreach>
+		 )
+	</delete>
+
+	<!-- 실험 진행상태 수정 -->
+	<update id="ar01.updateReqState" parameterType="egovMap">
+		UPDATE AR_REQ A
+		   SET  A.REQ_STATE  = #{reqState}
+		      , A.APPR_ID    = #{apprId}
+		      , A.CHNG_ID    = #{chngId}
+		      , A.CHNG_DATE  = SYSDATE
+		   <!-- 결과입력 마지막 결과확인시(시료가 한건이라도 부적합이면 부적합)
+		   <if test="reqState == 'L09070'.toString() or reqState == 'L09080'.toString()">
+		   	  , REQ_JDG      = (
+		   	  					CASE WHEN (SELECT COUNT(1)
+		   	  					             FROM AR_SMP X1
+		   	  					            WHERE A.REQ_NO = X1.REQ_NO
+		   	  					              AND X1.SMP_JDG = 'L11002'
+		   	  					          )  =  0 THEN 'L11001'
+		   	  					ELSE 'L11002'
+		   	  					 END
+		   	                   )
+		   </if>-->
+		   <!-- 코드L1103 추가로인한 쿼리 수정 -->
+		   <if test="reqState == 'L09070'.toString() or reqState == 'L09080'.toString()">
+
+		   	  <!--, REQ_JDG      = (
+		   	  					CASE
+                         WHEN ((SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11002' ) = 0 )
+                                AND
+                               ((SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11001' ) > 0 )
+                   THEN 'L11001'
+                          WHEN ((SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11002' ) = 0 )
+                                AND
+                               ((SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11001' ) = 0 )
+                                AND
+                               ((SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11003' ) > 0 )
+                   THEN 'L11003'
+                         ELSE 'L11002'
+                       END
+		   	                   ) -->
+		   	  , REQ_JDG      = (CASE WHEN(
+                (SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11004' ) = 0  AND
+                (SELECT COUNT(1)
+                  FROM AR_SMP X1
+                 WHERE A.REQ_NO = X1.REQ_NO
+                   AND X1.SMP_JDG = 'L11005' ) = 0 )
+                 THEN (
+                                         CASE
+                             WHEN ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11002' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11001' ) > 0 )
+                       THEN 'L11001'
+                              WHEN ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11002' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11001' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11003' ) > 0 )
+                       THEN 'L11003'
+                             ELSE 'L11002'
+                           END
+                                      )
+                 ELSE
+                  CASE
+                             WHEN ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11005' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11004' ) > 0 )
+                       THEN 'L11004'
+                              WHEN ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11005' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11004' ) = 0 )
+                                    AND
+                                   ((SELECT COUNT(1)
+                      FROM AR_SMP X1
+                     WHERE A.REQ_NO = X1.REQ_NO
+                       AND X1.SMP_JDG = 'L11003' ) > 0 )
+                       THEN 'L11003'
+                             ELSE 'L11005'
+                           END
+                            END
+                           )
+		   </if>
+
+		   <if test="reqState == 'L09050'.toString()"> <!-- 품질책임자 확인시 -->
+		      , A.QULT_DT = SYSDATE
+		      , A.SUBST_ID = CASE WHEN A.QULT_ID = #{chngId} THEN ''
+		                           ELSE #{chngId}
+		                           END
+		   </if>
+		   <if test="reqState == 'L09021'.toString() "> <!-- 품질책임자 반려시 -->
+		      , A.QULT_DT  = null
+		      , A.SUBST_ID = null
+		   </if>
+		 WHERE A.REQ_NO = #{reqNo}
+	</update>
+
+	<!-- 표시사항 의뢰 -->
+	<insert id="ar01.insertLabelReq" parameterType="egovMap">
+
+		INSERT INTO LM_LABEL_REQ (
+			  LABEL_REQ_IDX
+			, REQ_DT
+			, REQ_DEPT_CD
+			, REQ_USER_ID
+			, PRODUT_NM
+			, ENTP_NM
+			, REQ_PRDLST_CD
+			, FILE_ID
+			, REQ_STATE
+			, REQ_DATE
+			, DEL_YN
+		)
+		SELECT  (SELECT NVL(MAX(TO_NUMBER(LABEL_REQ_IDX) ), 0 )
+		           FROM LM_LABEL_REQ
+		        ) + ROWNUM AS LABEL_REQ_IDX
+			  , REQ_DT
+			  , REQ_DEPT_CD
+			  , REQ_USER_ID
+			  , PRODUT_NM
+			  , ENTP_NM
+			  , REQ_PRDLST_CD
+			  , FILE_ID
+			  , REQ_STATE
+			  , REQ_DATE
+			  , DEL_YN
+		  FROM (
+		        <foreach collection="smpLablLst" item="item" index="idx" separator="UNION ALL" >
+		        	SELECT    #{reqDt}				 AS REQ_DT
+							, #{reqDeptCd}			 AS REQ_DEPT_CD
+							, #{reqUserId}			 AS REQ_USER_ID
+							, #{item.smpNm}		 	 AS PRODUT_NM
+							, #{entpNm}				 AS ENTP_NM
+							, #{item.prdlstCd}       AS REQ_PRDLST_CD
+							, #{item.lmFileId}		 AS FILE_ID
+							, 'P17001'		 	     AS REQ_STATE
+							, SYSDATE		 		 AS REQ_DATE
+							, 'N'			         AS DEL_YN
+		        	  FROM DUAL
+				</foreach>
+		       )
+	</insert>
+
+	<!-- 시료복사(시료) -->
+	<insert id="ar01.insertSmpCopy" parameterType="egovMap">
+
+		<selectKey resultType="String" keyProperty="smpNoKey" order="BEFORE">
+
+			SELECT TO_CHAR(SYSDATE, 'YY')||LPAD(NVL( ( SELECT MAX(SUBSTR(X1.SMP_NO,3,8))
+														 FROM AR_SMP X1
+												        WHERE X1.SMP_NO LIKE TO_CHAR(SYSDATE, 'YY')||'%'
+												      ) , 0) + 1, 5 ,'0') AS SMP_NO_KEY
+			  FROM DUAL
+		</selectKey>
+
+		INSERT INTO AR_SMP
+		(
+			REQ_NO,
+	        SMP_NO,
+	        SMP_NM,
+	        SMP_QY,
+	        SMP_UNIT,
+	        SMP_RM,
+	        WIS_CD,
+	        PRDLST_CD,
+	        PRDLST_NM,
+	        SHLIFE_DT,
+	        PACK_DT,
+	        P_BRAND_MST_CD,
+	        MNFCT,
+	        SMP_ENTP_NM,
+	        P_ITEM_MNFT_NO,
+	        P_LABEL_REQ_YN,
+	        F_FARM_PLANT_CD,
+	        F_MKER_NM,
+	        F_ECO_YN,
+	        F_TRTMT_CRTFC_NO,
+	        F_MAKER_CRTFC_NO,
+	        M_FARM_FISH_CD,
+	        A_PRCPLANT_NM,
+	        A_SLTHU_NM,
+	        A_IDNTFC_NO,
+	        A_ECO_YN,
+	        A_TRTMT_CRTFC_NO,
+	        A_MAKER_CRTFC_NO
+		)
+		SELECT REQ_NO,
+		       #{smpNoKey} AS SMP_NO,
+		       SMP_NM,
+		       SMP_QY,
+		       SMP_UNIT,
+		       SMP_RM,
+		       WIS_CD,
+		       PRDLST_CD,
+		       PRDLST_NM,
+		       SHLIFE_DT,
+		       PACK_DT,
+		       P_BRAND_MST_CD,
+		       MNFCT,
+		       SMP_ENTP_NM,
+		       P_ITEM_MNFT_NO,
+		       P_LABEL_REQ_YN,
+		       F_FARM_PLANT_CD,
+		       F_MKER_NM,
+		       F_ECO_YN,
+		       F_TRTMT_CRTFC_NO,
+		       F_MAKER_CRTFC_NO,
+		       M_FARM_FISH_CD,
+		       A_PRCPLANT_NM,
+		       A_SLTHU_NM,
+		       A_IDNTFC_NO,
+		       A_ECO_YN,
+		       A_TRTMT_CRTFC_NO,
+		       A_MAKER_CRTFC_NO
+		  FROM AR_SMP
+		 WHERE REQ_NO = #{reqNo}
+		   AND SMP_NO = #{smpNo}
+	</insert>
+
+	<!-- 시료복사(항목) -->
+	<insert id="ar01.insertSmpItmCopy" parameterType="egovMap">
+		INSERT INTO AR_ITM
+		(
+		   REQ_NO,
+	       SMP_NO,
+	       ITM_SEQ,
+	       ITM_GRP_SEQ,
+	       ITM_ORDER,
+	       LAB_CD,
+	       TEST_MTH_IDX,
+	       INTM_IDX,
+	       ITM_CD,
+	       MCRN_DIAR_IDX,
+	       REPS_ITM_CD,
+	       REPS_ITM_NM,
+	       DTL_ITM_YN,
+	       ITM_NM,
+	       PIAM_KOR_NM,
+	       SORC,
+	       SPEC_VAL,
+	       JDG_FOM_CD,
+	       CHOIC_FIT,
+	       CHOIC_IMPROPT,
+	       MCRN_2M,
+	       MCRN_2N,
+	       MCRN_2C,
+	       MCRN_3M,
+	       MXMM_VAL,
+	       MXMM_SE,
+	       MIMM_VAL,
+	       MIMM_SE,
+	       VALD_MANLI,
+	       RST_VAL,
+	       MARK_VAL,
+	       UNIT_NM,
+	       UNIT_CD,
+	       STDR_SE,
+	       ITM_FEE,
+	       INTM_CD,
+	       SPEC_VAL_SUMUP
+		)
+		SELECT REQ_NO,
+		       #{smpNoKey} AS SMP_NO,
+		       ITM_SEQ,
+		       ITM_GRP_SEQ,
+		       ITM_ORDER,
+		       LAB_CD,
+		       TEST_MTH_IDX,
+		       INTM_IDX,
+		       ITM_CD,
+		       MCRN_DIAR_IDX,
+		       REPS_ITM_CD,
+		       REPS_ITM_NM,
+		       DTL_ITM_YN,
+		       ITM_NM,
+		       PIAM_KOR_NM,
+		       SORC,
+		       SPEC_VAL,
+		       JDG_FOM_CD,
+		       CHOIC_FIT,
+		       CHOIC_IMPROPT,
+		       MCRN_2M,
+		       MCRN_2N,
+		       MCRN_2C,
+		       MCRN_3M,
+		       MXMM_VAL,
+		       MXMM_SE,
+		       MIMM_VAL,
+		       MIMM_SE,
+		       VALD_MANLI,
+		       RST_VAL,
+		       MARK_VAL,
+		       UNIT_NM,
+		       UNIT_CD,
+		       STDR_SE,
+		       ITM_FEE,
+		       INTM_CD,
+		       SPEC_VAL_SUMUP
+		  FROM AR_ITM
+		 WHERE REQ_NO = #{reqNo}
+		   AND SMP_NO = #{smpNo}
+	</insert>
+
+	<!-- 시험항목 등록 -->
+	<insert id="ar01.insertItms" parameterType="egovMap">
+		INSERT INTO AR_ITM
+		(
+		  REQ_NO,
+		  SMP_NO,
+		  ITM_SEQ,
+		  ITM_ORDER,
+		  ITM_GRP_SEQ,
+		  ITM_CD,
+		  REPS_ITM_CD,
+		  REPS_ITM_NM,
+		  DTL_ITM_YN,
+		  ITM_NM,
+		  PIAM_KOR_NM,
+		  SORC,
+		  SPEC_VAL,
+		  JDG_FOM_CD,
+		  CHOIC_FIT,
+		  CHOIC_IMPROPT,
+		  MCRN_2M,
+		  MCRN_2N,
+		  MCRN_2C,
+		  MCRN_3M,
+		  MXMM_VAL,
+		  MXMM_SE,
+		  MIMM_VAL,
+		  MIMM_SE,
+		  VALD_MANLI,
+		  UNIT_NM,
+		  UNIT_CD,
+		  STDR_SE,
+		  ITM_FEE,
+		  INTM_CD,
+		  SPEC_VAL_SUMUP,
+		  LAB_CD
+		)
+		SELECT  #{reqNo}             AS REQ_NO,
+				#{smpNo}             AS SMP_NO,
+				NVL((SELECT MAX(X1.ITM_SEQ)
+				   FROM AR_ITM X1
+				  WHERE X1.REQ_NO = #{reqNo}
+				    AND X1.SMP_NO = #{smpNo}
+				), 0) + ROWNUM AS ITM_SEQ,
+				NVL((SELECT MAX(X1.ITM_ORDER)
+				   FROM AR_ITM X1
+				  WHERE X1.REQ_NO = #{reqNo}
+				    AND X1.SMP_NO = #{smpNo}
+				), 0) + ROWNUM AS ITM_ORDER,
+				ITM_GRP_SEQ,
+			    ITM_CD,
+				REPS_ITM_CD,
+				REPS_ITM_NM,
+				DTL_ITM_YN,
+				ITM_NM,
+				PIAM_KOR_NM,
+				SORC,
+				SPEC_VAL,
+				JDG_FOM_CD,
+				CHOIC_FIT,
+				CHOIC_IMPROPT,
+				MCRN_2M,
+				MCRN_2N,
+				MCRN_2C,
+				MCRN_3M,
+				MXMM_VAL,
+				MXMM_SE,
+				MIMM_VAL,
+				MIMM_SE,
+				VALD_MANLI,
+				UNIT_NM,
+				UNIT_CD,
+				STDR_SE,
+				ITM_FEE,
+				INTM_CD,
+				SPEC_VAL_SUMUP,
+				#{labDeptCd} AS LAB_CD
+		  FROM (
+		        <foreach collection="itmLst" item="item" index="idx" separator="UNION ALL">
+		        	SELECT #{item.itmGrpSeq}    AS ITM_GRP_SEQ,
+						   #{item.itmCd}        AS ITM_CD,
+						   #{item.repsItmCd}    AS REPS_ITM_CD,
+						   #{item.repsItmNm}    AS REPS_ITM_NM,
+						   #{item.dtlItmYn}     AS DTL_ITM_YN,
+						   #{item.itmNm}        AS ITM_NM,
+						   #{item.piamKorNm}    AS PIAM_KOR_NM,
+						   #{item.sorc}         AS SORC,
+						   #{item.specVal}      AS SPEC_VAL,
+						   #{item.jdgFomCd}     AS JDG_FOM_CD,
+						   #{item.choicFit}     AS CHOIC_FIT,
+						   #{item.choicImpropt} AS CHOIC_IMPROPT,
+						   #{item.mcrn2m}       AS MCRN_2M,
+						   #{item.mcrn2n}       AS MCRN_2N,
+						   #{item.mcrn2c}       AS MCRN_2C,
+						   #{item.mcrn3m}       AS MCRN_3M,
+						   #{item.mxmmVal}      AS MXMM_VAL,
+						   #{item.mxmmSe}       AS MXMM_SE,
+						   #{item.mimmVal}      AS MIMM_VAL,
+						   #{item.mimmSe}       AS MIMM_SE,
+						   #{item.valdManli}    AS VALD_MANLI,
+						   #{item.unitNm}       AS UNIT_NM,
+						   #{item.unitCd}       AS UNIT_CD,
+						   #{item.stdrSe}       AS STDR_SE,
+						   #{item.itmFee}       AS ITM_FEE,
+						   #{item.intmCd}       AS INTM_CD,
+						   #{item.specValSumup} AS SPEC_VAL_SUMUP
+		        	  FROM DUAL
+		        </foreach>
+		       )
+	</insert>
+
+	<update id="ar01.updateArReqSampleInfoSe" parameterType="egovMap">
+		UPDATE AR_REQ SET
+		SAMPLE_INFO_SE = #{sampleInfoSe}
+		WHERE REQ_NO = #{reqNo}
+	</update>
+
+</mapper>
