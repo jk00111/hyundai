@@ -139,6 +139,21 @@
             noDataMessage: "사용 이력이 없습니다."
         };
         AUIGrid.create("#grid_om0102D", columnLayout, auiGridProps);
+
+        // 사용일을 입력·변경하면 사용자를 로그인 사용자로, 사용일을 비우면 사용자도 비운다.
+        AUIGrid.bind("#grid_om0102D", "cellEditEnd", function (event) {
+            if (event.dataField != 'outDt' || event.value === event.oldValue) {
+                return;
+            }
+            if (fnIsEmpty($.trim(event.value))) {
+                event.item.outUserId = "";
+                event.item.outUserNm = "";
+            } else {
+                event.item.outUserId = "${session.userId}";
+                event.item.outUserNm = "${session.userNm}";
+            }
+            AUIGrid.updateRow("#grid_om0102D", event.item, event.rowIndex);
+        });
     }
 </script>
 

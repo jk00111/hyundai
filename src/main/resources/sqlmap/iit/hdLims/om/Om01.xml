@@ -155,7 +155,7 @@
     <update id="updateOm0102Dlst" parameterType="egovMap">
         <foreach collection="saveMtlrIvtr" item="item" open="BEGIN" close=";END;" separator=";">
         UPDATE OM_MTLR_IVTR
-        SET OUT_USER_ID = #{userId},
+        SET OUT_USER_ID = #{item.outUserId},
             OUT_DT      = #{item.outDt},
             SHLIFE_DT   = #{item.shlifeDt},
             ETC         = #{item.etc},
