@@ -114,7 +114,10 @@
 	        CREATE_ID,
 	        CREATE_DATE,
 	        SANI_GRADE,
-	        SANI_GRADE_DT
+	        SANI_GRADE_DT,
+	        SANI_GRADE_EXP_DT,
+	        EDU_YN,
+	        FILE_ID
 		)
 		VALUES(
 			#{mstKey},
@@ -129,7 +132,10 @@
 	        #{createId},
 	        SYSDATE,
 		    #{saniGrade},
-		    #{saniGradeDt}
+		    #{saniGradeDt},
+		    TO_CHAR(ADD_MONTHS(TO_DATE(#{saniGradeDt}), 21), 'YYYY-MM-DD'),
+		    #{eduYn},
+		    #{fileId}
 		)
 	</insert>
 
