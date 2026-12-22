@@ -1,3 +1,5 @@
 M	src/main/java/iit/hdLims/ar/vo/ArItmVO.java
 M	src/main/resources/sqlmap/iit/hdLims/ar/Ar16.xml
 M	src/main/webapp/WEB-INF/jsp/ar/ar1601M.jsp
+# 컴파일 클래스 (Java 8 대상, 배포 위치: WEB-INF/classes)
+A	src/main/webapp/WEB-INF/classes/iit/hdLims/ar/vo/ArItmVO.class
