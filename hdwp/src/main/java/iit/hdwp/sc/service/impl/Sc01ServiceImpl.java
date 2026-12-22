@@ -153,6 +153,9 @@ public class Sc01ServiceImpl extends EgovAbstractServiceImpl implements Sc01Serv
 	@Override
 	public int sc0101IUpdate(EgovMap map) throws Exception {
 		int value = 0;
+		//점검일자 변경(화면에서 점검일자를 바꾼 경우에만 orgChekDt가 넘어온다)
+		if(map.get("orgChekDt") != null)
+			sc01DAO.updateCheckListChekDt(map);
 		//sms 저장
 		map.put("smsId", cm06DAO.smsInfoSave(map));
 		//TB_HSCHK009D UPDATE

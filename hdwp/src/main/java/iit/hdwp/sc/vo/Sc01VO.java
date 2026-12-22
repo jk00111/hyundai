@@ -137,6 +137,9 @@ public class Sc01VO extends CodeVO{
 	//search checkDt
 	private String chekDt1, chekDt2;
 
+	//점검일자 수정 시 변경 전 점검일자
+	private String orgChekDt;
+
 	//공통코드 조회시 파라미터 값
 	private String comCd, keyCode;
 
@@ -668,6 +671,20 @@ public class Sc01VO extends CodeVO{
 	 */
 	public void setChekDt2(String chekDt2) {
 		this.chekDt2 = chekDt2;
+	}
+
+	/**
+	 * @return the orgChekDt
+	 */
+	public String getOrgChekDt() {
+		return orgChekDt;
+	}
+
+	/**
+	 * @param orgChekDt the orgChekDt to set
+	 */
+	public void setOrgChekDt(String orgChekDt) {
+		this.orgChekDt = orgChekDt;
 	}
 
 	/**

@@ -58,6 +58,8 @@
             modeObj = $('#subWrap').viewMode({
                 mode: 'edit' 	//edit, view
             });
+            //점검일자 풀어줌 - 확정 전(등록중)에는 점검일자 수정 가능
+            $('#chekDt').datepicker("option", "disabled", false);
             //점검유형 풀기
             if (type === "newInsert") {
                 $('#sc0101Iform').find('#chekTyCd').prop('disabled', false);
@@ -369,6 +371,9 @@
         item.chekObjSeq = '1';
         item.chekProgsSeq = $('#sc0101Iform').find('#chekProgsSeq').val();//입력, 확정 등등
         item.chekDt = $('#sc0101Iform').find('#chekDt').val();
+        //점검일자를 바꾸고 아직 저장하지 않았으면 저장되어 있는 점검일자로 이미지를 관리한다
+        if (!fnIsEmpty($('#orgChekDt').val()))
+            item.chekDt = $('#orgChekDt').val();
         item.editable = editMode;
         item.rowIndex = rowIndex;
 
@@ -403,7 +408,16 @@
             param.saveType = 'I';
         } else {
             sUrl = "sc/sc0101IUpdate.hdwp";
-            if (editedRowItems.length == 0 && ('${sc01VO.limsId}').includes($('#limsId').val())) {
+            //점검일자를 바꾼 경우 : 같은 일자에 이미 등록된 건이 있는지 확인하고, 변경 전 점검일자를 함께 보낸다
+            if (param.chekDt != $('#orgChekDt').val()) {
+                var sc0101DtCheck = fnAjaxAction2("sc/sc0101ICheckInsert.hdwp", JSON.stringify(param), 'POST');
+                if (sc0101DtCheck) {
+                    alert("동일한 일자의 " + $('#chekTyCd option:selected').text() + "이 등록되어 있습니다.");
+                    return;
+                }
+                param.orgChekDt = $('#orgChekDt').val();
+                param.saveType = 'U';
+            } else if (editedRowItems.length == 0 && ('${sc01VO.limsId}').includes($('#limsId').val())) {
                 //수검자가 변경되었는지? → 확정일때는 할 필요없음
                 //체크리스트 수정 없이 문자발송만 되도록 요청 2019.01.15 안전실 - 이은이
                 /*if(type == 1) {
@@ -418,7 +432,11 @@
         var cps = parseInt($('#sc0101Iform').find('#chekProgsSeq').val());
         if (cps < 2 && '${sc01VO.saveType}' != 'newInsert') {
             //확정이 된 데이터인지 체크
-            var sc0101Ccheck = fnAjaxAction2("sc/sc0101ICheckCcnfm.hdwp", JSON.stringify(param), 'POST');
+            //점검일자를 바꾼 경우 진행상태는 변경 전 점검일자로 조회한다
+            var ccnfmParam = $.extend({}, param);
+            if (!fnIsEmpty(param.orgChekDt))
+                ccnfmParam.chekDt = param.orgChekDt;
+            var sc0101Ccheck = fnAjaxAction2("sc/sc0101ICheckCcnfm.hdwp", JSON.stringify(ccnfmParam), 'POST');
             if (sc0101Ccheck.exception) {
                 alert("진행상태를 확인할 수 없습니다.");
                 return;
@@ -794,6 +812,8 @@
         <form id="sc0101Iform" name="sc0101Iform" onsubmit="return false;">
             <input type="hidden" id="chekRegSeq" name="chekRegSeq" value="${sc01VO.chekRegSeq}"/>
             <input type="hidden" id="chekObjCd" name="chekObjCd" value="${sc01VO.chekObjCd}"/>
+            <!-- 변경 전 점검일자(점검일자 수정 여부 판단용, name 없음 : 폼 전송 대상 아님) -->
+            <input type="hidden" id="orgChekDt" value="${sc01VO.chekDt}"/>
             <input type="hidden" id="chekObjSeq" name="chekObjSeq" value="1"/>
             <input type="hidden" id="chekTpFgCd" name="chekTpFgCd" value="1"/> <!-- 점검유형의 하위코드(확인해야함) -->
             <input type="hidden" id="chekTotscVal" name="chekTotscVal" value="${sc01VO.chekTotscVal}"/>

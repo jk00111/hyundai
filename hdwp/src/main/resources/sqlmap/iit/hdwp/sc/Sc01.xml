@@ -1767,6 +1767,42 @@
 		AND CHEK_OBJ_CD = #{chekObjCd}
 		AND CHEK_OBJ_SEQ = #{chekObjSeq}
 	</select>
+	<!-- 점검일자 변경 : 점검일자가 키라서 TB_HSCHK012D(img), TB_HSCHK008D(state), TB_HSCHK009D(chckItm), TB_HSCHK004H(info)를 함께 바꾼다 -->
+	<update id="sc01.updateCheckListChekDt" parameterType="egovMap">
+		BEGIN
+		UPDATE TB_HSCHK012D
+		SET CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{orgChekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		UPDATE TB_HSCHK008D
+		SET CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{orgChekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		UPDATE TB_HSCHK009D
+		SET CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{orgChekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		;
+		UPDATE TB_HSCHK004H
+		SET CHEK_DT = REPLACE(#{chekDt}, '-', '')
+		WHERE CHEK_TY_CD = #{chekTyCd}
+		AND CHEK_REG_SEQ = #{chekRegSeq}
+		AND CHEK_DT = REPLACE(#{orgChekDt}, '-', '')
+		AND CHEK_OBJ_CD = #{chekObjCd}
+		AND CHEK_OBJ_SEQ = #{chekObjSeq}
+		; END ;
+	</update>
 	<delete id="deleteCheckList" parameterType="egovMap">
 		BEGIN
 		DELETE TB_HSCHK012D

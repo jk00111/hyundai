@@ -131,6 +131,10 @@ public class Sc01DAO extends EgovAbstractMapper {
 		return selectList("sc01.selectGchekUserList", map);
 	}
 
+	public int updateCheckListChekDt(EgovMap map) throws Exception {
+		return update("sc01.updateCheckListChekDt", map);
+	}
+
 	public int deleteCheckList(EgovMap map) throws Exception {
 		return delete("sc01.deleteCheckList", map);
 	}
