@@ -55,7 +55,7 @@
                 <td>
                     <input type="text" id="reqTitle" name="reqTitle" class="wd100p"/>
                 </td>
-                <th class="wd8p">업체명</th>
+                <th class="wd8p">의뢰업체명</th>
                 <td>
                     <input type="text" id="entpNm" name="entpNm" class="wd100p"/>
                 </td>
@@ -149,7 +149,7 @@
             width: 80
         }, {
             dataField: "entpNm",
-            headerText: "업체명",
+            headerText: "의뢰업체명",
             width: "7%",
             style: "tbLft"
         }, {

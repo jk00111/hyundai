@@ -101,7 +101,7 @@ TODO 2. WIS 코드 팝업
                         </td>
                     </tr>
                     <tr>
-                        <th class="thAccordion">업체명</th>
+                        <th class="thAccordion">의뢰업체명</th>
                         <td colspan="5">
                             <input type="text" id="entpNm" name="entpNm" class="wd90p"
                                 value="<c:out value='${arReqVO.entpNm}'/>">

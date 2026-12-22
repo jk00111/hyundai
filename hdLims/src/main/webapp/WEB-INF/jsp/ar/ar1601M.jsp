@@ -172,10 +172,11 @@ function initGrid(){
 	            			return value;
 	            		}
 					},
-				    { dataField : "entpNm",        headerText : "업체명",		width : "7%",	style:"tbLft"} ,
+				    { dataField : "entpNm",        headerText : "의뢰업체명",		width : "7%",	style:"tbLft"} ,
 				    { dataField : "reqUserNm",     headerText : "의뢰자", width : 60},
 				    { dataField : "wisCd",     headerText : "WIS코드", width : 60},
 				    { dataField : "mnfct",     headerText : "제조원", width : 60},
+				    { dataField : "smpEntpNm", headerText : "시료업체명", width : 100, style : "tbLft"},
 				    { dataField : "smpRm",     headerText : "비고", width : 60}
 	            ];
 

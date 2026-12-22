@@ -123,7 +123,7 @@ function getReqGridcolumnLayout() {
         {dataField: "reqUserNm", headerText: "의뢰자", width: 60},
         {dataField: "refUser1Nm", headerText: "참조자1", width: 60},
         {dataField: "refUser2Nm", headerText: "참조자2", width: 60},
-        {dataField: "entpNm", headerText: "업체명", width: "7%", style: "tbLft"},
+        {dataField: "entpNm", headerText: "의뢰업체명", width: "7%", style: "tbLft"},
         {dataField: "reportSeNm", headerText: "성적서", width: "10%", style: "tbLft"},
         {dataField: "reqState", headerText: "진행상태", style: "tbLft"},
         {dataField: "reReqIdx", headerText: "재검의뢰번호", width: 80},
@@ -239,7 +239,7 @@ function getSmpGridcolumnLayout(codeList) {
         {dataField: "aPrcplantNm", headerText: "가공공장명", visible: false},
         {dataField: "aSlthuNm", headerText: "도축장명", visible: false},
         {dataField: "mnfct", headerText: "제조원", width: 100},
-        {dataField: "smpEntpNm", headerText: "업체명", width: 100},
+        {dataField: "smpEntpNm", headerText: "시료업체명", width: 100},
         {dataField: "shlifeDt", headerText: "유통기한", visible: false, width: 100}, //유통기한은 date 아닌 텍스트로
         {
             dataField: "packDt", headerText: "제조일/포장일", visible: false, width: 100,

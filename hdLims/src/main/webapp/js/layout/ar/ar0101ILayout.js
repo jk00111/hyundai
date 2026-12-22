@@ -165,7 +165,7 @@ function initGrid(codeList) {
             renderer: searchIconRenderer(brandPopFuc)
         },
         {dataField: "mnfct", headerText: "제조원", width: 80},
-        {dataField: "smpEntpNm", headerText: "업체명", width: 80},
+        {dataField: "smpEntpNm", headerText: "시료업체명", width: 80},
         {dataField: "aSlthuNm", headerText: "도축장", visible: false},
         {dataField: "aPrcplantNm", headerText: "가공장", visible: false},
         {

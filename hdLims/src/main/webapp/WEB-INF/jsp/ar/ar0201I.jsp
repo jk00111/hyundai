@@ -99,7 +99,7 @@ function initGrid(codeList){
 	                    { dataField : "pBrandMstCd",   headerText : "P브랜드마스터코드", visible : false} ,
 	                    { dataField : "pBrandMstNm",   headerText : "브랜드명", visible : false, width : "7%", style : "tbLft"} ,
 	                    { dataField : "mnfct",      headerText : "제조원", width: "7%", style : "tbLft"} ,
-	                    { dataField : "smpEntpNm",  headerText : "업체명", width: "7%", style : "tbLft"} ,
+	                    { dataField : "smpEntpNm",  headerText : "시료업체명", width: "7%", style : "tbLft"} ,
 	                    { dataField : "aPrcplantNm",   headerText : "가공장명", visible : false, style : "tbLft"} ,
 	                    { dataField : "aSlthuNm",      headerText : "도축장명", visible : false, style : "tbLft"} ,
 	                    { dataField : "shlifeDt",      headerText : "유통기한", visible : false, width : "9%"} ,
@@ -711,7 +711,7 @@ function determinColumnNameMatcheCommonCode(girdId, smpVal, targetColumnName, ta
 			</td>
 		</tr>
 		<tr>
-			<th>업체명</th>
+			<th>의뢰업체명</th>
 			<td>
 				<c:out value='${arReqVO.entpNm}'/>
 			</td>

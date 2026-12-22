@@ -278,7 +278,7 @@ function rdArView(reqNo) {
 				<td>
 					<input type="text" id="reqNo" name="reqNo" class="wd100p"/>
 				</td>
-				<th class="wd10p">업체명</th>
+				<th class="wd10p">의뢰업체명</th>
 				<td>
 					<input type="text" id="entpNm" name="entpNm" class="wd100p"/>
 				</td>
