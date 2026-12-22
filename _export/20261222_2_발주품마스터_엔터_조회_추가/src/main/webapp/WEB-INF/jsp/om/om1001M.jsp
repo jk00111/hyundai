@@ -157,7 +157,8 @@
         });
         //엔터조회 이벤트
         //이 화면은 편집 그리드가 검색 폼 안에 있어서, 공통 fn_Enter_Search(폼 전체 대상) 대신 검색 조건 입력란에만 건다.
-        $('#om1001MsearchForm > table').find('input, select').keypress((e) => {
+        //이 화면은 팝업(LayerPop)이 subWrap 안 입력란의 엔터 keydown을 막아 keypress가 발생하지 않으므로 keydown에 건다.
+        $('#om1001MsearchForm > table').find('input, select').keydown((e) => {
             if (e.which === 13 || e.keyCode === 13) {
                 $('#om1001Mbtn01').click();
             }
