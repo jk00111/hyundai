@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="sm05">
+	<!-- 브랜드마스터 조회 -->
+	<select id="sm05.selectBrandMstList" parameterType="egovMap" resultType="egovMap">
+		SELECT DISTINCT
+			   A.BRAND_MST_CD,
+		       A.BROFC,
+		       A.BRAND_TEAM_SE,
+		       A.BRAND_CD,
+		       B.BRAND_NM,
+		       C.BAN_KND,
+		       A.IN_DT,
+		       A.OUT_DT,
+		       A.DRTOPR_YN,
+		       A.HIGH_RISK_YN,
+		       A.DEL_YN,
+		       DECODE(A.EDU_YN, 'Y', A.EDU_YN, 'N', A.EDU_YN, 'N') AS EDU_YN,
+		       A.FILE_ID,
+		       CCD.CODE_NAME AS SANI_GRADE_NM,
+		       A.SANI_GRADE,
+		       A.SANI_GRADE_EXP_DT,
+		       A.SANI_GRADE_DT
+		  FROM SM_BRAND_MST A
+		      LEFT OUTER JOIN SM_BRAND_INFO B ON A.BRAND_CD = B.BRAND_CD
+		      LEFT OUTER JOIN SM_BAN_KND C ON A.BRAND_MST_CD = C.BRAND_MST_CD
+		      LEFT OUTER JOIN SM_PRDLST_CL P ON P.BRAND_MST_CD = A.BRAND_MST_CD
+		      LEFT JOIN COM_CODE_DTL CCD ON  A.SANI_GRADE = CCD.CODE
+		  WHERE A.BRAND_MST_CD IS NOT NULL
+		  	<if test="brofc != null and brofc != '' ">
+         		AND A.BROFC = #{brofc}
+            </if>
+            <if test="brandTeamSe != null and brandTeamSe != '' ">
+         		AND A.BRAND_TEAM_SE = #{brandTeamSe}
+            </if>
+            <if test="brandNm != null and brandNm != '' ">
+         		AND B.BRAND_NM LIKE '%'|| #{brandNm} ||'%'
+            </if>
+            <if test="delYn != null and delYn != '' ">
+            	<if test="delYn == 'Y'.toString() ">
+            		AND A.DEL_YN = #{delYn}
+            	</if>
+            	<if test="delYn == 'N'.toString() ">
+            		AND (A.DEL_YN IS NULL OR A.DEL_YN = 'N')
+            	</if>
+            </if>
+			<if test="highRiskYnS != null and highRiskYnS != '' ">
+	           	<if test="highRiskYnS == 'Y'.toString() ">
+	           		AND A.HIGH_RISK_YN = #{highRiskYnS}
+	           	</if>
+	           	<if test="highRiskYnS == 'N'.toString() ">
+	           		AND (A.HIGH_RISK_YN IS NULL OR A.HIGH_RISK_YN = 'N')
+	           	</if>
+	           	<if test="highRiskYnS == 'A'.toString() ">
+	           		AND 1=1
+	           	</if>
+	           	<if test="highRiskCd != null and highRiskCd.size() > 0">
+		        	AND P.PRDLST_CD IN
+		        	<foreach item="item" collection="highRiskCd" index="index" open="(" separator="," close=")">
+		        		#{item}
+		        	</foreach>
+		        </if>
+	        </if>
+			<if test="highRiskYnS != null and highRiskYnS != '' ">
+	           	<if test="eduYnS == 'Y'.toString() ">
+	           		AND A.EDU_YN = 'Y'
+	           	</if>
+	           	<if test="eduYnS == 'N'.toString() ">
+	           		AND (A.EDU_YN IS NULL OR A.EDU_YN = 'N')
+	           	</if>
+	        </if>
+		ORDER BY A.BRAND_MST_CD DESC
+	</select>
+
+	<!-- 브랜드 조회 -->
+	<select id="sm05.selectBanKndCnt" parameterType="egovMap" resultType="Integer">
+		SELECT COUNT(1)
+		  FROM SM_BAN_KND
+		 WHERE BRAND_MST_CD = #{brandMstCd}
+		   AND BAN_KND      = #{banKnd}
+	</select>
+
+	<!-- 영업점 조회 -->
+	<select id="sm05.selectBrandList" parameterType="egovMap" resultType="egovMap">
+		SELECT BRAND_CD,
+		       BRAND_NM,
+		       DEL_YN
+		  FROM SM_BRAND_INFO
+		  WHERE BRAND_CD IS NOT NULL
+			<if test="brandNm != null and brandNm != '' ">
+         		AND BRAND_NM LIKE '%'||#{brandNm}||'%'
+            </if>
+            <if test="delYn != null and delYn != '' ">
+         		AND DEL_YN = #{delYn}
+            </if>
+	</select>
+
+	<insert id="sm05.insertBrandMst" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="mstKey" order="BEFORE">
+			SELECT NVL(MAX(BRAND_MST_CD), 0) + 1
+			FROM SM_BRAND_MST
+		</selectKey>
+		INSERT INTO SM_BRAND_MST
+		(
+			BRAND_MST_CD,
+	        BROFC,
+	        BRAND_TEAM_SE,
+	        BRAND_CD,
+	        IN_DT,
+	        OUT_DT,
+	        DRTOPR_YN,
+	        HIGH_RISK_YN,
+	        DEL_YN,
+	        CREATE_ID,
+	        CREATE_DATE,
+	        SANI_GRADE,
+	        SANI_GRADE_DT,
+	        SANI_GRADE_EXP_DT,
+	        EDU_YN,
+	        FILE_ID
+		)
+		VALUES(
+			#{mstKey},
+	        #{brofc},
+	        #{brandTeamSe},
+	        #{brandCd},
+	        #{inDt},
+	        #{outDt},
+	        #{drtoprYn},
+	        #{highRiskYn},
+	        #{delYn},
+	        #{createId},
+	        SYSDATE,
+		    #{saniGrade},
+		    #{saniGradeDt},
+		    TO_CHAR(ADD_MONTHS(TO_DATE(#{saniGradeDt}), 21), 'YYYY-MM-DD'),
+		    #{eduYn},
+		    #{fileId}
+		)
+	</insert>
+
+	<update id="sm05.updateBrandMst" parameterType="egovMap">
+		BEGIN
+			UPDATE SM_BRAND_MST
+			SET BROFC             = #{brofc},
+				BRAND_TEAM_SE     = #{brandTeamSe},
+				BRAND_CD          = #{brandCd},
+				IN_DT             = #{inDt},
+				OUT_DT            = #{outDt},
+				DRTOPR_YN         = #{drtoprYn},
+				HIGH_RISK_YN      = #{highRiskYn},
+				DEL_YN            = #{delYn},
+				UPDATE_ID         = #{updateId},
+				UPDATE_DATE       = SYSDATE,
+				EDU_YN            = #{eduYn},
+				SANI_GRADE_DT     = #{saniGradeDt},
+				SANI_GRADE_EXP_DT = TO_CHAR(ADD_MONTHS(TO_DATE(#{saniGradeDt}), 21), 'YYYY-MM-DD'),
+				SANI_GRADE        = #{saniGrade},
+				FILE_ID           = #{fileId}
+			WHERE BRAND_MST_CD = #{brandMstCd};
+		<if test="highRiskYn == 'N'.toString()">
+			DELETE SM_PRDLST_CL
+			WHERE BRAND_MST_CD = #{brandMstCd};
+		</if>
+		END;
+	</update>
+
+	<update id="sm05.updateBrandMstBrofc" parameterType="egovMap">
+		UPDATE SM_BRAND_MST
+		SET UPDATE_ID         = #{updateId},
+			UPDATE_DATE       = SYSDATE,
+			EDU_YN            = #{eduYn},
+			SANI_GRADE_DT     = #{saniGradeDt},
+			SANI_GRADE_EXP_DT = TO_CHAR(ADD_MONTHS(TO_DATE(#{saniGradeDt}), 21), 'YYYY-MM-DD'),
+			SANI_GRADE        = #{saniGrade},
+			FILE_ID           = #{fileId}
+		WHERE BRAND_MST_CD = #{brandMstCd}
+	</update>
+
+	<insert id="sm05.insertBanKnd" parameterType="egovMap" >
+		INSERT INTO SM_BAN_KND
+		(BRAND_MST_CD,
+		 BAN_KND)
+		VALUES (#{brandMstCd},
+				#{banKnd})
+	</insert>
+
+	<insert id="sm05.insertBrandInfo" parameterType="egovMap" >
+		<selectKey resultType="Integer" keyProperty="brandCdKey" order="BEFORE">
+			SELECT NVL(MAX(BRAND_CD), 0) + 1
+			  FROM SM_BRAND_INFO
+		</selectKey>
+
+		INSERT INTO SM_BRAND_INFO
+		(
+			BRAND_CD,
+       		BRAND_NM,
+       		DEL_YN,
+       		CREATE_ID,
+       		CREATE_DATE
+       )
+       VALUES(
+       		#{brandCdKey},
+       		#{brandNm},
+       		NVL(#{delYn}, 'N'),
+       		#{createId},
+       		SYSDATE
+       )
+	</insert>
+
+	<update id="sm05.updateBrandInfo" parameterType="egovMap" >
+		UPDATE SM_BRAND_INFO
+		SET BRAND_NM    = #{brandNm},
+			DEL_YN      = #{delYn},
+			UPDATE_ID   = #{updateId},
+			UPDATE_DATE = SYSDATE
+		WHERE BRAND_CD = #{brandCd}
+	</update>
+
+	<update id="sm05.updateBanKnd" parameterType="egovMap" >
+		UPDATE SM_BAN_KND
+		SET BAN_KND = #{banKnd}
+		WHERE BRAND_MST_CD = #{brandMstCd}
+	</update>
+
+	<!-- 고위험군 목록 -->
+	<select id="sm05.selectHighRiskList" parameterType="egovMap" resultType="egovMap">
+		SELECT PRDLST_CD                                                        AS ROW_ID,
+			   PRDLST_CD,
+			   HRNK_PRDLST_CD,
+			   (SELECT KOR_NM FROM KD_PRDLST_CL WHERE PRDLST_CD = 'C000000000') AS HRNK_PRDLST_NM,
+			   KOR_NM,
+			   USE_YN
+		FROM KD_PRDLST_CL
+		WHERE HRNK_PRDLST_CD = 'C000000000'
+		  AND USE_YN = 'Y'
+		  AND PRDLST_CD NOT IN (SELECT PRDLST_CD FROM SM_PRDLST_CL WHERE BRAND_MST_CD = #{brandMstCd})
+		START WITH HRNK_PRDLST_CD IS NULL
+		CONNECT BY PRIOR PRDLST_CD = HRNK_PRDLST_CD
+	</select>
+
+	<!-- 선택한 고위험군 목록 -->
+	<select id="sm05.selectedHighRiskList" parameterType="egovMap" resultType="egovMap">
+		SELECT BRAND_MST_CD,
+			   (SELECT KOR_NM FROM KD_PRDLST_CL WHERE PRDLST_CD = 'C000000000') AS HRNK_PRDLST_NM,
+			   SM_PRDLST_SEQ,
+			   PRDLST_CD,
+			   KOR_NM
+		FROM SM_PRDLST_CL
+		WHERE BRAND_MST_CD = #{brandMstCd}
+	</select>
+
+	<!-- 선택한 고위험군 저장 -->
+	<insert id="sm05.insertHighRisk" parameterType="egovMap">
+		<selectKey resultType="Integer" keyProperty="smPrdlstSeq" order="BEFORE">
+			SELECT NVL(MAX(SM_PRDLST_SEQ), 0) + 1
+			FROM SM_PRDLST_CL
+		</selectKey>
+		BEGIN
+			INSERT INTO SM_PRDLST_CL
+			(
+				BRAND_MST_CD
+				,SM_PRDLST_SEQ
+				,PRDLST_CD
+				,KOR_NM
+			)
+			VALUES(
+				#{brandMstCd}
+				,#{smPrdlstSeq}
+				,#{prdlstCd}
+				,#{korNm}
+			);
+
+			UPDATE SM_BRAND_MST SET
+			HIGH_RISK_YN = 'Y'
+			WHERE BRAND_MST_CD = #{brandMstCd};
+		END;
+	</insert>
+
+	<!--기존 선택한 고위험군 삭제 -->
+	<delete id="sm05.delHighRisk" parameterType="egovMap">
+		DELETE SM_PRDLST_CL
+		WHERE BRAND_MST_CD = #{brandMstCd}
+	</delete>
+
+	<!-- 고위험군 목록 -->
+	<select id="sm05.selectHighRiskList2" parameterType="egovMap" resultType="egovMap">
+		SELECT PRDLST_CD                                                        AS ROW_ID,
+			   PRDLST_CD,
+			   HRNK_PRDLST_CD,
+			   (SELECT KOR_NM FROM KD_PRDLST_CL WHERE PRDLST_CD = 'C000000000') AS HRNK_PRDLST_NM,
+			   KOR_NM,
+			   USE_YN
+		FROM KD_PRDLST_CL
+		WHERE HRNK_PRDLST_CD = 'C000000000'
+		  AND USE_YN = 'Y'
+	</select>
+</mapper>
