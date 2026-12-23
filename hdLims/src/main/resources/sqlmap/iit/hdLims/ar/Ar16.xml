@@ -92,6 +92,9 @@
 		    <if test="mnfct !=null and mnfct != ''">
 		    	AND UPPER(ARS.MNFCT) LIKE '%'|| UPPER(#{mnfct}) ||'%'
 		    </if>
+		    <if test="smpEntpNm !=null and smpEntpNm != ''">
+		    	AND UPPER(ARS.SMP_ENTP_NM) LIKE '%'|| UPPER(#{smpEntpNm}) ||'%'
+		    </if>
 		    <if test="reqSe1 !=null and reqSe1 != ''">
 		    	AND A.REQ_SE1 = #{reqSe1}
 		    </if>

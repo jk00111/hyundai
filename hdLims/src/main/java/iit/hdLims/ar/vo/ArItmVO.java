@@ -84,6 +84,7 @@ public class ArItmVO extends CommonVO {
 	private String smpUnit;
 	private String mnfct;
 	private String reqSe1, reqSe2, reqSe3; // 의뢰구분(대/중/소분류) 검색 조건 (세부조회)
+	private String smpEntpNm; // 시료업체명 검색 조건 (세부조회)
 
 
 	/**
@@ -121,6 +122,18 @@ public class ArItmVO extends CommonVO {
 	 */
 	public void setReqSe3(String reqSe3) {
 		this.reqSe3 = reqSe3;
+	}
+	/**
+	 * @return the smpEntpNm
+	 */
+	public String getSmpEntpNm() {
+		return smpEntpNm;
+	}
+	/**
+	 * @param smpEntpNm the smpEntpNm to set
+	 */
+	public void setSmpEntpNm(String smpEntpNm) {
+		this.smpEntpNm = smpEntpNm;
 	}
     /**
 	 * @return the mnfct

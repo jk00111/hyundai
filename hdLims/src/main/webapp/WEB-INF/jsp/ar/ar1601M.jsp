@@ -16,33 +16,33 @@
 	<table class="tb02 mgT10 mgB20">
 		<tr>
 			<th class="wd8p">의뢰구분</th>
-			<td colspan="5">
-				<select id="reqSe1" name="reqSe1" class="wd20p"></select>
-				<select id="reqSe2" name="reqSe2" class="wd20p"></select>
-				<select id="reqSe3" name="reqSe3" class="wd20p"></select>
+			<td colspan="3">
+				<select id="reqSe1" name="reqSe1" class="wd30p"></select>
+				<select id="reqSe2" name="reqSe2" class="wd30p"></select>
+				<select id="reqSe3" name="reqSe3" class="wd30p"></select>
+			</td>
+			<th class="wd8p">의뢰번호</th>
+			<td>
+				<input type="text" id="reqNo" name="reqNo" class="wd100p"/>
 			</td>
 		</tr>
 		<tr>
 			<th class="wd8p">의뢰일</th>
 			<td>
 				<div class="dateBox dateBox1"><input type="text" id="reqDtStr" name="reqDtStr" /></div>
-			    <span class="mgL5 mgR5"> ~ </span>
-			    <div class="dateBox dateBox2"><input type="text" id="reqDtEnd" name="reqDtEnd" /></div>
-			</td>
-			<th class="wd8p">의뢰번호</th>
-			<td>
-				<input type="text" id="reqNo" name="reqNo" class="wd100p"/>
+				<span class="mgL5 mgR5"> ~ </span>
+				<div class="dateBox dateBox2"><input type="text" id="reqDtEnd" name="reqDtEnd" /></div>
 			</td>
 			<th class="wd8p">시료번호</th>
 			<td>
 				<input type="text" id="smpNo" name="smpNo" class="wd100p"/>
 			</td>
-		</tr>
-		<tr>
 			<th class="wd8p">의뢰제목</th>
 			<td>
 				<input type="text" id="reqTitle" name="reqTitle" class="wd100p"/>
 			</td>
+		</tr>
+		<tr>
 			<th class="wd8p">시료유형</th>
 			<td>
 				<input type="text" id="prdlstNm" name="prdlstNm" class="wd100p"/>
@@ -51,32 +51,37 @@
 			<td>
 				<input type="text" id="smpNm" name="smpNm" class="wd100p"/>
 			</td>
-		</tr>
-		<tr>
 			<th class="wd8p">항목명</th>
 			<td>
 				<input type="text" id="repsItmNm" name="repsItmNm" class="wd100p"/>
 			</td>
+		</tr>
+		<tr>
 			<th class="wd8p">세부항목</th>
 			<td>
-			<input type="text" id="itmNm" name="itmNm" class="wd100p"/>
+				<input type="text" id="itmNm" name="itmNm" class="wd100p"/>
 			</td>
 			<th class="wd8p">담당자</th>
 			<td>
-			<input type="text" id="rstNm" name="rstNm" class="wd100p"/>
+				<input type="text" id="rstNm" name="rstNm" class="wd100p"/>
 			</td>
-		<tr>
 			<th class="wd8p">비고</th>
 			<td>
 				<input type="text" id="smpRm" name="smpRm" class="wd100p"/>
 			</td>
+		</tr>
+		<tr>
 			<th class="wd8p">WIS코드</th>
 			<td>
-			<input type="text" id="wisCd" name="wisCd" class="wd100p"/>
+				<input type="text" id="wisCd" name="wisCd" class="wd100p"/>
 			</td>
 			<th class="wd8p">제조원</th>
 			<td>
-			<input type="text" id="mnfct" name="mnfct" class="wd100p"/>
+				<input type="text" id="mnfct" name="mnfct" class="wd100p"/>
+			</td>
+			<th class="wd8p">시료업체명</th>
+			<td>
+				<input type="text" id="smpEntpNm" name="smpEntpNm" class="wd100p"/>
 			</td>
 		</tr>
 	</table>
