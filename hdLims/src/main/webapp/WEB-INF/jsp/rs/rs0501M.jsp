@@ -18,6 +18,10 @@ $(document).ready(function() {
 	jsonComboForm("cstdMthSe", "ALL", null,"rs0501MsearchForm", cstdMthSeLst);
 	jsonComboForm("cstdMthSe", "", null,"rs0501MdetailForm", cstdMthSeLst);
 
+	//콤보 제조자 - 연구소 사용자 목록
+	var labUsers = fnAjaxAction2("cm01/selectListLabUsers.lims", null, 'POST');
+	jsonComboForm("makeId", "", null,"rs0501MdetailForm", labUsers);
+
 	initGrid(cstdMthSeLst);
 	initBtn();
 
@@ -217,8 +221,8 @@ function fnSaveDivReset () {
 	$('#rs0501MdetailForm').find('#userId').val("${session.userId}");
 	$('#rs0501MdetailForm').find('#mdumCd').val("");
 	$('#rs0501MdetailForm').find('#mdumMakeIdx').val("");
+	//제조자 기본값 : 로그인 사용자(선택 변경 가능)
 	$('#rs0501MdetailForm').find('#makeId').val("${session.userId}");
-	$('#rs0501MdetailForm').find('#makeNm').val("${session.userNm}");
 
 	$('#rs0501Mbtn05').hide();
 }
@@ -317,8 +321,7 @@ function getMdumDiarIdxReturnValue (returnValue) {
 						</td>
 						<th class="ensTh wd10p">제조자</th>
 						<td>
-							<input type="hidden" id="makeId" name="makeId" class="inputCheck"/>
-							<input type="text" id="makeNm" name="makeNm" class="wd50p inputCheck" readonly="readonly"/>
+							<select id="makeId" name="makeId" class="wd50p inputCheck"></select>
 						</td>
 					</tr>
 					<tr>
